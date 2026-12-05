@@ -12,6 +12,7 @@ from .models import (
     NoteOffering,
     Offering,
     ServiceRequest,
+    money,
 )
 from .newcomers import make_inquirer
 from .pdf import render_batch_pdf
@@ -98,7 +99,7 @@ class CommemorationAdmin(admin.ModelAdmin):
     @admin.display(description="Пожертвование")
     def offering_total(self, obj):
         total = sum(o.amount for o in obj.offerings.all())
-        return f"${total:g}" if total else "—"
+        return f"${money(total)}" if total else "—"
 
     @admin.action(description="Собрать в пачку и напечатать PDF")
     def collect_batch(self, request, queryset):

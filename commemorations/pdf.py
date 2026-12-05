@@ -34,6 +34,8 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+from .models import money
+
 FONT_DIR = Path(__file__).resolve().parent / "fonts"
 
 REGULAR = "ParishSerif"
@@ -133,7 +135,7 @@ def _contact_line(note):
         if note.last_service_date:
             bits.append(f"по {note.last_service_date:%d.%m.%Y}")
     offerings = [
-        f"{offering.label} ${offering.amount:g}" for offering in note.offerings.all()
+        f"{offering.label} ${money(offering.amount)}" for offering in note.offerings.all()
     ]
     if offerings:
         bits.append("пожертвование: " + ", ".join(offerings))

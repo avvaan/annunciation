@@ -47,7 +47,7 @@ from django.utils.translation import gettext as _
 
 from .dates import next_liturgy_date
 from .forms import OfferingNoteForm, normalize_name_lines
-from .models import Commemoration, NoteOffering, Offering, sorokoust_end
+from .models import Commemoration, NoteOffering, Offering, money, sorokoust_end
 
 logger = logging.getLogger(__name__)
 
@@ -156,7 +156,7 @@ def page_context(note=None):
 def _chip(offering, kinds):
     return {
         "other": False,
-        "amount": f"{offering.amount:g}",
+        "amount": money(offering.amount),
         "purpose": offering.purpose,
         "offering_id": offering.pk,
         "kinds": kinds,
@@ -264,11 +264,11 @@ def check_offering(request, data, *, purpose, amount_cents):
             prices = Offering.objects.filter(is_active=True, purpose=purpose)
             if not prices.exists():
                 return _("Онлайн это пожертвование пока не принимается.")
-            listed = ", ".join(f"{o.title} — ${o.amount:g}" for o in prices)
+            listed = ", ".join(f"{o.title} — ${money(o.amount)}" for o in prices)
             return _("Пожертвование с твёрдой ценой: %(prices)s.") % {"prices": listed}
         if int(round(offering.amount * 100)) != amount_cents:
             return _("Пожертвование «%(title)s» — $%(amount)s.") % {
-                "title": offering.title, "amount": f"{offering.amount:g}"}
+                "title": offering.title, "amount": money(offering.amount)}
     elif amount_cents < min_amount() * 100:
         return _("Сумма пожертвования — не меньше $%(min)s.") % {"min": min_amount()}
 

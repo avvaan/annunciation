@@ -28,6 +28,14 @@ def split_names(value):
     return [line.strip() for line in (value or "").splitlines() if line.strip()]
 
 
+def money(value):
+    """Сумма в долларах для людей: 40, а не 40.00; 12.50 — с центами."""
+    value = Decimal(value or 0)
+    if value == value.to_integral_value():
+        return f"{value:.0f}"
+    return f"{value:.2f}"
+
+
 def sorokoust_end(first_service_date, total_liturgies):
     """Сорокоуст читается 40 литургий; при обычном приходском круге
     это примерно 39 недель от первой — дата ориентировочная и нужна
@@ -278,7 +286,7 @@ class Offering(models.Model):
         verbose_name_plural = _("цены пожертвований")
 
     def __str__(self):
-        return f"{self.title} — ${self.amount:g}"
+        return f"{self.title} — ${money(self.amount)}"
 
     @property
     def is_fixed_price(self):
@@ -310,7 +318,7 @@ class NoteOffering(models.Model):
         verbose_name_plural = _("пожертвования с записками")
 
     def __str__(self):
-        return f"{self.label} — ${self.amount:g}"
+        return f"{self.label} — ${money(self.amount)}"
 
     @property
     def label(self):

@@ -15,7 +15,7 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 
 from .mail import admin_change_url, office_recipients, send_logged
-from .models import Commemoration, CommemorationBatch
+from .models import Commemoration, CommemorationBatch, money
 
 logger = logging.getLogger(__name__)
 
@@ -51,7 +51,7 @@ def notify_commemoration(note, source="", request=None):
         lines.append(span)
     offerings = list(note.offerings.all()) if note.pk else []
     for offering in offerings:
-        lines.append(f"Пожертвование: {offering.label} — ${offering.amount:g}")
+        lines.append(f"Пожертвование: {offering.label} — ${money(offering.amount)}")
     lines += [
         "",
         f"О здравии ({len(note.living_list)}):",

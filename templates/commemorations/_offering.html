@@ -38,10 +38,15 @@
     {% endfor %}
   </div>
 
+  {% comment %}
+  form="…" без такой формы отвязывает поле суммы от формы записки: иначе
+  неверная сумма в спрятанном поле не дала бы подать записку обычной
+  кнопкой — браузер проверяет min у всех полей формы.
+  {% endcomment %}
   <div class="offering__custom" hidden>
     <label for="offering-custom-amount">{% trans "Сумма, $" %}</label>
-    <input type="number" id="offering-custom-amount" inputmode="decimal"
-           min="{{ offering.min_amount }}" step="1" autocomplete="off">
+    <input type="number" id="offering-custom-amount" form="offering-amount-only" inputmode="decimal"
+           min="{{ offering.min_amount }}" step="0.01" autocomplete="off">
   </div>
 
   <div class="offering__wallet" hidden>
