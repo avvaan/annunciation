@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+{% load i18n l10n %}
+{% block title %}{% trans "Пожертвовать онлайн" %} — {{ block.super }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/payments.css">{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    <p class="eyebrow">{% trans "Картой, Apple Pay или Google Pay" %}</p>
+    <h1>{% trans "Пожертвовать онлайн" %}</h1>
+    <p>{% trans "Безопасно и без регистрации — меньше минуты." %}</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell">
+    <div class="form-split">
+
+      <form id="give-form" class="give-form" novalidate>
+        {% csrf_token %}
+
+        {% if square_recurring_enabled %}
+        <fieldset>
+          <legend>{% trans "Как часто" %}</legend>
+          <div class="radio-group">
+            <div><label><input type="radio" name="frequency" value="one-time" checked> {% trans "Разово" %}</label></div>
+            {% for key, label in frequencies %}
+              <div><label><input type="radio" name="frequency" value="{{ key }}"> {{ label }}</label></div>
+            {% endfor %}
+          </div>
+        </fieldset>
+        {% endif %}
+
+        <fieldset>
+          <legend>{% trans "Сумма" %}</legend>
+          {% if amount_chips %}
+          <div class="radio-group" style="margin-bottom:var(--sp-3)">
+            {% for amount in amount_chips %}
+              <div><label><input type="radio" name="amount_choice" value="{{ amount|unlocalize }}"{% if amount == default_amount %} checked{% endif %}> ${{ amount|floatformat:"-2g" }}</label></div>
+            {% endfor %}
+          </div>
+          {% endif %}
+          <label for="give-amount">{% trans "Сумма в долларах" %}</label>
+          <div class="give-money">
+            <span aria-hidden="true">$</span>
+            <input type="number" id="give-amount" name="amount" min="{{ donation_min_amount|unlocalize }}"
+                   step="1" inputmode="decimal" value="{{ default_amount|unlocalize }}">
+          </div>
+          <p class="helptext">{% blocktrans with min=donation_min_amount|unlocalize %}Не меньше ${{ min }}.{% endblocktrans %}</p>
+        </fieldset>
+
+        <div class="give-email" id="give-email-wrap" hidden>
+          <label for="give-email">{% trans "Ваш e-mail" %}</label>
+          <input type="email" id="give-email" name="email" autocomplete="email">
+          <p class="helptext">{% trans "Для квитанции и ссылки, по которой пожертвование можно остановить в любой момент." %}</p>
+        </div>
+
+        {# Apple Pay / Google Pay — one-time gifts only, and only where Square says they work. #}
+        <div class="give-wallet" id="give-wallet" hidden>
+          <button type="button" class="give-apple-pay" id="give-apple-pay" hidden aria-label="{% trans "Пожертвовать через Apple Pay" %}"></button>
+          <div class="give-google-pay" id="give-google-pay"></div>
+          <p class="give-divider">{% trans "или картой" %}</p>
+        </div>
+
+        <span class="form-label">{% trans "Данные карты" %}</span>
+        <div id="give-card" class="give-card"></div>
+
+        <button type="submit" id="give-submit" class="give-submit">{% trans "Пожертвовать" %}</button>
+        <div id="give-status" class="give-status" role="status" aria-live="polite"></div>
+
+        <p class="give-secure">{% trans "Платёж проводит Square. Номер вашей карты на сервер прихода не попадает." %}</p>
+      </form>
+
+      <aside class="form-split__side">
+        {% if square_recurring_enabled %}
+        <div class="side-card">
+          <h2>{% trans "Регулярное пожертвование" %}</h2>
+          <p>{% trans "Square будет списывать выбранную сумму автоматически и каждый раз присылать квитанцию." %}</p>
+          <p>{% trans "Вместе с подтверждением придёт письмо со ссылкой: по ней пожертвование можно остановить в любой момент, без звонков и объяснений." %}</p>
+        </div>
+        {% endif %}
+
+        <h2 style="margin-top:var(--sp-5)">{% trans "Другие способы" %}</h2>
+        <p>{% trans "Можно пожертвовать и иначе — чеком, переводом или лично в храме." %}</p>
+        <p><a href="{% url 'core:donation' %}" class="link-more">{% trans "Все способы пожертвования" %}{% include "_icons.html" with icon="arrow" %}</a></p>
+        {% if pledges_open %}
+        <p style="margin-top:var(--sp-3)"><a href="{% url 'payments:pledge' %}" class="link-more">{% trans "Обещание на год" %}{% include "_icons.html" with icon="arrow" %}</a></p>
+        {% endif %}
+      </aside>
+
+    </div>
+  </div>
+</section>
+
+{% trans "Не удалось загрузить форму оплаты. Воспользуйтесь другими способами пожертвования." as msg_load %}
+{% trans "Для регулярного пожертвования укажите e-mail." as msg_email %}
+{% trans "Проверьте данные карты и попробуйте ещё раз." as msg_card %}
+{% trans "Что-то пошло не так. Попробуйте ещё раз." as msg_wrong %}
+{% trans "Не удалось провести пожертвование. Попробуйте ещё раз." as msg_failed %}
+{% trans "Платёж отменён." as msg_cancelled %}
+{% trans "Обработка…" as msg_processing %}
+{% trans "Пожертвовать" as msg_give %}
+{% trans "в неделю" as msg_weekly %}
+{% trans "в месяц" as msg_monthly %}
+{% trans "в год" as msg_annual %}
+{% trans "Спасибо за ваше пожертвование" as msg_thanks %}
+{% trans "Спасибо! Регулярное пожертвование оформлено" as msg_thanks_recurring %}
+{% trans "Пожертвование получено. Спаси Господи!" as msg_body %}
+{% trans "Square будет списывать сумму автоматически и присылать квитанцию. Мы отправили вам письмо со ссылкой, по которой пожертвование можно остановить в любой момент. Спаси Господи!" as msg_body_recurring %}
+{% trans "Пожертвование прихода" as msg_wallet_label %}
+<script src="{{ square_sdk_url }}"></script>
+<script>
+(function () {
+  var APP_ID = '{{ square_app_id|escapejs }}';
+  var LOCATION_ID = '{{ square_location_id|escapejs }}';
+  var PAY_URL = '{% url "payments:square_payment" %}';
+  var LOCALE = '{% if LANGUAGE_CODE == "en" %}en-US{% else %}ru-RU{% endif %}';
+  // The smallest gift (DONATION_MIN_AMOUNT); the server holds the same line.
+  var MIN_AMOUNT = {{ donation_min_amount|unlocalize }};
+  var T = {
+    min: '{{ donation_min_amount_message|escapejs }}',
+    load: '{{ msg_load|escapejs }}', email: '{{ msg_email|escapejs }}',
+    card: '{{ msg_card|escapejs }}', wrong: '{{ msg_wrong|escapejs }}',
+    failed: '{{ msg_failed|escapejs }}', cancelled: '{{ msg_cancelled|escapejs }}',
+    processing: '{{ msg_processing|escapejs }}', give: '{{ msg_give|escapejs }}',
+    per: { weekly: '{{ msg_weekly|escapejs }}', monthly: '{{ msg_monthly|escapejs }}', annual: '{{ msg_annual|escapejs }}' },
+    thanks: '{{ msg_thanks|escapejs }}', thanksRecurring: '{{ msg_thanks_recurring|escapejs }}',
+    body: '{{ msg_body|escapejs }}', bodyRecurring: '{{ msg_body_recurring|escapejs }}',
+    walletLabel: '{{ msg_wallet_label|escapejs }}'
+  };
+
+  var form = document.getElementById('give-form');
+  if (!form) return;
+  var amountInput = document.getElementById('give-amount');
+  var emailWrap = document.getElementById('give-email-wrap');
+  var emailInput = document.getElementById('give-email');
+  var payBtn = document.getElementById('give-submit');
+  var statusEl = document.getElementById('give-status');
+  var wallet = document.getElementById('give-wallet');
+  var appleBtn = document.getElementById('give-apple-pay');
+  var googleEl = document.getElementById('give-google-pay');
+  var chips = Array.prototype.slice.call(form.querySelectorAll('input[name=amount_choice]'));
+  var freqInputs = Array.prototype.slice.call(form.querySelectorAll('input[name=frequency]'));
+
+  function csrfToken() {
+    var input = form.querySelector('[name=csrfmiddlewaretoken]');
+    if (input && input.value) return input.value;
+    var match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : '';
+  }
+  function frequency() {
+    var checked = form.querySelector('input[name=frequency]:checked');
+    return checked ? checked.value : 'one-time';
+  }
+  function isRecurring() { return frequency() !== 'one-time'; }
+  function currentAmount() {
+    var v = parseFloat(amountInput.value);
+    return (isNaN(v) || v < 0) ? 0 : v;
+  }
+  function fmt(n) {
+    return n.toLocaleString(LOCALE, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  }
+  function suffix() { return isRecurring() ? ' ' + T.per[frequency()] : ''; }
+  function updateButton() {
+    var a = currentAmount();
+    payBtn.textContent = a >= 1 ? T.give + ' $' + fmt(a) + suffix() : T.give;
+  }
+  function showStatus(kind, msg) {
+    statusEl.className = 'give-status give-status--' + kind;
+    statusEl.textContent = msg;
+  }
+  function clearStatus() { statusEl.className = 'give-status'; statusEl.textContent = ''; }
+
+  freqInputs.forEach(function (input) {
+    input.addEventListener('change', function () {
+      emailWrap.hidden = !isRecurring();
+      clearStatus(); updateButton(); refreshWallets();
+    });
+  });
+  chips.forEach(function (chip) {
+    chip.addEventListener('change', function () {
+      amountInput.value = chip.value;
+      clearStatus(); updateButton(); refreshWallets();
+    });
+  });
+  var walletTimer;
+  amountInput.addEventListener('input', function () {
+    chips.forEach(function (c) { c.checked = parseFloat(c.value) === currentAmount(); });
+    clearStatus(); updateButton();
+    clearTimeout(walletTimer);
+    walletTimer = setTimeout(refreshWallets, 400);
+  });
+  updateButton();
+
+  // ── Square Web Payments SDK ───────────────────────────────────────────────
+  if (!window.Square) {
+    showStatus('error', T.load);
+    payBtn.disabled = true;
+    return;
+  }
+  var payments = window.Square.payments(APP_ID, LOCATION_ID);
+  var card = null;
+  (async function initCard() {
+    try {
+      card = await payments.card();
+      await card.attach('#give-card');
+      refreshWallets();
+    } catch (e) {
+      showStatus('error', T.load);
+      payBtn.disabled = true;
+    }
+  })();
+
+  // ── One path from a Square token to the server, card or wallet ────────────
+  async function submitDonation(token, amount) {
+    clearStatus();
+    payBtn.disabled = true;
+    payBtn.textContent = T.processing;
+    try {
+      var resp = await fetch(PAY_URL, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken() },
+        body: JSON.stringify({
+          source_id: token,
+          amount: amount,
+          frequency: frequency(),
+          purpose: 'general',
+          email: isRecurring() ? (emailInput.value || '').trim() : ''
+        })
+      });
+      var data = await resp.json().catch(function () { return {}; });
+      if (resp.ok && data.success) {
+        renderThanks(amount);
+      } else {
+        showStatus('error', (data && data.error) || T.failed);
+        payBtn.disabled = false; updateButton();
+      }
+    } catch (err) {
+      showStatus('error', T.wrong);
+      payBtn.disabled = false; updateButton();
+    }
+  }
+
+  function renderThanks(amount) {
+    var box = document.createElement('div');
+    box.className = 'give-thanks';
+    box.setAttribute('role', 'status');
+    var h = document.createElement('h2');
+    h.textContent = isRecurring() ? T.thanksRecurring : T.thanks;
+    var sum = document.createElement('p');
+    sum.className = 'give-thanks__amount';
+    sum.textContent = '$' + fmt(amount) + suffix();
+    var p = document.createElement('p');
+    p.textContent = isRecurring() ? T.bodyRecurring : T.body;
+    box.appendChild(h); box.appendChild(sum); box.appendChild(p);
+    form.replaceWith(box);
+  }
+
+  function startPayment() {
+    var amount = currentAmount();
+    if (amount < MIN_AMOUNT) { showStatus('error', T.min); amountInput.focus(); return 0; }
+    if (isRecurring() && !/\S+@\S+\.\S+/.test((emailInput.value || '').trim())) {
+      showStatus('error', T.email); emailInput.focus(); return 0;
+    }
+    return amount;
+  }
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (!card) return;
+    var amount = startPayment();
+    if (!amount) return;
+    try {
+      var result = await card.tokenize();
+      if (result.status !== 'OK') {
+        showStatus('error', (result.errors && result.errors[0] && result.errors[0].message) || T.card);
+        return;
+      }
+      await submitDonation(result.token, amount);
+    } catch (err) {
+      showStatus('error', T.wrong);
+    }
+  });
+
+  // ── Apple Pay / Google Pay (one-time only, shown only when available) ──────
+  // Apple Pay appears only where Square says it can work: Safari with a card
+  // in Wallet, on a domain registered with Square (the .well-known file).
+  // Anywhere else this throws and the button stays hidden.
+  function walletPay(walletObj) {
+    return async function () {
+      var amount = startPayment();
+      if (!amount) return;
+      try {
+        var result = await walletObj.tokenize();
+        if (result.status === 'OK') {
+          await submitDonation(result.token, amount);
+        } else if (result.status !== 'Cancel') {
+          showStatus('error', T.cancelled);
+        }
+      } catch (err) {
+        showStatus('error', T.cancelled);
+      }
+    };
+  }
+
+  async function refreshWallets() {
+    appleBtn.hidden = true; appleBtn.onclick = null;
+    googleEl.innerHTML = '';
+    wallet.hidden = true;
+    if (isRecurring()) return;          // a wallet card cannot be saved for recurring gifts
+    var amount = currentAmount();
+    if (amount < MIN_AMOUNT) return;
+    var req;
+    try {
+      req = payments.paymentRequest({
+        countryCode: 'US', currencyCode: 'USD',
+        total: { amount: amount.toFixed(2), label: T.walletLabel }
+      });
+    } catch (e) { return; }
+    var shown = false;
+    try {
+      var applePay = await payments.applePay(req);
+      appleBtn.hidden = false;
+      appleBtn.onclick = walletPay(applePay);
+      shown = true;
+    } catch (e) { /* Apple Pay unavailable */ }
+    try {
+      var googlePay = await payments.googlePay(req);
+      await googlePay.attach('#give-google-pay', { buttonType: 'donate', buttonSizeMode: 'fill', buttonColor: 'black' });
+      googleEl.onclick = walletPay(googlePay);
+      shown = true;
+    } catch (e) { /* Google Pay unavailable */ }
+    wallet.hidden = !shown;
+  }
+})();
+</script>
+{% endblock %}

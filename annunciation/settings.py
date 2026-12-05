@@ -313,6 +313,54 @@ CHMEETINGS_PAGE_SIZE = int(os.environ.get("CHMEETINGS_PAGE_SIZE", "200"))
 # shows only the services from the schedule.
 COUNCIL_READINGS_API = os.environ.get("COUNCIL_READINGS_API", "https://orthocal.info/api/gregorian")
 
+# ── payments ── online giving through Square (donations, recurring gifts,
+# pledges) and the parish store. Without the SQUARE_* keys the card forms are
+# hidden and the donation page stays as it is (Realm links, DonationMethod).
+INSTALLED_APPS += ["payments", "shop"]
+
+# Square: https://developer.squareup.com/apps . The Application ID and the
+# Location ID are public (sent to the browser); the Access Token is secret.
+SQUARE_APPLICATION_ID = os.environ.get("SQUARE_APPLICATION_ID", "")
+SQUARE_LOCATION_ID = os.environ.get("SQUARE_LOCATION_ID", "")
+SQUARE_ACCESS_TOKEN = os.environ.get("SQUARE_ACCESS_TOKEN", "")
+SQUARE_ENVIRONMENT = os.environ.get("SQUARE_ENVIRONMENT", "production")  # or "sandbox"
+# Recurring gifts (Square Subscriptions): `manage.py setup_square_subscriptions`
+# creates the plan once and prints these three ids. Blank hides that option.
+SQUARE_PLAN_VARIATION_WEEKLY = os.environ.get("SQUARE_PLAN_VARIATION_WEEKLY", "")
+SQUARE_PLAN_VARIATION_MONTHLY = os.environ.get("SQUARE_PLAN_VARIATION_MONTHLY", "")
+SQUARE_PLAN_VARIATION_ANNUAL = os.environ.get("SQUARE_PLAN_VARIATION_ANNUAL", "")
+# Card-testing guard on every card form: the smallest amount a donor may
+# choose (whole dollars; the fixed-price offerings keep their prices), and how
+# many cards one address may try per rolling hour, accepted or declined.
+DONATION_MIN_AMOUNT = int(os.environ.get("DONATION_MIN_AMOUNT", "5"))
+PAYMENT_ATTEMPTS_PER_HOUR = int(os.environ.get("PAYMENT_ATTEMPTS_PER_HOUR", "3"))
+# Apple Pay: the file Square offers when the domain is registered, served at
+# /.well-known/apple-developer-merchantid-domain-association (404 until it exists).
+APPLE_PAY_DOMAIN_ASSOCIATION_FILE = Path(
+    os.environ.get("APPLE_PAY_DOMAIN_ASSOCIATION_FILE")
+    or BASE_DIR / "payments" / "wellknown" / "apple-developer-merchantid-domain-association"
+)
+# Whose address a request is (payments/client_ip.py — also used by visits and
+# the gallery's upload limit): the visitor's address header is trusted only
+# when the peer is one of these networks — the cloudflared container on the
+# private Docker network.
+CLIENT_IP_HEADER = os.environ.get("CLIENT_IP_HEADER", "CF-Connecting-IP")
+CLIENT_IP_TRUSTED_PROXIES = [
+    cidr.strip() for cidr in os.environ.get(
+        "CLIENT_IP_TRUSTED_PROXIES",
+        "127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,::1/128,fc00::/7",
+    ).split(",") if cidr.strip()
+]
+# The pledges API (/payments/api/pledges/): SHA-256 of its bearer token.
+# Blank switches the API off.
+PLEDGES_API_TOKEN_SHA256 = os.environ.get("PLEDGES_API_TOKEN_SHA256", "")
+# The parish store's optional AI helper (product name, address, description
+# and SEO in the admin). Without its own key it uses the site's
+# ANTHROPIC_API_KEY / ANTHROPIC_MODEL (the newsletter drafts), so one key
+# serves both; no key at all and the buttons are not shown.
+SHOP_ANTHROPIC_API_KEY = os.environ.get("SHOP_ANTHROPIC_API_KEY", "") or ANTHROPIC_API_KEY
+SHOP_AI_MODEL = os.environ.get("SHOP_AI_MODEL", "") or ANTHROPIC_MODEL
+
 # ── chat ── the parish chat bot (app `chat`) ──────────────────────────────────
 # The floating chat on the public pages answers through Claude, with the
 # ANTHROPIC_API_KEY of the blog block above; without it the chat is simply not

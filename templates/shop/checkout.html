@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+{% load i18n l10n %}
+{% block title %}{% trans "Оформление заказа" %} — {% trans "Церковная лавка" %} — {{ block.super }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/payments.css">
+<link rel="stylesheet" href="/static/css/shop.css">
+<meta name="robots" content="noindex">{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    <p class="eyebrow shop-crumb"><a href="{% url 'shop:index' %}">{% trans "Церковная лавка" %}</a> · <a href="{% url 'shop:cart' %}">{% trans "Корзина" %}</a></p>
+    <h1>{% trans "Оформление заказа" %}</h1>
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell">
+    <div class="form-split">
+
+      {% if square_enabled %}
+      <form id="shop-checkout" class="give-form shop-form" novalidate>
+        {% csrf_token %}
+
+        <fieldset>
+          <legend>{% trans "Контакты" %}</legend>
+          <div class="form-row">
+            <label for="co-name">{% trans "Имя и фамилия" %} *</label>
+            <input type="text" id="co-name" name="customer_name" maxlength="150" required autocomplete="name">
+          </div>
+          <div class="form-row">
+            <label for="co-email">{% trans "E-mail" %} *</label>
+            <input type="email" id="co-email" name="email" maxlength="254" required autocomplete="email">
+            <p class="helptext">{% trans "Сюда придёт подтверждение заказа." %}</p>
+          </div>
+          <div class="form-row">
+            <label for="co-phone">{% trans "Телефон" %}</label>
+            <input type="tel" id="co-phone" name="phone" maxlength="30" autocomplete="tel">
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>{% trans "Получение" %}</legend>
+          <div class="radio-group">
+            <div><label><input type="radio" name="fulfillment_method" value="pickup" checked> {% trans "Самовывоз из храма" %}</label></div>
+            {% if shop.delivery_enabled %}
+            <div><label><input type="radio" name="fulfillment_method" value="delivery">
+              {% if delivery_fee %}{% blocktrans with fee=delivery_fee %}Доставка (+${{ fee }}){% endblocktrans %}{% else %}{% trans "Доставка" %}{% endif %}</label></div>
+            {% endif %}
+          </div>
+          {% if shop.pickup_details %}<p class="helptext" id="co-pickup-note" style="margin-top:var(--sp-2)">{{ shop.pickup_details }}</p>{% endif %}
+          {% if shop.delivery_enabled %}
+          <div class="form-row shop-address" id="co-address-wrap" hidden style="margin-top:var(--sp-3)">
+            <label for="co-address">{% trans "Адрес доставки" %} *</label>
+            <textarea id="co-address" name="delivery_address" rows="3" maxlength="1000" autocomplete="street-address"></textarea>
+          </div>
+          {% endif %}
+        </fieldset>
+
+        <fieldset>
+          <legend>{% trans "Примечание" %}</legend>
+          <label for="co-notes" class="shop-sr">{% trans "Примечание к заказу" %}</label>
+          <textarea id="co-notes" name="notes" rows="3" maxlength="2000" placeholder="{% trans "Например, когда вам удобно забрать заказ" %}"></textarea>
+        </fieldset>
+
+        <fieldset>
+          <legend>{% trans "Оплата" %}</legend>
+          <div class="give-wallet" id="co-wallet" hidden>
+            <button type="button" class="give-apple-pay shop-apple-pay" id="co-apple-pay" hidden aria-label="{% trans "Оплатить через Apple Pay" %}"></button>
+            <div class="give-google-pay" id="co-google-pay"></div>
+            <p class="give-divider">{% trans "или картой" %}</p>
+          </div>
+          <span class="form-label">{% trans "Данные карты" %}</span>
+          <div id="co-card" class="give-card"></div>
+        </fieldset>
+
+        <button type="submit" id="co-submit" class="give-submit">{% trans "Оплатить" %}</button>
+        <div id="co-status" class="give-status" role="status" aria-live="polite"></div>
+        <p class="give-secure">{% trans "Платёж проводит Square. Номер вашей карты на сервер прихода не попадает." %}</p>
+      </form>
+      {% else %}
+      <div class="prose">
+        <p>{% trans "Оплата онлайн пока не настроена. Заказ можно сделать в лавке при храме." %}</p>
+        <p class="meta">
+          {% if site_settings.phone %}<a href="tel:{{ site_settings.phone }}">{{ site_settings.phone }}</a>{% endif %}
+          {% if site_settings.email %}{% if site_settings.phone %} · {% endif %}<a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a>{% endif %}
+        </p>
+      </div>
+      {% endif %}
+
+      <aside class="form-split__side">
+        <div class="side-card">
+          <h2>{% trans "Ваш заказ" %}</h2>
+          <ul class="shop-lines">
+            {% for item in items %}
+            <li><span>{{ item.quantity }} × {{ item.product.name }}</span><span class="shop-price">${{ item.line_total }}</span></li>
+            {% endfor %}
+          </ul>
+          <dl class="shop-sums">
+            <div><dt>{% trans "Товары" %}</dt><dd>${{ subtotal }}</dd></div>
+            {% if shop.delivery_enabled %}<div id="co-fee-row" hidden><dt>{% trans "Доставка" %}</dt><dd>${{ delivery_fee }}</dd></div>{% endif %}
+            <div class="shop-sums__total"><dt>{% trans "Итого" %}</dt><dd id="co-total">${{ subtotal }}</dd></div>
+          </dl>
+          <p style="margin:var(--sp-3) 0 0"><a href="{% url 'shop:cart' %}" class="link-more">{% trans "Изменить корзину" %}{% include "_icons.html" with icon="arrow" %}</a></p>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+</section>
+
+{% if square_enabled %}
+{% trans "Не удалось загрузить форму оплаты. Попробуйте обновить страницу." as msg_load %}
+{% trans "Пожалуйста, укажите ваше имя." as msg_name %}
+{% trans "Пожалуйста, укажите правильный e-mail." as msg_email %}
+{% trans "Пожалуйста, укажите адрес доставки." as msg_address %}
+{% trans "Проверьте данные карты и попробуйте ещё раз." as msg_card %}
+{% trans "Что-то пошло не так. Попробуйте ещё раз." as msg_wrong %}
+{% trans "Не удалось провести оплату. Попробуйте ещё раз." as msg_failed %}
+{% trans "Платёж отменён." as msg_cancelled %}
+{% trans "Обработка…" as msg_processing %}
+{% trans "Оплатить" as msg_pay %}
+{% trans "Заказ в церковной лавке" as msg_wallet_label %}
+<script src="{{ square_sdk_url }}"></script>
+<script>
+(function () {
+  var APP_ID = '{{ square_app_id|escapejs }}';
+  var LOCATION_ID = '{{ square_location_id|escapejs }}';
+  var PAY_URL = '{% url "shop:checkout_pay" %}';
+  var LOCALE = '{% if LANGUAGE_CODE == "en" %}en-US{% else %}ru-RU{% endif %}';
+  // Shown to the buyer only; the server works the amount out from the cart.
+  var SUBTOTAL = {{ subtotal|unlocalize }};
+  var DELIVERY_FEE = {{ delivery_fee|unlocalize }};
+  var T = {
+    load: '{{ msg_load|escapejs }}', name: '{{ msg_name|escapejs }}',
+    email: '{{ msg_email|escapejs }}', address: '{{ msg_address|escapejs }}',
+    card: '{{ msg_card|escapejs }}', wrong: '{{ msg_wrong|escapejs }}',
+    failed: '{{ msg_failed|escapejs }}', cancelled: '{{ msg_cancelled|escapejs }}',
+    processing: '{{ msg_processing|escapejs }}', pay: '{{ msg_pay|escapejs }}',
+    walletLabel: '{{ msg_wallet_label|escapejs }}'
+  };
+
+  var form = document.getElementById('shop-checkout');
+  if (!form) return;
+  var payBtn = document.getElementById('co-submit');
+  var statusEl = document.getElementById('co-status');
+  var totalEl = document.getElementById('co-total');
+  var feeRow = document.getElementById('co-fee-row');
+  var addressWrap = document.getElementById('co-address-wrap');
+  var wallet = document.getElementById('co-wallet');
+  var appleBtn = document.getElementById('co-apple-pay');
+  var googleEl = document.getElementById('co-google-pay');
+  var field = function (name) { return form.elements[name]; };
+
+  function csrfToken() {
+    var input = form.querySelector('[name=csrfmiddlewaretoken]');
+    if (input && input.value) return input.value;
+    var match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : '';
+  }
+  function method() {
+    var checked = form.querySelector('input[name=fulfillment_method]:checked');
+    return checked ? checked.value : 'pickup';
+  }
+  function total() { return SUBTOTAL + (method() === 'delivery' ? DELIVERY_FEE : 0); }
+  function fmt(n) {
+    return n.toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function updateTotals() {
+    totalEl.textContent = '$' + fmt(total());
+    payBtn.textContent = T.pay + ' $' + fmt(total());
+    if (feeRow) feeRow.hidden = method() !== 'delivery';
+    if (addressWrap) addressWrap.hidden = method() !== 'delivery';
+  }
+  function showStatus(kind, msg) {
+    statusEl.className = 'give-status give-status--' + kind;
+    statusEl.textContent = msg;
+  }
+  function clearStatus() { statusEl.className = 'give-status'; statusEl.textContent = ''; }
+
+  Array.prototype.forEach.call(form.querySelectorAll('input[name=fulfillment_method]'), function (input) {
+    input.addEventListener('change', function () { clearStatus(); updateTotals(); refreshWallets(); });
+  });
+  updateTotals();
+
+  function details() {
+    var value = function (name) { var el = field(name); return el ? (el.value || '').trim() : ''; };
+    return {
+      customer_name: value('customer_name'),
+      email: value('email'),
+      phone: value('phone'),
+      fulfillment_method: method(),
+      delivery_address: method() === 'delivery' ? value('delivery_address') : '',
+      notes: value('notes')
+    };
+  }
+  // The same checks the server makes, so the card is not tokenized for nothing.
+  function validate() {
+    var d = details();
+    if (!d.customer_name) { showStatus('error', T.name); field('customer_name').focus(); return null; }
+    if (!/^\S+@\S+\.\S+$/.test(d.email)) { showStatus('error', T.email); field('email').focus(); return null; }
+    if (d.fulfillment_method === 'delivery' && !d.delivery_address) {
+      showStatus('error', T.address); field('delivery_address').focus(); return null;
+    }
+    return d;
+  }
+
+  // ── Square Web Payments SDK ───────────────────────────────────────────────
+  if (!window.Square) { showStatus('error', T.load); payBtn.disabled = true; return; }
+  var payments = window.Square.payments(APP_ID, LOCATION_ID);
+  var card = null;
+  (async function initCard() {
+    try {
+      card = await payments.card();
+      await card.attach('#co-card');
+      refreshWallets();
+    } catch (e) {
+      showStatus('error', T.load);
+      payBtn.disabled = true;
+    }
+  })();
+
+  async function submitOrder(token, d) {
+    clearStatus();
+    payBtn.disabled = true;
+    payBtn.textContent = T.processing;
+    try {
+      d.source_id = token;
+      var resp = await fetch(PAY_URL, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken() },
+        body: JSON.stringify(d)
+      });
+      var data = await resp.json().catch(function () { return {}; });
+      if (resp.ok && data.success) {
+        window.location.href = data.redirect_url;
+        return;
+      }
+      showStatus('error', (data && data.error) || T.failed);
+    } catch (err) {
+      showStatus('error', T.wrong);
+    }
+    payBtn.disabled = false;
+    updateTotals();
+  }
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (!card) return;
+    var d = validate();
+    if (!d) return;
+    try {
+      var result = await card.tokenize();
+      if (result.status !== 'OK') {
+        showStatus('error', (result.errors && result.errors[0] && result.errors[0].message) || T.card);
+        return;
+      }
+      await submitOrder(result.token, d);
+    } catch (err) {
+      showStatus('error', T.wrong);
+    }
+  });
+
+  // ── Apple Pay / Google Pay (shown only where Square says they work) ───────
+  function walletPay(walletObj) {
+    return async function () {
+      var d = validate();
+      if (!d) return;
+      try {
+        var result = await walletObj.tokenize();
+        if (result.status === 'OK') await submitOrder(result.token, d);
+        else if (result.status !== 'Cancel') showStatus('error', T.cancelled);
+      } catch (err) {
+        showStatus('error', T.cancelled);
+      }
+    };
+  }
+
+  async function refreshWallets() {
+    appleBtn.hidden = true; appleBtn.onclick = null;
+    googleEl.innerHTML = '';
+    wallet.hidden = true;
+    var req;
+    try {
+      req = payments.paymentRequest({
+        countryCode: 'US', currencyCode: 'USD',
+        total: { amount: total().toFixed(2), label: T.walletLabel }
+      });
+    } catch (e) { return; }
+    var shown = false;
+    try {
+      var applePay = await payments.applePay(req);
+      appleBtn.hidden = false;
+      appleBtn.onclick = walletPay(applePay);
+      shown = true;
+    } catch (e) { /* Apple Pay unavailable */ }
+    try {
+      var googlePay = await payments.googlePay(req);
+      await googlePay.attach('#co-google-pay', { buttonType: 'buy', buttonSizeMode: 'fill', buttonColor: 'black' });
+      googleEl.onclick = walletPay(googlePay);
+      shown = true;
+    } catch (e) { /* Google Pay unavailable */ }
+    wallet.hidden = !shown;
+  }
+})();
+</script>
+{% endif %}
+{% endblock %}

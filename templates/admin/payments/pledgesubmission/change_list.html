@@ -1,0 +1,38 @@
+{% extends "admin/change_list.html" %}
+
+{% comment %}
+  Итоги обещаний над списком — ровно по тем строкам, что оставили фильтры:
+  отфильтруйте «год обещания: 2027», и здесь будет итог 2027 года.
+  annual_total — это сумма × 52 / 12 / 1, поэтому еженедельные, ежемесячные
+  и годовые обещания складываются в одной шкале. Только в админке — ни одна
+  публичная страница сумм не показывает.
+{% endcomment %}
+
+{% block result_list %}
+  {% if pledge_totals and pledge_totals.count %}
+    <div class="module pledge-totals" style="margin-bottom:1em;">
+      <table style="width:auto;">
+        <caption>Итоги обещаний (по фильтру)</caption>
+        <thead>
+          <tr><th scope="col">Год</th><th scope="col">Обещаний</th><th scope="col">Бумажных карточек</th><th scope="col">Всего за год</th></tr>
+        </thead>
+        <tbody>
+          {% for row in pledge_totals.years %}
+            <tr>
+              <th scope="row"><a href="?year={{ row.year|stringformat:"d" }}">{{ row.year|stringformat:"d" }}</a></th>
+              <td>{{ row.count }}</td>
+              <td>{{ row.paper }}</td>
+              <td>${{ row.total|default_if_none:0|floatformat:"2g" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        {% if pledge_totals.years|length > 1 %}
+          <tfoot>
+            <tr><th scope="row">Всего показано</th><td>{{ pledge_totals.count }}</td><td></td><td>${{ pledge_totals.total|default_if_none:0|floatformat:"2g" }}</td></tr>
+          </tfoot>
+        {% endif %}
+      </table>
+    </div>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

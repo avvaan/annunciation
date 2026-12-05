@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Остановить регулярное пожертвование" %} — {{ block.super }}{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="/static/css/payments.css">{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block content %}
+
+{% comment %}
+Ссылка из письма — вся проверка подлинности: учётной записи за пожертвованием
+нет. Открытие страницы ничего не меняет (почтовые сканеры открывают каждую
+ссылку в письме); отменяет только кнопка, то есть POST.
+{% endcomment %}
+
+<section class="page-head">
+  <div class="shell">
+    {% if invalid %}
+      <h1>{% trans "Ссылка не работает" %}</h1>
+    {% elif record.cancelled_at %}
+      <h1>{% if just_cancelled %}{% trans "Регулярное пожертвование остановлено" %}{% else %}{% trans "Это пожертвование уже остановлено" %}{% endif %}</h1>
+    {% else %}
+      <h1>{% trans "Остановить регулярное пожертвование?" %}</h1>
+    {% endif %}
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell">
+    <div class="give-sheet">
+
+      {% if invalid %}
+        <p>{% trans "Возможно, ссылка скопировалась не целиком. Откройте её ещё раз из письма или напишите в приход — мы остановим пожертвование сами." %}</p>
+        <p class="meta">
+          {% if site_settings.phone %}<a href="tel:{{ site_settings.phone }}">{{ site_settings.phone }}</a>{% endif %}
+          {% if site_settings.email %}{% if site_settings.phone %} · {% endif %}<a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a>{% endif %}
+        </p>
+        <div class="give-actions">
+          <a href="{% url 'core:contact' %}" class="btn btn--accent">{% trans "Написать в приход" %}</a>
+        </div>
+
+      {% elif record.cancelled_at %}
+        <p>
+          {% blocktrans trimmed with amount=record.amount|floatformat:"2g" %}
+            Пожертвование ${{ amount }} больше списываться не будет.
+          {% endblocktrans %}
+          {% if record.cancel_effective %}
+            {% blocktrans trimmed with date=record.cancel_effective|date:"j E Y" %}
+              Уже оплаченный период длится до {{ date }}.
+            {% endblocktrans %}
+          {% endif %}
+        </p>
+        {% if just_cancelled %}
+          <p>{% trans "Благодарим вас за всё, что вы пожертвовали. Спаси Господи!" %}</p>
+        {% endif %}
+        <div class="give-actions">
+          <a href="{% url 'core:home' %}" class="btn btn--accent">{% trans "На главную" %}</a>
+          <a href="{% url 'core:donation' %}" class="btn btn--navy">{% trans "Пожертвовать снова" %}</a>
+        </div>
+
+      {% else %}
+        <p class="give-sheet__what">
+          {% if record.frequency == "weekly" %}
+            {% blocktrans trimmed with amount=record.amount|floatformat:"2g" %}${{ amount }} каждую неделю{% endblocktrans %}
+          {% elif record.frequency == "monthly" %}
+            {% blocktrans trimmed with amount=record.amount|floatformat:"2g" %}${{ amount }} каждый месяц{% endblocktrans %}
+          {% else %}
+            {% blocktrans trimmed with amount=record.amount|floatformat:"2g" %}${{ amount }} каждый год{% endblocktrans %}
+          {% endif %}
+          · {% blocktrans trimmed with date=record.created_at|date:"j E Y" %}с {{ date }}{% endblocktrans %}
+        </p>
+        {% if record.email %}<p class="meta">{{ record.email }}</p>{% endif %}
+        <p>{% trans "Больше ничего списано не будет. Уже оплаченный период не возвращается." %}</p>
+        {% if error %}
+          <p class="give-alert" role="alert">
+            {% trans "Сейчас остановить пожертвование не удалось:" %} {{ error }}
+            {% trans "Попробуйте ещё раз через несколько минут или напишите в приход." %}
+          </p>
+        {% endif %}
+        <form method="post">
+          {% csrf_token %}
+          <div class="give-actions">
+            <button type="submit">{% trans "Да, остановить пожертвование" %}</button>
+            <a href="{% url 'core:home' %}" class="btn btn--navy">{% trans "Нет, продолжать" %}</a>
+          </div>
+        </form>
+      {% endif %}
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}

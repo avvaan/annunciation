@@ -1,0 +1,15 @@
+{% load i18n %}
+{% if square_enabled %}
+  <article class="card">
+    <h3>{% trans "Онлайн картой" %}</h3>
+    <p>{% trans "Разовое или регулярное пожертвование картой, через Apple Pay или Google Pay — без регистрации." %}</p>
+    <a href="{% url 'payments:donate_online' %}" class="btn btn--accent">{% trans "Пожертвовать онлайн" %}</a>
+  </article>
+{% endif %}
+{% if pledges_open %}
+  <article class="card">
+    <h3>{% trans "Обещание на год" %}</h3>
+    <p>{% trans "Сообщите приходу, сколько вы намерены жертвовать в течение года, — это помогает честно планировать расходы." %}</p>
+    <a href="{% url 'payments:pledge' %}" class="link-more">{% trans "Заполнить обещание" %}{% include "_icons.html" with icon="arrow" %}</a>
+  </article>
+{% endif %}
