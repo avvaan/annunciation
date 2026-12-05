@@ -189,6 +189,19 @@ class AdminTests(OfflineTestCase):
         self.assertContains(page, "Когда литургия?")
         self.assertNotContains(page, 'name="_save"')
 
+    def test_a_photo_submission_links_to_the_gallery_photo(self):
+        from gallery.models import Album, Photo
+
+        album = Album.objects.create(title="От наших прихожан")
+        photo = Photo.objects.create(album=album, image="gallery/photos/a.png", is_approved=False)
+        convo = Conversation.objects.create(session_key="abc")
+        PhotoSubmission.objects.create(conversation=convo, verdict="refer", photo_id=photo.pk,
+                                       reason="На снимке ребёнок один.")
+        resp = self.client.get(reverse("admin:chat_photosubmission_changelist"))
+        self.assertContains(resp, "/media/gallery/photos/a.png")
+        self.assertContains(resp, reverse("admin:gallery_photo_change", args=[photo.pk]))
+        self.assertContains(resp, "ждёт решения")
+
     def test_photo_submissions_list_without_a_gallery(self):
         convo = Conversation.objects.create(session_key="abc")
         PhotoSubmission.objects.create(conversation=convo, verdict="rejected", reason="Реклама.")
