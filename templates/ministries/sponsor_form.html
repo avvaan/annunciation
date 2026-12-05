@@ -1,0 +1,27 @@
+{% extends "ministries/_portal.html" %}
+{% load i18n %}
+{% block title %}{{ sponsor.name }} — {{ block.super }}{% endblock %}
+{% block page_title %}{{ sponsor.name }}{% endblock %}
+{% block page_lede %}<p class="phead__lede">{{ ministry.name }} · {% trans "запись о спонсоре" %}</p>{% endblock %}
+{% block page_actions %}
+  <form method="post" action="{% url 'ministries:sponsor_delete' pk=sponsor.pk %}" onsubmit="return confirm('{% trans "Удалить спонсора вместе с журналом разговоров?" %}')">
+    {% csrf_token %}<button type="submit" class="pbtn pbtn--quiet">{% trans "Удалить" %}</button>
+  </form>
+{% endblock %}
+{% block page_content %}
+<div class="pgrid pgrid--2">
+  <form method="post" class="pform mform">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="ppanel__actions">
+      <button type="submit">{% trans "Сохранить" %}</button>
+      <a href="{% url 'ministries:sponsors' slug=ministry.slug %}#sponsor-{{ sponsor.pk }}" class="pbtn pbtn--quiet">{% trans "Отмена" %}</a>
+    </div>
+  </form>
+  <section>
+    <div class="psection__head"><h2>{% trans "Разговоры" %}</h2></div>
+    {% include "ministries/_sponsor_contacts.html" %}
+    {% if not contacts %}<p class="pempty">{% trans "С этим спонсором ещё не говорили." %}</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

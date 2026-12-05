@@ -1,5 +1,11 @@
 def visible_document_qs(qs, ministry, user):
-    """Filter a MinistryDocument/MinistryReport queryset by visibility against user's tier."""
+    """Filter a MinistryDocument/MinistryReport queryset by visibility against user's tier.
+
+    "all" means everyone signed in to the portal (as on St Nina's), not the
+    anonymous public: a guest who is not signed in sees no files at all.
+    """
+    if not getattr(user, "is_authenticated", False):
+        return qs.none()
     if ministry.is_leader(user):
         return qs
     if ministry.is_member(user):

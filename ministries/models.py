@@ -7,6 +7,8 @@ from django.utils import timezone
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
+from gallery.storage import gallery_storage
+
 from .storage import private_storage
 
 User = settings.AUTH_USER_MODEL
@@ -43,6 +45,15 @@ class Ministry(models.Model):
     tracks_attendance = models.BooleanField(
         "Отмечает посещаемость", default=False,
         help_text="Кто был на субботней и воскресной службе; кого давно не видно.",
+    )
+    # Off by default, unlike St Nina's: here MinistryPhoto.is_public already
+    # meant "shown to guests on the ministry page", and the parish never
+    # agreed to those photos also going into the site-wide gallery. A leader
+    # opts in on the ministry's edit page.
+    publish_photos = models.BooleanField(
+        "Делиться фотографиями в галерее сайта", default=False,
+        help_text="Открытые фотографии служения попадают в его альбом в "
+                  "фотогалерее сайта. Закрытое служение не публикует ничего.",
     )
     tracks_sponsors = models.BooleanField(
         "Ведёт список спонсоров", default=False,
@@ -360,14 +371,19 @@ class MinistryReport(models.Model):
 
 class MinistryPhoto(models.Model):
     ministry = models.ForeignKey(Ministry, on_delete=models.CASCADE, related_name="photos")
-    image = models.ImageField(upload_to="ministries/%Y/photos/")
+    # gallery_storage, the gallery's own storage: the public album's copy of
+    # this photo (gallery.Photo.ministry_photo) points at the same stored file
+    # by name, so publishing never uploads or stores a picture twice.
+    image = models.ImageField(upload_to="ministries/%Y/photos/", storage=gallery_storage)
     caption = models.CharField(max_length=200, blank=True)
     uploaded_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     uploaded_at = models.DateTimeField(auto_now_add=True)
     is_public = models.BooleanField(
         "Показывать гостям", default=True,
-        help_text="Снято — фото видят только участники служения. "
-                  "Закрытое служение не показывает гостям ничего.",
+        help_text="Снято — фото видят только участники служения. Отмечено — его "
+                  "видят гости на странице служения и, если служение делится "
+                  "фотографиями, в фотогалерее сайта. Закрытое служение не "
+                  "показывает гостям ничего.",
     )
 
     class Meta:

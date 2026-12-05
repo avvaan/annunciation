@@ -150,24 +150,19 @@ class PasswordResetView(auth_views.PasswordResetView):
     subject_template_name = "ministries/email/password_reset_subject.txt"
     success_url = reverse_lazy("ministries:password_reset_done")
 
-    def get_extra_email_context(self):
-        from .notify import _parish_name
-
-        return {"parish_name": _parish_name()}
-
     def form_valid(self, form):
-        # The link in the letter must point at the public address, not at
-        # whatever host the request came in on behind the proxy.
+        # The link in the letter must point at the public address (SITE_URL),
+        # not at whatever host the request came in on behind the proxy.
+        # Django's view has no domain override, so the template gets the
+        # address itself and uses it in place of protocol://domain.
         from django.conf import settings
 
-        base = (getattr(settings, "SITE_URL", "") or "").rstrip("/")
-        if base:
-            self.extra_email_context = {**(self.get_extra_email_context() or {}), "site_url": base}
-            scheme, _sep, host = base.partition("://")
-            self.domain_override = host
-            self.use_https = scheme == "https"
-        else:
-            self.extra_email_context = self.get_extra_email_context()
+        from .notify import _parish_name
+
+        self.extra_email_context = {
+            "parish_name": _parish_name(),
+            "site_url": (getattr(settings, "SITE_URL", "") or "").rstrip("/"),
+        }
         return super().form_valid(form)
 
 

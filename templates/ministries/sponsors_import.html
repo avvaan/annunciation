@@ -1,0 +1,56 @@
+{% extends "ministries/_portal.html" %}
+{% load i18n %}
+{% block title %}{% trans "Загрузить спонсоров" %} — {{ ministry.name }} — {{ block.super }}{% endblock %}
+{% block page_title %}{% trans "Загрузить список спонсоров" %}{% endblock %}
+{% block page_lede %}<p class="phead__lede">{% trans "Сначала файл читается и показывается таблицей — в список ничего не попадёт, пока вы не подтвердите." %}</p>{% endblock %}
+{% block page_content %}
+{% if preview %}
+<section class="psection">
+  <div class="psection__head"><h2>{% trans "Что прочитано" %}</h2></div>
+  <p>{% blocktrans with total=preview.total new=preview.new|length already=preview.already|length %}Строк со спонсорами: {{ total }}. Новых: {{ new }}. Уже в списке: {{ already }}.{% endblocktrans %}
+    {% if preview.repeats %}{% blocktrans with n=preview.repeats|length %}Повторов внутри файла (будут пропущены): {{ n }}.{% endblocktrans %}{% endif %}</p>
+  {% if preview.columns %}<p class="mhelp">{% trans "Распознаны столбцы:" %} {{ preview.columns|join:", " }}</p>{% endif %}
+  {% if preview.skipped %}
+    <details class="mfold"><summary>{% blocktrans with n=preview.skipped|length %}Пропущено строк: {{ n }}{% endblocktrans %}</summary>
+      <ul class="mlist">{% for line, why in preview.skipped %}<li>{% trans "строка" %} {{ line }}: {{ why }}</li>{% endfor %}</ul>
+    </details>
+  {% endif %}
+  {% if preview.new %}
+  <table class="mtable">
+    <thead><tr><th>{% trans "Спонсор" %}</th><th>{% trans "Список" %}</th><th>{% trans "Контакт" %}</th><th>{% trans "Телефон" %}</th><th>E-mail</th></tr></thead>
+    <tbody>{% for row in preview.new %}<tr><td>{{ row.name }}</td><td>{{ row.group }}</td><td>{{ row.contact_name }}</td><td>{{ row.phone }}</td><td>{{ row.email }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+  <form method="post" class="pform psection">
+    {% csrf_token %}
+    <input type="hidden" name="confirm" value="1">
+    {% if preview.already %}
+      <label class="mcheck"><input type="checkbox" name="fill_blanks" value="1">
+        {% blocktrans with n=preview.already|length %}Дополнить пустые поля у тех, кто уже в списке ({{ n }}){% endblocktrans %}</label>
+    {% endif %}
+    <div class="ppanel__actions">
+      <button type="submit"{% if not preview.new and not preview.already %} disabled{% endif %}>{% trans "Подтвердить загрузку" %}</button>
+      <a href="{% url 'ministries:sponsors_import' slug=ministry.slug %}" class="pbtn pbtn--quiet">{% trans "Другой файл" %}</a>
+    </div>
+  </form>
+</section>
+{% else %}
+<div class="pgrid pgrid--2">
+  <form method="post" enctype="multipart/form-data" class="pform mform">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="ppanel__actions">
+      <button type="submit">{% trans "Прочитать файл" %}</button>
+      <a href="{% url 'ministries:sponsors' slug=ministry.slug %}" class="pbtn pbtn--quiet">{% trans "Отмена" %}</a>
+    </div>
+  </form>
+  <section>
+    <div class="psection__head"><h2>{% trans "Какие столбцы читаются" %}</h2></div>
+    <p class="mhelp">{% trans "Первая строка — заголовки. Подойдёт таблица, сохранённая из Excel или Google Таблиц как CSV; сдвинутые столбцы и разделы внутри листа исправляются при чтении." %}</p>
+    <table class="mtable">
+      <tbody>{% for name, note in known_columns %}<tr><th>{{ name }}</th><td>{{ note }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

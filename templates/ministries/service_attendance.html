@@ -1,0 +1,55 @@
+{% extends "ministries/_portal.html" %}
+{% load i18n %}
+{% block title %}{% trans "Посещаемость" %} — {{ ministry.name }} — {{ block.super }}{% endblock %}
+{% block page_title %}{% trans "Кто был на службах" %}{% endblock %}
+{% block page_count %}<span class="phead__count">{{ present_count }} / {{ roster|length }}</span>{% endblock %}
+{% block page_lede %}<p class="phead__lede">{% trans "Суббота" %} {{ weekend.saturday|date:"j E" }} · {% trans "воскресенье" %} {{ weekend.date|date:"j E Y" }}{% if weekend.note %} · {{ weekend.note }}{% endif %}</p>{% endblock %}
+{% block page_actions %}
+  {% if is_leader %}
+    <form method="post" action="{% url 'ministries:attendance_delete' pk=weekend.pk %}" onsubmit="return confirm('{% trans "Удалить эти выходные вместе с отметками?" %}')">
+      {% csrf_token %}<button type="submit" class="pbtn pbtn--quiet">{% trans "Удалить выходные" %}</button>
+    </form>
+  {% endif %}
+{% endblock %}
+{% block page_content %}
+{% if roster %}
+<form method="post" class="psection">
+  {% csrf_token %}
+  <div class="ptoolbar" data-rota-find hidden>
+    <label class="mvh" for="attendance-find">{% trans "Найти по имени" %}</label>
+    <input type="search" id="attendance-find" placeholder="{% trans 'Найти по имени' %}" data-attendance-find>
+  </div>
+  <table class="mtable mtable--check">
+    <thead><tr><th>{% trans "Прихожанин" %}</th><th>{% trans "Сб" %}</th><th>{% trans "Вс" %}</th></tr></thead>
+    <tbody>
+      {% for row in roster %}
+        <tr data-name="{{ row.name|lower }}">
+          <td>{{ row.name }}</td>
+          <td><label class="mcheck"><input type="checkbox" name="saturday" value="{{ row.user.pk }}"{% if row.saturday %} checked{% endif %}><span class="mvh">{% trans "суббота" %}</span></label></td>
+          <td><label class="mcheck"><input type="checkbox" name="sunday" value="{{ row.user.pk }}"{% if row.sunday %} checked{% endif %}><span class="mvh">{% trans "воскресенье" %}</span></label></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="ppanel__actions">
+    <button type="submit">{% trans "Сохранить отметки" %}</button>
+    <a href="{% url 'ministries:ministry_detail' slug=ministry.slug %}#attendance" class="pbtn pbtn--quiet">{% trans "К служению" %}</a>
+  </div>
+</form>
+<script>
+(function () {
+  var box = document.querySelector("[data-attendance-find]");
+  if (!box) return;
+  box.closest("[data-rota-find]").hidden = false;
+  var rows = document.querySelectorAll("tr[data-name]");
+  box.addEventListener("input", function () {
+    var q = box.value.trim().toLowerCase();
+    rows.forEach(function (row) { row.hidden = q && row.dataset.name.indexOf(q) === -1; });
+  });
+})();
+</script>
+{% else %}
+<p class="pempty"><strong>{% trans "Список пуст." %}</strong>
+  {% trans "Сюда попадают прихожане с учётной записью в портале: члены совета, прихожане и участники служений." %}</p>
+{% endif %}
+{% endblock %}

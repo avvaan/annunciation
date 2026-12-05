@@ -8,6 +8,9 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from events.forms import MinistryEventForm
+from events.models import Event
+
 from .access import visible_document_qs
 from .forms import (
     MinistryAddMemberForm,
@@ -38,7 +41,7 @@ from .notify import (
     notify_supply_request,
     notify_task_assigned,
 )
-from .views_common import detail_url, form_error_text, get_ministry, serve_file
+from .views_common import detail_url, form_error_text, get_ministry, public_album, serve_file
 
 
 def _name(user):
@@ -54,6 +57,67 @@ def _form_page(request, ministry, form, title, *, lede="", save_label=None, canc
         "cancel_url": cancel or detail_url(ministry),
         "multipart": multipart, **(extra or {}),
     })
+
+
+
+# ── Events ──────────────────────────────────────────────────────────────────
+# A ministry's events are rows of the content area's events app
+# (Event.ministry): they appear on the public events page unless the ministry
+# is Closed, and on the ministry page for its members.
+
+def _ministry_event(pk):
+    event = get_object_or_404(Event.objects.select_related("ministry"), pk=pk)
+    if event.ministry is None:  # an office event, not the portal's to change
+        raise Http404
+    return event
+
+
+@login_required
+def ministry_event_add(request, slug):
+    ministry = get_ministry(slug)
+    if not ministry.is_leader(request.user):
+        return redirect("ministries:ministry_detail", slug=slug)
+    if request.method == "POST":
+        form = MinistryEventForm(request.POST)
+        if form.is_valid():
+            event = form.save(commit=False)
+            event.ministry = ministry
+            event.save()
+            messages.success(request, _("Событие «%(title)s» добавлено.") % {"title": event.title})
+            return redirect(detail_url(ministry, "#events"))
+    else:
+        form = MinistryEventForm()
+    lede = (_("Служение закрытое: событие увидят только участники.") if ministry.is_private
+            else _("Событие появится в списке событий на сайте и на странице служения."))
+    return _form_page(request, ministry, form, _("Новое событие"), lede=lede, save_label=_("Добавить"),
+                      cancel=detail_url(ministry, "#events"))
+
+
+@login_required
+def ministry_event_edit(request, pk):
+    event = _ministry_event(pk)
+    ministry = event.ministry
+    if not ministry.is_leader(request.user):
+        return redirect(detail_url(ministry, "#events"))
+    if request.method == "POST":
+        form = MinistryEventForm(request.POST, instance=event)
+        if form.is_valid():
+            form.save()
+            messages.success(request, _("Событие сохранено."))
+            return redirect(detail_url(ministry, "#events"))
+    else:
+        form = MinistryEventForm(instance=event)
+    return _form_page(request, ministry, form, _("Изменить событие"), cancel=detail_url(ministry, "#events"))
+
+
+@login_required
+def ministry_event_delete(request, pk):
+    event = _ministry_event(pk)
+    ministry = event.ministry
+    if request.method == "POST" and ministry.is_leader(request.user):
+        event.delete()
+        messages.success(request, _("Событие удалено."))
+    return redirect(detail_url(ministry, "#events"))
 
 
 # ── Members ─────────────────────────────────────────────────────────────────
@@ -449,6 +513,7 @@ def ministry_gallery(request, slug):
         "ministry": ministry,
         "photos": photos,
         "form": form if is_member else None,
+        "gallery_album": public_album(ministry),
         "is_member": is_member,
         "is_leader": ministry.is_leader(request.user),
     })
@@ -460,6 +525,14 @@ def ministry_photo(request, pk):
     ministry = photo.ministry
     if not ministry.is_member(request.user) and (ministry.is_private or not photo.is_public):
         raise Http404
+    if not photo.image:
+        raise Http404
+    try:
+        photo.image.storage.path(photo.image.name)
+    except NotImplementedError:
+        # The gallery's CDN storage (ImageKit) has no local file to stream;
+        # its address is public anyway, like every gallery picture.
+        return redirect(photo.image.url)
     return serve_file(photo.image, as_attachment=False)
 
 
@@ -481,6 +554,8 @@ def ministry_photo_delete(request, pk):
     photo = get_object_or_404(MinistryPhoto.objects.select_related("ministry"), pk=pk)
     ministry = photo.ministry
     if request.method == "POST" and (photo.uploaded_by_id == request.user.id or ministry.is_leader(request.user)):
+        # The public gallery's copy (if any) goes with the row and shares
+        # this file by name, so the file is removed once, here.
         photo.image.delete(save=False)
         photo.delete()
         messages.success(request, _("Фотография удалена."))

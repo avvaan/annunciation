@@ -47,14 +47,14 @@ class MinistryProjectInline(admin.TabularInline):
 
 @admin.register(Ministry)
 class MinistryAdmin(TranslationAdmin):
-    list_display = ["thumb", "name", "is_active", "is_private", "order", "member_count", "project_count"]
-    list_editable = ["is_active", "is_private", "order"]
+    list_display = ["thumb", "name", "is_active", "is_private", "publish_photos", "order", "member_count", "project_count"]
+    list_editable = ["is_active", "is_private", "publish_photos", "order"]
     list_filter = ["is_active", "is_private", "tracks_coffee_hour", "tracks_catechumens",
                    "tracks_attendance", "tracks_sponsors"]
     prepopulated_fields = {"slug": ("name",)}
     fieldsets = [
         (None, {"fields": ["name", "slug", "image", "description", "announcement",
-                           "leaders", "is_private", "is_active", "order"]}),
+                           "leaders", "is_private", "publish_photos", "is_active", "order"]}),
         ("Рабочие инструменты", {"fields": ["tracks_coffee_hour", "tracks_catechumens",
                                             "tracks_attendance", "tracks_sponsors"]}),
         ("Трапеза после Литургии", {

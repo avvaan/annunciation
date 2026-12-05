@@ -1,0 +1,59 @@
+{% extends "ministries/_portal.html" %}
+{% load i18n ministries_portal %}
+{% block title %}{% trans "Фотографии" %} — {{ ministry.name }} — {{ block.super }}{% endblock %}
+{% block page_title %}{% trans "Фотографии служения" %}{% endblock %}
+{% block page_count %}<span class="phead__count">{{ photos|length }}</span>{% endblock %}
+{% block page_lede %}
+  <p class="phead__lede">
+    {% if is_member %}
+      {% if ministry.is_private %}{% trans "Служение закрытое: фотографии видят только участники." %}
+      {% elif ministry.publish_photos %}{% trans "Открытые фотографии видят гости на странице служения и в фотогалерее сайта." %}
+      {% else %}{% trans "Открытые фотографии видят гости на странице служения. В фотогалерею сайта служение их не отправляет." %}{% endif %}
+    {% else %}{{ ministry.name }}{% endif %}
+    {% if gallery_album %}<a href="{{ gallery_album.get_absolute_url }}">{% trans "Альбом в фотогалерее" %}</a>{% endif %}
+  </p>
+{% endblock %}
+{% block page_content %}
+{% if form %}
+<details class="psection"{% if form.errors %} open{% endif %}>
+  <summary class="pbtn pbtn--primary">{% trans "Загрузить фотографии" %}</summary>
+  <form method="post" enctype="multipart/form-data" class="pform mform">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">{% trans "Загрузить" %}</button>
+  </form>
+</details>
+{% endif %}
+
+{% if photos %}
+  <ul class="mphotos">
+    {% for p in photos %}
+      <li id="photo-{{ p.pk }}">
+        <a href="{% url 'ministries:photo' pk=p.pk %}"><img src="{{ p.image.url }}" alt="{{ p.caption }}" loading="lazy"></a>
+        {% if p.caption or is_member %}
+        <div class="mphotos__meta">
+          {% if p.caption %}<span>{{ p.caption }}</span>{% endif %}
+          {% if is_member %}
+            <span class="prow__who">{{ p.uploaded_by|person_name }} · {{ p.uploaded_at|date:"d.m.Y" }}</span>
+            {% if not p.is_public %}<span class="tag tag--closed">{% trans "только участникам" %}</span>{% endif %}
+            {% if is_leader or p.uploaded_by_id == user.id %}
+              <span class="minline">
+                <form method="post" action="{% url 'ministries:photo_visibility' pk=p.pk %}">
+                  {% csrf_token %}<button type="submit" class="mlink-btn">{% if p.is_public %}{% trans "скрыть от гостей" %}{% else %}{% trans "показать гостям" %}{% endif %}</button>
+                </form>
+                <form method="post" action="{% url 'ministries:photo_delete' pk=p.pk %}" onsubmit="return confirm('{% trans "Удалить фотографию?" %}')">
+                  {% csrf_token %}<button type="submit" class="mlink-btn mlink-btn--danger">{% trans "удалить" %}</button>
+                </form>
+              </span>
+            {% endif %}
+          {% endif %}
+        </div>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="pempty"><strong>{% trans "Фотографий пока нет." %}</strong>
+    {% if form %}{% trans "Снимки со спевок, праздников и трапез выкладывают сами участники." %}{% endif %}</p>
+{% endif %}
+{% endblock %}

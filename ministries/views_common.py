@@ -1,6 +1,7 @@
 """Small helpers shared by the ministries views."""
 
 from django.contrib import messages
+from django.core.exceptions import ObjectDoesNotExist
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
@@ -66,3 +67,12 @@ def save_attachments(request, **owner):
         saved.append(MinistryAttachment.objects.create(
             file=upload, uploaded_by=request.user, **owner))
     return saved
+
+
+def public_album(ministry):
+    """The ministry's album in the public gallery, when it is on show."""
+    try:
+        album = ministry.gallery_album
+    except ObjectDoesNotExist:
+        return None
+    return album if album.is_active else None

@@ -1,0 +1,95 @@
+{% extends "ministries/_portal.html" %}
+{% load i18n ministries_portal %}
+{% block title %}{% trans "Спонсоры" %} — {{ ministry.name }} — {{ block.super }}{% endblock %}
+{% block page_title %}{% trans "Спонсоры" %}{% endblock %}
+{% block page_count %}<span class="phead__count">{{ sponsor_count }}</span>{% endblock %}
+{% block page_actions %}
+  <a href="{% url 'ministries:sponsors_csv' slug=ministry.slug %}" class="pbtn">{% include "_icons.html" with icon="document" %}{% trans "Скачать CSV" %}</a>
+  {% if is_leader %}<a href="{% url 'ministries:sponsors_import' slug=ministry.slug %}" class="pbtn">{% trans "Загрузить список" %}</a>{% endif %}
+{% endblock %}
+{% block page_lede %}<p class="phead__lede">{% trans "Кого просим о помощи, сколько обещали и получили, кто с кем говорил и чем закончилось." %}</p>{% endblock %}
+{% block page_content %}
+
+<dl class="mtotals">
+  <div><dt>{% trans "Просим" %}</dt><dd>{{ totals.requested|floatformat:"0g" }} $</dd></div>
+  <div><dt>{% trans "Обещано" %}</dt><dd>{{ totals.committed|floatformat:"0g" }} $</dd></div>
+  <div><dt>{% trans "Получено" %}</dt><dd>{{ totals.received|floatformat:"0g" }} $</dd></div>
+  <div><dt>{% trans "Пора напомнить" %}</dt><dd>{{ follow_up_count }}</dd></div>
+  <div><dt>{% trans "Ещё не звонили" %}</dt><dd>{{ uncontacted_count }}</dd></div>
+</dl>
+
+<form method="get" class="ptoolbar mfilters">
+  <nav class="seg" aria-label="{% trans 'Состояние' %}">
+    {% for f in status_filters %}
+      <a href="?status={{ f.value }}{% if group %}&amp;group={{ group|urlencode }}{% endif %}{% if query %}&amp;q={{ query|urlencode }}{% endif %}"{% if f.value == status %} aria-current="true"{% endif %}>{{ f.label }} <span class="phead__count">{{ f.count }}</span></a>
+    {% endfor %}
+  </nav>
+  {% if group_filters %}
+    <label>{% trans "Список" %}
+      <select name="group" onchange="this.form.submit()">
+        <option value="">{% trans "все" %}</option>
+        {% for g in group_filters %}<option value="{{ g.value }}"{% if g.value == group %} selected{% endif %}>{{ g.value }} ({{ g.count }})</option>{% endfor %}
+      </select>
+    </label>
+  {% endif %}
+  <input type="hidden" name="status" value="{{ status }}">
+  <label class="mvh" for="sponsor-q">{% trans "Поиск" %}</label>
+  <input type="search" id="sponsor-q" name="q" value="{{ query }}" placeholder="{% trans 'Имя, контакт, заметка' %}">
+  <button type="submit" class="pbtn">{% trans "Найти" %}</button>
+</form>
+
+<ul class="prows msponsors">
+  {% for s in sponsors %}
+    <li class="prow" id="sponsor-{{ s.pk }}">
+      <details class="mfold">
+        <summary>
+          <span class="prow__title">{{ s.name }}
+            <span class="prow__sub">{{ s.get_category_display }}{% if s.group %} · {{ s.group }}{% endif %}{% if s.contact_name %} · {{ s.contact_name }}{% if s.contact_role %}, {{ s.contact_role }}{% endif %}{% endif %}{% if s.assigned_to %} · {% trans "ведёт" %} {{ s.assigned_to|person_name }}{% endif %}</span></span>
+          <span class="prow__meta">
+            {% if s.amount_committed %}<span class="prow__date">{{ s.amount_committed|floatformat:"0g" }} $</span>{% endif %}
+            {% if s.needs_follow_up %}<span class="tag tag--overdue">{% trans "напомнить" %} {{ s.follow_up_on|date:"d.m" }}</span>{% endif %}
+            <span class="tag{% if s.status_tag %} tag--{{ s.status_tag }}{% endif %}">{{ s.get_status_display }}</span>
+          </span>
+        </summary>
+        <div class="mfold__body">
+          <dl class="mfacts">
+            {% if s.phone %}<dt>{% trans "Телефон" %}</dt><dd><a href="tel:{{ s.phone }}">{{ s.phone }}</a></dd>{% endif %}
+            {% if s.email %}<dt>E-mail</dt><dd><a href="mailto:{{ s.email }}">{{ s.email }}</a></dd>{% endif %}
+            {% if s.website %}<dt>{% trans "Сайт" %}</dt><dd><a href="{{ s.website }}" rel="noopener" target="_blank">{{ s.website }}</a></dd>{% endif %}
+            {% if s.address %}<dt>{% trans "Адрес" %}</dt><dd>{{ s.address }}</dd>{% endif %}
+            <dt>{% trans "Уровень" %}</dt><dd>{{ s.get_level_display }}</dd>
+            {% if s.amount_requested %}<dt>{% trans "Просим" %}</dt><dd>{{ s.amount_requested|floatformat:"2g" }} $</dd>{% endif %}
+            {% if s.amount_received %}<dt>{% trans "Получено" %}</dt><dd>{{ s.amount_received|floatformat:"2g" }} ${% if s.received_on %} · {{ s.received_on|date:"d.m.Y" }}{% endif %}</dd>{% endif %}
+            {% if s.in_kind %}<dt>{% trans "Вещами" %}</dt><dd>{{ s.in_kind }}</dd>{% endif %}
+            {% if s.benefits %}<dt>{% trans "Что получает" %}</dt><dd>{{ s.benefits }}</dd>{% endif %}
+            {% if s.sponsored_before %}<dt>{% trans "Раньше" %}</dt><dd>{% trans "уже помогал" %}</dd>{% endif %}
+            {% if s.notes %}<dt>{% trans "Заметки" %}</dt><dd>{{ s.notes|linebreaksbr }}</dd>{% endif %}
+          </dl>
+          {% if s.can_edit %}<p><a href="{% url 'ministries:sponsor_edit' pk=s.pk %}" class="pbtn pbtn--quiet">{% trans "Изменить запись" %}</a></p>{% endif %}
+
+          <h3>{% trans "Разговоры" %}</h3>
+          {% include "ministries/_sponsor_contacts.html" with contacts=s.contacts.all %}
+          <form method="post" action="{% url 'ministries:sponsor_contact_add' pk=s.pk %}" class="pform mform mform--compact">
+            {% csrf_token %}
+            {{ s.contact_form.as_p }}
+            <button type="submit">{% trans "Записать разговор" %}</button>
+          </form>
+        </div>
+      </details>
+    </li>
+  {% empty %}
+    <li class="pempty">{% if sponsor_count %}{% trans "Под этот отбор никто не подходит." %}{% else %}<strong>{% trans "Список пуст." %}</strong> {% trans "Добавьте первого спонсора ниже или загрузите таблицу CSV." %}{% endif %}</li>
+  {% endfor %}
+</ul>
+
+<section class="psection" id="add">
+  <details{% if form.errors %} open{% endif %}>
+    <summary class="pbtn pbtn--primary">{% trans "Добавить спонсора" %}</summary>
+    <form method="post" class="pform mform">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">{% trans "Добавить" %}</button>
+    </form>
+  </details>
+</section>
+{% endblock %}

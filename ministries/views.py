@@ -16,6 +16,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from events.models import Event
+
 from .access import visible_document_qs
 from .forms import (
     CatechumenForm,
@@ -44,7 +46,7 @@ from .notify import (
     notify_new_topic,
     notify_supply_request,
 )
-from .views_common import get_ministry, save_attachments, serve_file
+from .views_common import get_ministry, public_album, save_attachments, serve_file
 
 # Re-exported so ``ministries.urls`` keeps importing sign-up from here.
 from .account_views import signup  # noqa: F401,E402
@@ -144,6 +146,8 @@ def ministry_detail(request, slug):
     # Гостю — витрина: рассказ, ближайший график, открытые фотографии.
     if not is_member:
         context["photos"] = ministry.photos.filter(is_public=True)[:12]
+        context["events"] = Event.objects.upcoming(today).filter(ministry=ministry)[:6]
+        context["gallery_album"] = public_album(ministry)
         return render(request, "ministries/ministry_public.html", context)
 
     # Участнику — рабочая страница.
@@ -201,6 +205,12 @@ def _work_context(request, ministry, is_leader, today):
         "topics": ministry.topics.select_related("author").annotate(n_comments=Count("comments")),
         "photos": ministry.photos.all()[:8],
         "photo_count": ministry.photos.count(),
+        "gallery_album": public_album(ministry),
+        # The ministry's own events, shown or not on the public site: members
+        # see them all. Not for the catechists and the follow-up ministry,
+        # whose dates are the schedule itself (as in St Nina).
+        "events": ministry.events.filter(date__gte=today).order_by("date", "time"),
+        "can_add_events": is_leader and not ministry.is_catechists and not is_followup,
         "schedule": schedule,
         "past_schedule": past_schedule,
         "supply_requests": ministry.supply_requests.filter(

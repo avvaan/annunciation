@@ -3,11 +3,12 @@ from datetime import date as date_cls
 from datetime import timedelta
 
 from django import forms
+from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
 from django.core import signing
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 
 from council.models import ActionItem
@@ -372,16 +373,33 @@ class MinistryEditForm(forms.ModelForm):
 
     class Meta:
         model = Ministry
-        fields = ["description", "image", "announcement", "is_private"]
+        fields = ["description", "image", "announcement", "is_private", "publish_photos"]
         labels = {
             "description": _("Описание"), "image": _("Фотография"),
             "announcement": _("Объявление"), "is_private": _("Закрытое служение"),
+            "publish_photos": _("Делиться фотографиями в галерее сайта"),
+        }
+        help_texts = {
+            "publish_photos": _("Открытые фотографии служения попадают в его альбом "
+                                "в фотогалерее сайта. Закрытое служение не публикует ничего."),
         }
         widgets = {
             "description": forms.Textarea(attrs={"rows": 6}),
             "announcement": forms.Textarea(attrs={
                 "rows": 2, "placeholder": _("Короткое объявление вверху страницы (необязательно)")}),
         }
+
+    # The description and the notice are modeltranslation fields and the
+    # portal is served under /en/ too: edited there they would fill *_en and
+    # leave the Russian text — what every page falls back to — unchanged. So
+    # the form reads and writes the source language whatever the page's is.
+    def __init__(self, *args, **kwargs):
+        with translation.override(settings.MODELTRANSLATION_DEFAULT_LANGUAGE):
+            super().__init__(*args, **kwargs)
+
+    def _post_clean(self):
+        with translation.override(settings.MODELTRANSLATION_DEFAULT_LANGUAGE):
+            super()._post_clean()
 
 
 class MinistryProjectForm(forms.ModelForm):

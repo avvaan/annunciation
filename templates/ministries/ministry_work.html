@@ -71,6 +71,8 @@
   {% include "ministries/_schedule_section.html" %}
 {% endif %}
 
+{% include "ministries/_events_section.html" %}
+
 {% if show_catechumens %}{% include "ministries/_catechumens.html" %}{% endif %}
 {% if is_followup %}{% include "ministries/_attendance_section.html" %}{% endif %}
 
@@ -248,6 +250,7 @@
     <h2>{% trans "Фотографии" %}</h2>
     <a href="{% url 'ministries:ministry_gallery' slug=ministry.slug %}" class="link-more">{% blocktrans with n=photo_count %}Альбом: {{ n }} фото{% endblocktrans %}</a>
   </div>
+  {% if gallery_album %}<p class="mhelp">{% trans "Открытые фотографии видны и в фотогалерее сайта:" %} <a href="{{ gallery_album.get_absolute_url }}">{{ gallery_album.title }}</a>.</p>{% endif %}
   {% if photos %}
     <div class="photo-grid">
       {% for p in photos %}<a href="{% url 'ministries:ministry_gallery' slug=ministry.slug %}#photo-{{ p.pk }}"><img src="{{ p.image.url }}" alt="{{ p.caption }}" loading="lazy"></a>{% endfor %}
