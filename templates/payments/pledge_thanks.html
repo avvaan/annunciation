@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Обещание принято" %} — {{ block.super }}{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="/static/css/payments.css">{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block content %}
+
+{% comment %}
+Какое обещание показать, хранится в сессии того, кто его отправил, а не в
+адресе: ссылку с номером можно переслать, а сумма — никого больше не касается.
+Открытая иначе (или через час) страница просто благодарит, без подробностей.
+{% endcomment %}
+
+<section class="page-head">
+  <div class="shell">
+    <p class="eyebrow">{% trans "Обещание принято" %}</p>
+    <h1>{% if pledge %}{% blocktrans with name=pledge.first_name %}Спасибо, {{ name }}!{% endblocktrans %}{% else %}{% trans "Спасибо!" %}{% endif %}</h1>
+    <p>{% trans "Да благословит Господь ваше усердие." %}</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell">
+    <div class="prose">
+      {% if pledge %}
+        <h2>{% blocktrans with year=pledge.year|stringformat:"d" %}Ваше обещание на {{ year }} год{% endblocktrans %}</h2>
+        <dl class="pledge-mine">
+          <div class="pledge-mine__sum"><dt>{% trans "Сумма" %}</dt><dd>${{ pledge.amount|floatformat:"2g" }}</dd></div>
+          <div><dt>{% trans "Как часто" %}</dt><dd>{{ pledge.get_frequency_display }}</dd></div>
+          <div><dt>{% trans "Как будете жертвовать" %}</dt><dd>{{ pledge.get_method_display }}</dd></div>
+          {% if pledge.start_date %}
+            <div><dt>{% trans "С какого числа" %}</dt><dd>{{ pledge.start_date|date:"j E Y" }}</dd></div>
+          {% endif %}
+        </dl>
+        <p class="meta">{% trans "Сумма обещания нигде на сайте не публикуется." %}</p>
+      {% endif %}
+
+      <h2 style="margin-top:var(--sp-5)">{% trans "Что дальше" %}</h2>
+      <ul>
+        <li>{% trans "Приход получил ваше обещание. Если что-то нужно будет уточнить, с вами свяжутся." %}</li>
+        <li>{% trans "Удобнее всего жертвовать регулярно — переводом или чеком; как часто, решаете вы." %}
+          {% if square_enabled %}{% url 'payments:donate_online' as online_url %}{% blocktrans trimmed %}Можно также <a href="{{ online_url }}">настроить регулярное пожертвование онлайн</a>.{% endblocktrans %}{% endif %}</li>
+        <li>{% trans "Если обстоятельства изменятся — ничего страшного, просто сообщите в приход." %}</li>
+      </ul>
+    </div>
+    <div class="give-actions">
+      <a class="btn btn--accent" href="{% url 'core:donation' %}">{% trans "Пожертвовать" %}</a>
+      <a class="btn btn--navy" href="{% url 'core:home' %}">{% trans "На главную" %}</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

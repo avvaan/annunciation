@@ -5,6 +5,8 @@ from django.urls import include, path, re_path
 from django.conf.urls.i18n import i18n_patterns
 from django.views.static import serve
 
+from payments import views as payments_views
+
 
 def healthz(request):
     """Health check of the web container (deploy/healthcheck.py).
@@ -31,6 +33,11 @@ urlpatterns = [
         serve,
         {"document_root": settings.MEDIA_ROOT},
     ),
+    # ── payments ── machine endpoints (outside i18n): Apple Pay's domain
+    # check (no language prefix, no trailing slash) and the pledges API.
+    path(".well-known/apple-developer-merchantid-domain-association",
+         payments_views.apple_pay_domain_association, name="apple_pay_domain_association"),
+    path("payments/api/", include("payments.api_urls")),
 ]
 
 urlpatterns += i18n_patterns(
@@ -44,5 +51,6 @@ urlpatterns += i18n_patterns(
     path("commemorations/", include("commemorations.urls")),
     path("ministries/", include("ministries.urls")),
     path("council/", include("council.urls")),
+    path("", include("payments.urls")),  # ── payments ── /donate/online/, /donate/pay/, /pledge/
     prefix_default_language=False,
 )

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n payments_tags %}
 {% block title %}{% trans "Пожертвования" %} — {{ block.super }}{% endblock %}
 {% block body_class %}has-page-head{% endblock %}
 {% block content %}
@@ -21,6 +21,7 @@
   <div class="shell">
     <h2>{% trans "Как пожертвовать" %}</h2>
     <div class="stack" style="max-width:44rem">
+      {% online_giving %}{# payments: card form (only with Square keys) and the yearly pledge #}
       {% for m in methods %}
         <article class="card">
           <h3>{{ m.title }}</h3>

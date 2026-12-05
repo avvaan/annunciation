@@ -1,0 +1,121 @@
+/* ==========================================================================
+   Online giving — the card form (/donate/online/), stopping a recurring gift,
+   the pledge form and its thank-you page. Built from base.css's vocabulary
+   (page-head, band, form-split, side-card, radio-group, card); this file
+   only adds what the card form needs and base.css does not have.
+   ========================================================================== */
+
+.give-form { max-width: 40rem; }
+.give-form fieldset { margin-bottom: var(--sp-4); }
+
+/* The amount, typed — a dollar sign set into the field, large enough to read
+   without glasses. */
+.give-money { position: relative; max-width: 14rem; }
+.give-money span {
+  position: absolute; left: 0.8em; top: 50%; transform: translateY(-50%);
+  font-family: var(--font-display); font-size: var(--fs-lg); color: var(--deep-2);
+  pointer-events: none;
+}
+.give-money input[type="number"] {
+  padding-left: 1.8em;
+  font-family: var(--font-display); font-size: var(--fs-lg); color: var(--deep-2);
+}
+
+.give-email[hidden] { display: none; }
+.give-email { margin-bottom: var(--sp-4); }
+
+/* Square draws the card fields into this box in its own iframe. */
+.give-card {
+  min-height: 5.5rem;
+  margin-bottom: var(--sp-3);
+}
+
+/* Apple Pay / Google Pay — shown only after Square says they can work. */
+.give-wallet[hidden] { display: none; }
+.give-wallet { margin-bottom: var(--sp-3); }
+.give-apple-pay {
+  -webkit-appearance: -apple-pay-button;
+  -apple-pay-button-type: donate;
+  -apple-pay-button-style: black;
+  display: block; width: 100%; height: var(--tap);
+  border: 0; border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.give-apple-pay[hidden], .give-google-pay:empty { display: none; }
+.give-google-pay { margin-top: var(--sp-2); min-height: var(--tap); }
+.give-divider {
+  display: flex; align-items: center; gap: var(--sp-2);
+  margin: var(--sp-3) 0 0;
+  font-size: var(--fs-eyebrow); font-weight: 600;
+  letter-spacing: var(--ls-eyebrow); text-transform: uppercase;
+  color: var(--accent-deep);
+}
+.give-divider::before, .give-divider::after {
+  content: ""; flex: 1; height: 1px; background: var(--line);
+}
+
+.give-submit { width: 100%; }
+.give-submit[disabled] { opacity: 0.6; cursor: wait; transform: none; }
+
+.give-status { margin-top: var(--sp-3); font-size: var(--fs-sm); }
+.give-status:empty { display: none; }
+.give-status--error {
+  padding: var(--sp-2) var(--sp-3);
+  border-left: 4px solid #a13a3a; background: #fbeaea; color: #7a2b2b;
+}
+.give-status--success {
+  padding: var(--sp-2) var(--sp-3);
+  border-left: 4px solid #3f7a3f; background: #eaf4ea; color: #2c5a2c;
+}
+
+.give-secure {
+  display: flex; align-items: center; gap: 0.5em;
+  margin-top: var(--sp-3); font-size: var(--fs-xs); color: var(--ink-2);
+}
+
+/* After a gift: the form is replaced by this. */
+.give-thanks { padding: var(--sp-4) 0; }
+.give-thanks h2 { margin-bottom: var(--sp-2); }
+.give-thanks__amount {
+  font-family: var(--font-display); font-size: var(--fs-xl); color: var(--deep-2);
+  margin-bottom: var(--sp-2);
+}
+
+/* Stopping a recurring gift: one sheet, one question, two buttons. */
+.give-sheet { max-width: 40rem; }
+.give-sheet__what {
+  font-family: var(--font-display); font-size: var(--fs-lg); color: var(--deep-2);
+  margin-bottom: var(--sp-2);
+}
+.give-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-4); }
+.give-alert {
+  margin-top: var(--sp-3); padding: var(--sp-2) var(--sp-3);
+  border-left: 4px solid #a13a3a; background: #fbeaea; color: #7a2b2b;
+}
+
+/* The pledge form. */
+.pledge-form__pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.pledge-form__pair p, .pledge-form p { margin: 0 0 var(--sp-3); }
+.pledge-commit {
+  display: grid; grid-template-columns: auto 1fr; gap: var(--sp-2);
+  align-items: start;
+  padding: var(--sp-3); margin-bottom: var(--sp-4);
+  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--paper);
+}
+.pledge-commit input[type="checkbox"] { width: 1.3em; height: 1.3em; margin-top: 0.25em; accent-color: var(--deep-2); }
+.pledge-commit label { font-weight: 400; color: var(--ink); margin: 0; }
+
+/* Thank-you: the pledge read back. */
+.pledge-mine { margin: 0 0 var(--sp-3); }
+.pledge-mine div {
+  display: grid; grid-template-columns: 14rem 1fr; gap: var(--sp-3);
+  padding: var(--sp-2) 0; border-bottom: 1px solid var(--line);
+}
+.pledge-mine dt { color: var(--ink-2); }
+.pledge-mine dd { margin: 0; font-weight: 600; color: var(--deep-2); }
+.pledge-mine .pledge-mine__sum dd { font-family: var(--font-display); font-size: var(--fs-xl); }
+
+@media (max-width: 60rem) {
+  .pledge-form__pair { grid-template-columns: 1fr; gap: 0; }
+  .pledge-mine div { grid-template-columns: 1fr; gap: 0.15rem; }
+}
