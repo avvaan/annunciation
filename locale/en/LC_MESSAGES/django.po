@@ -4130,3 +4130,433 @@ msgid "Ничего не ждёт: записки, письма, обращен�
 msgstr ""
 "Nothing is waiting: notes, messages, inquiries and requests are all dealt "
 "with."
+
+# ── council ──────────────────────────────────────────────────────────────────
+
+#: council/models.py:403
+msgid "Загружено — в очереди"
+msgstr "Uploaded — queued"
+
+#: council/models.py:404
+msgid "Обрабатывается"
+msgstr "Processing"
+
+#: council/models.py:405
+msgid "Готово"
+msgstr "Done"
+
+#: council/models.py:409
+msgid "Записано или загружено на сайте"
+msgstr "Recorded or uploaded on the site"
+
+#: council/models.py:410
+msgid "amanu (Mac)"
+msgstr "amanu (Mac)"
+
+#: templates/council/_sections.html
+msgid "Документы"
+msgstr "Documents"
+
+#: templates/council/council_documents.html
+msgid "Документы совета"
+msgstr "Council documents"
+
+#: templates/council/council_documents.html
+msgid "Вся бумажная часть совета: протоколы, отчёты и файлы заседаний, включая черновики и закрытое."
+msgstr "All of the council's paperwork: minutes, reports and meeting files, drafts and council-only papers included."
+
+#: templates/council/council_documents.html
+msgid "Протоколы, отчёты и файлы заседаний, которыми совет поделился с приходом."
+msgstr "Minutes, reports and meeting files the council has shared with the parish."
+
+#: templates/council/council_documents.html
+msgid "Файлы заседаний"
+msgstr "Meeting files"
+
+#: templates/council/council_documents.html
+msgid "Записи и фото остаются на странице своего заседания."
+msgstr "Recordings and photos stay on the page of their meeting."
+
+#: templates/council/council_home.html
+msgid "Приходской совет"
+msgstr "Parish council"
+
+#: templates/council/council_home.html
+msgid "%(n)s открытое поручение"
+msgid_plural "%(n)s открытых поручений"
+msgstr[0] "%(n)s open task"
+msgstr[1] "%(n)s open tasks"
+
+#: templates/council/council_home.html
+msgid "%(n)s просрочено"
+msgid_plural "%(n)s просрочено"
+msgstr[0] "%(n)s overdue"
+msgstr[1] "%(n)s overdue"
+
+#: templates/council/council_home.html
+msgid "Всё, что принадлежит совету: кто в нём, когда он собирается, что решил, что должен и что планирует."
+msgstr "Everything that belongs to the council: who is on it, when it meets, what it decided, what it owes and what it plans."
+
+#: templates/council/council_home.html
+msgid "Написать совету"
+msgstr "Write to the council"
+
+#: templates/council/council_home.html
+msgid "Все заседания"
+msgstr "All meetings"
+
+#: templates/council/council_home.html
+msgid "Следующее заседание не назначено."
+msgstr "No next meeting is scheduled."
+
+#: templates/council/council_home.html
+msgid "Открытые поручения совета"
+msgstr "Open council tasks"
+
+#: templates/council/council_home.html
+msgid "Все поручения"
+msgstr "All tasks"
+
+#: templates/council/council_home.html
+msgid "Поручить задачу"
+msgstr "Assign a task"
+
+#: templates/council/council_home.html
+msgid "Поручить"
+msgstr "Assign"
+
+#: templates/council/council_home.html
+msgid "Поручения служений живут на страницах служений; здесь только поручения совета."
+msgstr "Ministry tasks live on the ministries' pages; only council tasks are shown here."
+
+#: templates/council/council_home.html
+msgid "Все протоколы"
+msgstr "All minutes"
+
+#: templates/council/council_home.html
+msgid "Все отчёты"
+msgstr "All reports"
+
+#: templates/council/council_home.html
+msgid "Проекты и планы"
+msgstr "Projects and plans"
+
+#: templates/council/council_home.html
+msgid "%(n)s в работе"
+msgid_plural "%(n)s в работе"
+msgstr[0] "%(n)s in progress"
+msgstr[1] "%(n)s in progress"
+
+#: templates/council/council_home.html
+msgid "Добавить проект"
+msgstr "Add a project"
+
+#: templates/council/council_home.html
+msgid "Удалить проект?"
+msgstr "Delete this project?"
+
+#: templates/council/council_home.html
+msgid "удалить"
+msgstr "delete"
+
+#: templates/council/council_home.html
+msgid "Члены совета"
+msgstr "Council members"
+
+#: templates/council/council_home.html
+msgid "В группе совета пока никого нет."
+msgstr "There is nobody in the council group yet."
+
+#: templates/council/council_home.html
+msgid "Члены совета появляются здесь, когда их заявку одобряют как члена совета."
+msgstr "Council members appear here once their request is approved as a council member."
+
+#: templates/council/council_project_form.html
+msgid "Новый проект совета"
+msgstr "New council project"
+
+#: templates/council/council_project_form.html
+msgid "Проект или план всего совета — не отдельного служения."
+msgstr "A project or plan of the whole council, not of a single ministry."
+
+#: templates/council/dashboard.html
+msgid "Страница совета"
+msgstr "Council page"
+
+#: templates/council/dashboard.html
+msgid "Это воскресенье"
+msgstr "This Sunday"
+
+#: templates/council/dashboard.html
+msgid "В расписании на это воскресенье пока ничего нет."
+msgstr "Nothing is on the schedule for this Sunday yet."
+
+#: templates/council/dashboard.html
+msgid "Апостол"
+msgstr "Epistle"
+
+#: templates/council/dashboard.html
+msgid "Евангелие"
+msgstr "Gospel"
+
+#: templates/council/dashboard.html
+msgid "Текст Евангелия"
+msgstr "Gospel text"
+
+#: templates/council/dashboard.html
+msgid "Мысли к проповеди"
+msgstr "Thoughts for the homily"
+
+#: templates/council/dashboard.html
+msgid "Чтение"
+msgstr "Reading"
+
+#: templates/council/dashboard.html
+msgid "Идеи для проповеди"
+msgstr "Homily ideas"
+
+#: templates/council/dashboard.html
+msgid "Уточняющий вопрос"
+msgstr "Follow-up question"
+
+#: templates/council/dashboard.html
+msgid "Спросите ещё что-нибудь об этом чтении…"
+msgstr "Ask something else about this reading…"
+
+#: templates/council/dashboard.html
+msgid "Спросить"
+msgstr "Ask"
+
+#: templates/council/dashboard.html
+msgid "Краткое резюме"
+msgstr "Short summary"
+
+#: templates/council/dashboard.html
+msgid "Черновик для блога"
+msgstr "Blog draft"
+
+#: templates/council/dashboard.html
+msgid "Помощник выключен: на сервере не задан ANTHROPIC_API_KEY."
+msgstr "The assistant is off: ANTHROPIC_API_KEY is not set on the server."
+
+#: templates/council/dashboard.html
+msgid "Дни рождения на неделе"
+msgstr "This week's birthdays"
+
+#: templates/council/dashboard.html
+msgid "в воскресенье"
+msgstr "on Sunday"
+
+#: templates/council/dashboard.html
+msgid "На этой неделе дней рождения нет."
+msgstr "No birthdays this week."
+
+#: templates/council/dashboard.html
+msgid "Даты рождения приходят из ChMeetings вместе с профилями прихожан."
+msgstr "Birthdays come from ChMeetings with the parishioners' profiles."
+
+#: templates/council/dashboard.html
+msgid "Открыть"
+msgstr "Open"
+
+#: templates/council/dashboard.html
+msgid "%(n)s открытое поручение совета"
+msgid_plural "%(n)s открытых поручений совета"
+msgstr[0] "%(n)s open council task"
+msgstr[1] "%(n)s open council tasks"
+
+#: templates/council/dashboard.html
+msgid "%(n)s проект в работе"
+msgid_plural "%(n)s проектов в работе"
+msgstr[0] "%(n)s project in progress"
+msgstr[1] "%(n)s projects in progress"
+
+#: templates/council/dashboard.html
+msgid "Думаю…"
+msgstr "Thinking…"
+
+#: templates/council/dashboard.html
+msgid "Не получилось:"
+msgstr "That did not work:"
+
+#: templates/council/dashboard.html
+msgid "Сначала составьте краткое резюме."
+msgstr "Make a short summary first."
+
+#: templates/council/document_form.html
+msgid "Файл к заседанию"
+msgstr "File for the meeting"
+
+#: templates/council/mailing.html
+msgid "Получателей:"
+msgstr "Recipients:"
+
+#: templates/council/mailing.html
+msgid "Пишу…"
+msgstr "Writing…"
+
+#: templates/council/mailing.html
+msgid "Заменить текст письма?"
+msgstr "Replace the text of the letter?"
+
+#: templates/council/mailing.html
+msgid "Приложить документы прошлого заседания:"
+msgstr "Attach the previous meeting's documents:"
+
+#: templates/council/mailing.html
+msgid "Помощник ИИ"
+msgstr "AI assistant"
+
+#: templates/council/mailing.html
+msgid "О чём письмо (коротко)"
+msgstr "What the letter is about (briefly)"
+
+#: templates/council/mailing.html
+msgid "Например: пригласить всех на субботник в эту субботу в 10:00"
+msgstr "For example: invite everyone to the clean-up day this Saturday at 10:00"
+
+#: templates/council/mailing.html
+msgid "Написать письмо"
+msgstr "Write the letter"
+
+#: templates/council/mailing.html
+msgid "Улучшить мой текст"
+msgstr "Improve my text"
+
+#: templates/council/mailing.html
+msgid "Напоминание о заседании"
+msgstr "Meeting reminder"
+
+#: templates/council/mailing.html
+msgid "Соберёт письмо совету: когда и где, повестка, краткий пересказ прошлого протокола и его документы во вложении."
+msgstr "Builds a letter to the council: when and where, the agenda, a short recap of the last minutes, with that meeting's documents attached."
+
+#: templates/council/mailing.html
+msgid "Заседание"
+msgstr "Meeting"
+
+#: templates/council/mailing.html
+msgid "Собрать напоминание"
+msgstr "Build the reminder"
+
+#: templates/council/meeting_detail.html
+msgid "Приложить файл"
+msgstr "Attach a file"
+
+#: templates/council/meeting_detail.html
+msgid "Предыдущее заседание:"
+msgstr "Previous meeting:"
+
+#: templates/council/meeting_detail.html
+msgid "%(n)s финансовый документ"
+msgid_plural "%(n)s финансовых документов"
+msgstr[0] "%(n)s financial document"
+msgstr[1] "%(n)s financial documents"
+
+#: templates/council/meeting_detail.html
+msgid "Удалить файл?"
+msgstr "Delete this file?"
+
+#: templates/council/meeting_detail.html
+msgid "Сметы, презентации и фото прикладывают к заседанию кнопкой «Приложить файл»."
+msgstr "Estimates, presentations and photos are attached to the meeting with the \"Attach a file\" button."
+
+#: templates/council/meeting_detail.html
+msgid "Запись и черновик протокола"
+msgstr "Recording and draft minutes"
+
+#: templates/council/meeting_detail.html
+msgid "Начать запись"
+msgstr "Start recording"
+
+#: templates/council/meeting_detail.html
+msgid "Остановить"
+msgstr "Stop"
+
+#: templates/council/meeting_detail.html
+msgid "Положите ноутбук на стол и нажмите «Начать запись». После остановки запись расшифруется, и черновик протокола появится сам. Длинные заседания — не беда: большие записи сжимаются."
+msgstr "Put the laptop on the table and press \"Start recording\". When you stop, the recording is transcribed and the draft minutes appear on their own. Long meetings are fine: large recordings are compressed."
+
+#: templates/council/meeting_detail.html
+msgid "Или загрузите готовый аудиофайл"
+msgstr "Or upload an audio file"
+
+#: templates/council/meeting_detail.html
+msgid "Загрузить и составить черновик"
+msgstr "Upload and draft the minutes"
+
+#: templates/council/meeting_detail.html
+msgid "Записано и расшифровано на Mac в amanu"
+msgstr "Recorded and transcribed on a Mac in amanu"
+
+#: templates/council/meeting_detail.html
+msgid "расшифровка"
+msgstr "transcript"
+
+#: templates/council/meeting_detail.html
+msgid "сводка"
+msgstr "summary"
+
+#: templates/council/meeting_detail.html
+msgid "Черновики не опубликованы и видны только совету: проверьте, поправьте и опубликуйте."
+msgstr "Drafts are unpublished and visible to the council only: check them, correct them and publish."
+
+#: templates/council/meeting_detail.html
+msgid "Этот браузер не умеет записывать звук. Загрузите файл ниже."
+msgstr "This browser cannot record audio. Upload a file below."
+
+#: templates/council/meeting_detail.html
+msgid "Идёт запись…"
+msgstr "Recording…"
+
+#: templates/council/meeting_detail.html
+msgid "Нет доступа к микрофону."
+msgstr "No access to the microphone."
+
+#: templates/council/meeting_detail.html
+msgid "Запись больше 500 МБ — слишком длинная. Записывайте частями."
+msgstr "The recording is over 500 MB, too long. Record in parts."
+
+#: templates/council/meeting_detail.html
+msgid "Загружаю и расшифровываю… это может занять минуту, подождите."
+msgstr "Uploading and transcribing… this can take a minute, please wait."
+
+#: templates/council/meeting_detail.html
+msgid "Черновик готов"
+msgstr "The draft is ready"
+
+#: templates/council/meeting_detail.html
+msgid "открыть"
+msgstr "open"
+
+#: templates/council/meeting_detail.html
+msgid "Запись сохранена, но черновик не получился:"
+msgstr "The recording is saved, but the draft failed:"
+
+#: templates/council/meeting_detail.html
+msgid "(её можно обработать заново из админки)"
+msgstr "(it can be processed again from the admin)"
+
+#: templates/council/meeting_detail.html
+msgid "Запись загружена, но ответ не дождались. Она сохранена — черновик составит фоновая обработка или админка."
+msgstr "The recording was uploaded, but the answer did not come in time. It is saved: background processing or the admin will draft the minutes."
+
+#: templates/council/protocol_detail.html
+msgid "Текстом (.txt)"
+msgstr "As text (.txt)"
+
+#: templates/council/protocol_detail.html
+msgid "Печать"
+msgstr "Print"
+
+#: templates/council/protocol_detail.html
+msgid "Черновик составлен по записи заседания."
+msgstr "This draft was made from the meeting recording."
+
+#: templates/council/protocol_detail.html
+msgid "Полная расшифровка"
+msgstr "Full transcript"
+
+#: templates/council/protocol_detail.html
+msgid "Сводка amanu"
+msgstr "amanu summary"

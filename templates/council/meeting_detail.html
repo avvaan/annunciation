@@ -1,5 +1,5 @@
 {% extends "council/_portal_base.html" %}
-{% load i18n %}
+{% load i18n council_tags %}
 {% block title %}{{ meeting.title }} — {{ block.super }}{% endblock %}
 {% block portal_title %}{{ meeting.title }}{% endblock %}
 {% block portal_lede %}
@@ -8,15 +8,26 @@
   </p>
 {% endblock %}
 {% block portal_actions %}
-  {% if is_council %}<a href="{% url 'council:meeting_edit' pk=meeting.pk %}" class="pbtn">{% trans "Править" %}</a>{% endif %}
+  {% if is_council %}
+    <a href="{% url 'council:meeting_edit' pk=meeting.pk %}" class="pbtn">{% trans "Править" %}</a>
+    <a href="{% url 'council:meeting_document_add' meeting_pk=meeting.pk %}" class="pbtn">{% trans "Приложить файл" %}</a>
+  {% endif %}
 {% endblock %}
 
 {% block portal_content %}
 {% if meeting.agenda %}
   <section>
     <div class="psection__head"><h2>{% trans "Повестка" %}</h2></div>
-    <div class="ppanel__body">{{ meeting.agenda|linebreaks }}</div>
+    <div class="ppanel__body">{{ meeting.agenda|protocol_html }}</div>
   </section>
+{% endif %}
+
+{% if previous_meeting or financial_docs %}
+  <p class="cn-note">
+    {% if previous_meeting %}{% trans "Предыдущее заседание:" %}
+      <a href="{% url 'council:meeting_detail' pk=previous_meeting.pk %}">{{ previous_meeting.title }}, {{ previous_meeting.date|date:"d.m.Y" }}</a>{% endif %}
+    {% if financial_docs %}{% if previous_meeting %} · {% endif %}{% blocktrans count n=financial_docs|length %}{{ n }} финансовый документ{% plural %}{{ n }} финансовых документов{% endblocktrans %}{% endif %}
+  </p>
 {% endif %}
 
 <div class="pgrid pgrid--2 psection">
@@ -41,11 +52,17 @@
             <span class="prow__sub">{{ d.get_category_display }}</span></a>
           <span class="prow__meta">
             {% if not d.council_only %}<span class="tag">{% trans "видит приход" %}</span>{% endif %}
+            {% if is_council %}
+              <form method="post" action="{% url 'council:meeting_document_delete' pk=d.pk %}" class="cn-inline-form"
+                    onsubmit="return confirm('{% trans "Удалить файл?" %}');">
+                {% csrf_token %}<button type="submit" class="cn-linkbtn">{% trans "удалить" %}</button>
+              </form>
+            {% endif %}
           </span>
         </li>
       {% empty %}
         <li class="pempty"><strong>{% trans "Файлов нет." %}</strong>
-          {% trans "Сметы, презентации и записи прикладывают к заседанию из админки." %}</li>
+          {% trans "Сметы, презентации и фото прикладывают к заседанию кнопкой «Приложить файл»." %}</li>
       {% endfor %}
     </ul>
   </section>
@@ -63,4 +80,125 @@
     {% endfor %}
   </ul>
 </section>
+{% if is_council %}
+<section class="psection" id="recordings">
+  <div class="psection__head"><h2>{% trans "Запись и черновик протокола" %}</h2></div>
+  <div class="cn-recorder">
+    <div class="cn-recorder__row">
+      <button type="button" id="rec-start" class="pbtn pbtn--primary">● {% trans "Начать запись" %}</button>
+      <button type="button" id="rec-stop" class="pbtn cn-recorder__stop" hidden>■ {% trans "Остановить" %} <span id="rec-time">0:00</span></button>
+      <span id="rec-msg" class="cn-recorder__msg" role="status" aria-live="polite"></span>
+    </div>
+    <p class="cn-recorder__help">{% trans "Положите ноутбук на стол и нажмите «Начать запись». После остановки запись расшифруется, и черновик протокола появится сам. Длинные заседания — не беда: большие записи сжимаются." %}</p>
+  </div>
+
+  <details class="cn-upload">
+    <summary>{% trans "Или загрузите готовый аудиофайл" %}</summary>
+    <form method="post" enctype="multipart/form-data" action="{% url 'council:meeting_audio_add' meeting_pk=meeting.pk %}" class="pform">
+      {% csrf_token %}
+      {{ audio_form.as_p }}
+      <button type="submit">{% trans "Загрузить и составить черновик" %}</button>
+    </form>
+  </details>
+
+  <ul class="prows">
+    {% for rec in recordings %}
+      <li class="prow">
+        <span class="prow__title">
+          {{ rec.started_at|default:rec.created_at|date:"d.m.Y H:i" }}
+          {% if rec.protocol %} → <a href="{% url 'council:protocol_detail' pk=rec.protocol.pk %}">{{ rec.protocol.title }}</a>{% endif %}
+          {% if rec.duration_display or rec.speaker_list %}
+            <span class="cn-rec__people">{{ rec.duration_display }}{% if rec.duration_display and rec.speaker_list %} · {% endif %}{{ rec.speaker_list|join:", " }}</span>
+          {% endif %}
+          {% if rec.error %}<span class="cn-rec__error">{{ rec.error }}</span>{% endif %}
+        </span>
+        <span class="prow__meta">
+          {% if rec.source == 'amanu' %}<span class="tag" title="{% trans "Записано и расшифровано на Mac в amanu" %}">amanu</span>{% endif %}
+          <span class="tag{% if rec.status == 'failed' %} tag--overdue{% elif rec.status == 'done' %} tag--done{% else %} tag--soon{% endif %}">{{ rec.get_status_display }}</span>
+          {% if rec.transcript %}<a href="{% url 'council:recording_transcript' pk=rec.pk %}" class="ptoolbar__link">{% trans "расшифровка" %}</a>{% endif %}
+          {% if rec.summary %}<a href="{% url 'council:recording_summary' pk=rec.pk %}" class="ptoolbar__link">{% trans "сводка" %}</a>{% endif %}
+        </span>
+      </li>
+    {% endfor %}
+  </ul>
+  <p class="cn-note">{% trans "Черновики не опубликованы и видны только совету: проверьте, поправьте и опубликуйте." %}</p>
+</section>
+
+<script>
+(function () {
+  var startBtn = document.getElementById('rec-start');
+  var stopBtn = document.getElementById('rec-stop');
+  var timeEl = document.getElementById('rec-time');
+  var msgEl = document.getElementById('rec-msg');
+  if (!startBtn) return;
+  var recorder, chunks = [], timer, seconds = 0;
+  var RECORD_URL = "{% url 'council:meeting_record' meeting_pk=meeting.pk %}";
+  var CSRF = "{{ csrf_token }}";
+  var T = {
+    unsupported: "{% trans "Этот браузер не умеет записывать звук. Загрузите файл ниже." %}",
+    recording: "{% trans "Идёт запись…" %}",
+    denied: "{% trans "Нет доступа к микрофону." %}",
+    tooBig: "{% trans "Запись больше 500 МБ — слишком длинная. Записывайте частями." %}",
+    uploading: "{% trans "Загружаю и расшифровываю… это может занять минуту, подождите." %}",
+    done: "{% trans "Черновик готов" %}",
+    open: "{% trans "открыть" %}",
+    failed: "{% trans "Запись сохранена, но черновик не получился:" %}",
+    retry: "{% trans "(её можно обработать заново из админки)" %}",
+    timeout: "{% trans "Запись загружена, но ответ не дождались. Она сохранена — черновик составит фоновая обработка или админка." %}"
+  };
+  function fmt(s) { var m = Math.floor(s / 60), r = s % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
+  function pickType() {
+    var types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+    for (var i = 0; i < types.length; i++) {
+      if (window.MediaRecorder && MediaRecorder.isTypeSupported(types[i])) return types[i];
+    }
+    return '';
+  }
+  startBtn.addEventListener('click', async function () {
+    if (!navigator.mediaDevices || !window.MediaRecorder) { msgEl.textContent = T.unsupported; return; }
+    try {
+      var stream = await navigator.mediaDevices.getUserMedia({audio: true});
+      var type = pickType();
+      recorder = type ? new MediaRecorder(stream, {mimeType: type}) : new MediaRecorder(stream);
+      chunks = [];
+      recorder.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      recorder.onstop = function () { stream.getTracks().forEach(function (t) { t.stop(); }); upload(); };
+      recorder.start();
+      seconds = 0; timeEl.textContent = '0:00';
+      timer = setInterval(function () { seconds++; timeEl.textContent = fmt(seconds); }, 1000);
+      startBtn.hidden = true; stopBtn.hidden = false;
+      msgEl.textContent = T.recording;
+    } catch (err) { msgEl.textContent = T.denied; }
+  });
+  stopBtn.addEventListener('click', function () {
+    if (recorder && recorder.state !== 'inactive') recorder.stop();
+    clearInterval(timer);
+    stopBtn.hidden = true;
+  });
+  function upload() {
+    var mime = (recorder && recorder.mimeType) || 'audio/webm';
+    var ext = mime.indexOf('mp4') >= 0 ? 'm4a' : mime.indexOf('ogg') >= 0 ? 'ogg' : 'webm';
+    var blob = new Blob(chunks, {type: mime});
+    if (blob.size > 500 * 1024 * 1024) { msgEl.textContent = T.tooBig; startBtn.hidden = false; return; }
+    var fd = new FormData();
+    fd.append('audio', blob, 'recording.' + ext);
+    msgEl.textContent = T.uploading;
+    fetch(RECORD_URL, {method: 'POST', headers: {'X-CSRFToken': CSRF}, body: fd})
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data.ok) {
+          msgEl.textContent = T.done + ' — ';
+          var a = document.createElement('a'); a.href = data.protocol_url; a.textContent = T.open;
+          msgEl.appendChild(a);
+          setTimeout(function () { location.reload(); }, 1500);
+        } else {
+          msgEl.textContent = T.failed + ' ' + (data.error || '') + (data.queued ? ' ' + T.retry : '');
+          startBtn.hidden = false;
+        }
+      })
+      .catch(function () { msgEl.textContent = T.timeout; startBtn.hidden = false; });
+  }
+})();
+</script>
+{% endif %}
 {% endblock %}

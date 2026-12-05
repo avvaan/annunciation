@@ -268,3 +268,41 @@ ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
 # the counting off; rows older than VISITS_KEEP_DAYS are pruned once a day.
 VISITS_ENABLED = os.environ.get("VISITS_ENABLED", "1") == "1"
 VISITS_KEEP_DAYS = int(os.environ.get("VISITS_KEEP_DAYS", "400"))
+
+# ── council ──
+# Parish council portal: meeting recordings, AI drafts, amanu, the documents
+# API and the ChMeetings sync. Every outside service is optional: a blank key
+# switches its feature off (or hands over to the next engine in the ladder).
+
+# Meeting recordings → transcript. Tried in this order, each only when its key
+# is set: AssemblyAI (speakers separated, Russian), Modulate Velma, OpenAI
+# Whisper. Languages are *expected*, never pinned.
+ASSEMBLYAI_API_KEY = os.environ.get("ASSEMBLYAI_API_KEY", "")
+ASSEMBLYAI_LANGUAGES = os.environ.get("ASSEMBLYAI_LANGUAGES", "ru,en")
+ASSEMBLYAI_SPEECH_MODEL = os.environ.get("ASSEMBLYAI_SPEECH_MODEL", "")  # blank = AssemblyAI default
+MODULATE_API_KEY = os.environ.get("MODULATE_API_KEY", "")
+MODULATE_API_BASE = os.environ.get("MODULATE_API_BASE", "https://modulate-developer-apis.com/api")
+MODULATE_TRANSCRIBE_PATH = os.environ.get("MODULATE_TRANSCRIBE_PATH", "velma-2-stt-batch")
+MODULATE_SPEAKER_DIARIZATION = os.environ.get("MODULATE_SPEAKER_DIARIZATION", "1") == "1"
+# OpenAI: Whisper (last rung of the ladder) and the minutes drafter.
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
+OPENAI_TRANSCRIBE_MODEL = os.environ.get("OPENAI_TRANSCRIBE_MODEL", "whisper-1")
+OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
+# Language the AI drafts protocols in ("ru" or "en").
+COUNCIL_MINUTES_LANGUAGE = os.environ.get("COUNCIL_MINUTES_LANGUAGE", "ru")
+# Anthropic (writing and improving mailings, sermon ideas) uses
+# ANTHROPIC_API_KEY and ANTHROPIC_MODEL from the blog block above.
+# amanu (meetings recorded on a Mac) posts finished sessions to
+# /council/amanu/ingest/ with this token. Blank = endpoint switched off (503).
+AMANU_INGEST_TOKEN = os.environ.get("AMANU_INGEST_TOKEN", "")
+# Documents API (/council/api/documents/…) for the parish assistant. Only the
+# SHA-256 of the bearer token lives here. Blank = endpoints switched off.
+DOCUMENTS_API_TOKEN_SHA256 = os.environ.get("DOCUMENTS_API_TOKEN_SHA256", "").strip().lower()
+DOCUMENTS_API_MAX_UPLOAD_BYTES = int(os.environ.get("DOCUMENTS_API_MAX_UPLOAD_BYTES", str(20 * 1024 * 1024)))
+# ChMeetings People sync (manage.py sync_chmeetings, admin button).
+CHMEETINGS_API_KEY = os.environ.get("CHMEETINGS_API_KEY", "")
+CHMEETINGS_API_BASE = os.environ.get("CHMEETINGS_API_BASE", "https://api.chmeetings.com/api/v1")
+CHMEETINGS_PAGE_SIZE = int(os.environ.get("CHMEETINGS_PAGE_SIZE", "200"))
+# Sunday readings on the portal dashboard (orthocal.info). Blank = card
+# shows only the services from the schedule.
+COUNCIL_READINGS_API = os.environ.get("COUNCIL_READINGS_API", "https://orthocal.info/api/gregorian")

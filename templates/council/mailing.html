@@ -1,18 +1,318 @@
 {% extends "council/_portal_base.html" %}
 {% load i18n %}
-{% block title %}{% trans "Рассылка" %} — {{ block.super }}{% endblock %}
-{% block portal_title %}{% trans "Написать группе" %}{% endblock %}
+{% block title %}{% trans "Рассылка" %} — {{ block.super }}<script>
+(function () {
+  var form = document.getElementById('mailing-form');
+  if (!form) return;
+  var CSRF = "{{ csrf_token }}";
+  var URLS = {
+    count: "{% url 'council:mailing_audience_count' %}",
+    write: "{% url 'council:mailing_ai_write' %}",
+    improve: "{% url 'council:mailing_ai_improve' %}",
+    reminder: "{% url 'council:mailing_reminder' %}"
+  };
+  var T = {
+    recipients: "{% trans "Получателей:" %}",
+    working: "{% trans "Пишу…" %}",
+    failed: "{% trans "Не получилось:" %}",
+    replace: "{% trans "Заменить текст письма?" %}",
+    attach: "{% trans "Приложить документы прошлого заседания:" %}"
+  };
+  var audience = form.querySelector('[name=audience]');
+  var ministry = form.querySelector('[name=ministry]');
+  var subject = form.querySelector('[name=subject]');
+  var body = form.querySelector('[name=body]');
+  var countEl = document.getElementById('mailing-count');
+
+  function post(url, extra) {
+    var fd = new FormData();
+    fd.append('audience', audience ? audience.value : '');
+    fd.append('ministry', ministry ? ministry.value : '');
+    Object.keys(extra || {}).forEach(function (k) { fd.append(k, extra[k]); });
+    return fetch(url, {method: 'POST', headers: {'X-CSRFToken': CSRF}, body: fd})
+      .then(function (r) { return r.json(); });
+  }
+  function refreshCount() {
+    post(URLS.count).then(function (d) {
+      countEl.textContent = d.ok ? T.recipients + ' ' + d.count : '';
+    }).catch(function () { countEl.textContent = ''; });
+  }
+  if (audience) audience.addEventListener('change', refreshCount);
+  if (ministry) ministry.addEventListener('change', refreshCount);
+  refreshCount();
+
+  function ai(url, extra, statusEl) {
+    statusEl.textContent = T.working;
+    post(url, extra).then(function (d) {
+      if (d.ok) {
+        if (!body.value.trim() || confirm(T.replace)) body.value = d.text;
+        statusEl.textContent = '';
+      } else { statusEl.textContent = T.failed + ' ' + (d.error || ''); }
+    }).catch(function () { statusEl.textContent = T.failed; });
+  }
+  var aiStatus = document.getElementById('ai-status');
+  var writeBtn = document.getElementById('ai-write');
+  if (writeBtn) writeBtn.addEventListener('click', function () {
+    ai(URLS.write, {prompt: document.getElementById('ai-prompt').value}, aiStatus);
+  });
+  var improveBtn = document.getElementById('ai-improve');
+  if (improveBtn) improveBtn.addEventListener('click', function () {
+    ai(URLS.improve, {body: body.value}, aiStatus);
+  });
+
+  var buildBtn = document.getElementById('reminder-build');
+  if (buildBtn) buildBtn.addEventListener('click', function () {
+    var statusEl = document.getElementById('reminder-status');
+    statusEl.textContent = T.working;
+    post(URLS.reminder, {meeting: document.getElementById('reminder-meeting').value}).then(function (d) {
+      if (!d.ok) { statusEl.textContent = T.failed + ' ' + (d.error || ''); return; }
+      if (audience) { audience.value = 'council'; refreshCount(); }
+      subject.value = d.subject;
+      body.value = d.body;
+      var list = document.getElementById('reminder-docs');
+      list.innerHTML = '';
+      if (d.documents.length) {
+        var head = document.createElement('li'); head.textContent = T.attach; list.appendChild(head);
+        d.documents.forEach(function (doc) {
+          var li = document.createElement('li');
+          var label = document.createElement('label');
+          var box = document.createElement('input');
+          box.type = 'checkbox'; box.name = 'doc_ids'; box.value = doc.id; box.checked = true;
+          label.appendChild(box);
+          label.appendChild(document.createTextNode(' ' + doc.title));
+          li.appendChild(label); list.appendChild(li);
+        });
+        list.hidden = false;
+      } else { list.hidden = true; }
+      statusEl.textContent = '';
+    }).catch(function () { statusEl.textContent = T.failed; });
+  });
+})();
+</script>
+{% endblock %}
+{% block portal_title %}{% trans "Написать группе" %}<script>
+(function () {
+  var form = document.getElementById('mailing-form');
+  if (!form) return;
+  var CSRF = "{{ csrf_token }}";
+  var URLS = {
+    count: "{% url 'council:mailing_audience_count' %}",
+    write: "{% url 'council:mailing_ai_write' %}",
+    improve: "{% url 'council:mailing_ai_improve' %}",
+    reminder: "{% url 'council:mailing_reminder' %}"
+  };
+  var T = {
+    recipients: "{% trans "Получателей:" %}",
+    working: "{% trans "Пишу…" %}",
+    failed: "{% trans "Не получилось:" %}",
+    replace: "{% trans "Заменить текст письма?" %}",
+    attach: "{% trans "Приложить документы прошлого заседания:" %}"
+  };
+  var audience = form.querySelector('[name=audience]');
+  var ministry = form.querySelector('[name=ministry]');
+  var subject = form.querySelector('[name=subject]');
+  var body = form.querySelector('[name=body]');
+  var countEl = document.getElementById('mailing-count');
+
+  function post(url, extra) {
+    var fd = new FormData();
+    fd.append('audience', audience ? audience.value : '');
+    fd.append('ministry', ministry ? ministry.value : '');
+    Object.keys(extra || {}).forEach(function (k) { fd.append(k, extra[k]); });
+    return fetch(url, {method: 'POST', headers: {'X-CSRFToken': CSRF}, body: fd})
+      .then(function (r) { return r.json(); });
+  }
+  function refreshCount() {
+    post(URLS.count).then(function (d) {
+      countEl.textContent = d.ok ? T.recipients + ' ' + d.count : '';
+    }).catch(function () { countEl.textContent = ''; });
+  }
+  if (audience) audience.addEventListener('change', refreshCount);
+  if (ministry) ministry.addEventListener('change', refreshCount);
+  refreshCount();
+
+  function ai(url, extra, statusEl) {
+    statusEl.textContent = T.working;
+    post(url, extra).then(function (d) {
+      if (d.ok) {
+        if (!body.value.trim() || confirm(T.replace)) body.value = d.text;
+        statusEl.textContent = '';
+      } else { statusEl.textContent = T.failed + ' ' + (d.error || ''); }
+    }).catch(function () { statusEl.textContent = T.failed; });
+  }
+  var aiStatus = document.getElementById('ai-status');
+  var writeBtn = document.getElementById('ai-write');
+  if (writeBtn) writeBtn.addEventListener('click', function () {
+    ai(URLS.write, {prompt: document.getElementById('ai-prompt').value}, aiStatus);
+  });
+  var improveBtn = document.getElementById('ai-improve');
+  if (improveBtn) improveBtn.addEventListener('click', function () {
+    ai(URLS.improve, {body: body.value}, aiStatus);
+  });
+
+  var buildBtn = document.getElementById('reminder-build');
+  if (buildBtn) buildBtn.addEventListener('click', function () {
+    var statusEl = document.getElementById('reminder-status');
+    statusEl.textContent = T.working;
+    post(URLS.reminder, {meeting: document.getElementById('reminder-meeting').value}).then(function (d) {
+      if (!d.ok) { statusEl.textContent = T.failed + ' ' + (d.error || ''); return; }
+      if (audience) { audience.value = 'council'; refreshCount(); }
+      subject.value = d.subject;
+      body.value = d.body;
+      var list = document.getElementById('reminder-docs');
+      list.innerHTML = '';
+      if (d.documents.length) {
+        var head = document.createElement('li'); head.textContent = T.attach; list.appendChild(head);
+        d.documents.forEach(function (doc) {
+          var li = document.createElement('li');
+          var label = document.createElement('label');
+          var box = document.createElement('input');
+          box.type = 'checkbox'; box.name = 'doc_ids'; box.value = doc.id; box.checked = true;
+          label.appendChild(box);
+          label.appendChild(document.createTextNode(' ' + doc.title));
+          li.appendChild(label); list.appendChild(li);
+        });
+        list.hidden = false;
+      } else { list.hidden = true; }
+      statusEl.textContent = '';
+    }).catch(function () { statusEl.textContent = T.failed; });
+  });
+})();
+</script>
+{% endblock %}
 {% block portal_lede %}
   <p class="phead__lede">{% trans "Адреса получателей уходят в скрытую копию — никто не видит чужой почты." %}</p>
+<script>
+(function () {
+  var form = document.getElementById('mailing-form');
+  if (!form) return;
+  var CSRF = "{{ csrf_token }}";
+  var URLS = {
+    count: "{% url 'council:mailing_audience_count' %}",
+    write: "{% url 'council:mailing_ai_write' %}",
+    improve: "{% url 'council:mailing_ai_improve' %}",
+    reminder: "{% url 'council:mailing_reminder' %}"
+  };
+  var T = {
+    recipients: "{% trans "Получателей:" %}",
+    working: "{% trans "Пишу…" %}",
+    failed: "{% trans "Не получилось:" %}",
+    replace: "{% trans "Заменить текст письма?" %}",
+    attach: "{% trans "Приложить документы прошлого заседания:" %}"
+  };
+  var audience = form.querySelector('[name=audience]');
+  var ministry = form.querySelector('[name=ministry]');
+  var subject = form.querySelector('[name=subject]');
+  var body = form.querySelector('[name=body]');
+  var countEl = document.getElementById('mailing-count');
+
+  function post(url, extra) {
+    var fd = new FormData();
+    fd.append('audience', audience ? audience.value : '');
+    fd.append('ministry', ministry ? ministry.value : '');
+    Object.keys(extra || {}).forEach(function (k) { fd.append(k, extra[k]); });
+    return fetch(url, {method: 'POST', headers: {'X-CSRFToken': CSRF}, body: fd})
+      .then(function (r) { return r.json(); });
+  }
+  function refreshCount() {
+    post(URLS.count).then(function (d) {
+      countEl.textContent = d.ok ? T.recipients + ' ' + d.count : '';
+    }).catch(function () { countEl.textContent = ''; });
+  }
+  if (audience) audience.addEventListener('change', refreshCount);
+  if (ministry) ministry.addEventListener('change', refreshCount);
+  refreshCount();
+
+  function ai(url, extra, statusEl) {
+    statusEl.textContent = T.working;
+    post(url, extra).then(function (d) {
+      if (d.ok) {
+        if (!body.value.trim() || confirm(T.replace)) body.value = d.text;
+        statusEl.textContent = '';
+      } else { statusEl.textContent = T.failed + ' ' + (d.error || ''); }
+    }).catch(function () { statusEl.textContent = T.failed; });
+  }
+  var aiStatus = document.getElementById('ai-status');
+  var writeBtn = document.getElementById('ai-write');
+  if (writeBtn) writeBtn.addEventListener('click', function () {
+    ai(URLS.write, {prompt: document.getElementById('ai-prompt').value}, aiStatus);
+  });
+  var improveBtn = document.getElementById('ai-improve');
+  if (improveBtn) improveBtn.addEventListener('click', function () {
+    ai(URLS.improve, {body: body.value}, aiStatus);
+  });
+
+  var buildBtn = document.getElementById('reminder-build');
+  if (buildBtn) buildBtn.addEventListener('click', function () {
+    var statusEl = document.getElementById('reminder-status');
+    statusEl.textContent = T.working;
+    post(URLS.reminder, {meeting: document.getElementById('reminder-meeting').value}).then(function (d) {
+      if (!d.ok) { statusEl.textContent = T.failed + ' ' + (d.error || ''); return; }
+      if (audience) { audience.value = 'council'; refreshCount(); }
+      subject.value = d.subject;
+      body.value = d.body;
+      var list = document.getElementById('reminder-docs');
+      list.innerHTML = '';
+      if (d.documents.length) {
+        var head = document.createElement('li'); head.textContent = T.attach; list.appendChild(head);
+        d.documents.forEach(function (doc) {
+          var li = document.createElement('li');
+          var label = document.createElement('label');
+          var box = document.createElement('input');
+          box.type = 'checkbox'; box.name = 'doc_ids'; box.value = doc.id; box.checked = true;
+          label.appendChild(box);
+          label.appendChild(document.createTextNode(' ' + doc.title));
+          li.appendChild(label); list.appendChild(li);
+        });
+        list.hidden = false;
+      } else { list.hidden = true; }
+      statusEl.textContent = '';
+    }).catch(function () { statusEl.textContent = T.failed; });
+  });
+})();
+</script>
 {% endblock %}
 
 {% block portal_content %}
 <div class="pgrid pgrid--2">
-  <form method="post" enctype="multipart/form-data" class="pform">
+  <div>
+  <form method="post" enctype="multipart/form-data" class="pform" id="mailing-form">
     {% csrf_token %}
     {{ form.as_p }}
+    <p class="cn-count" id="mailing-count" aria-live="polite"></p>
+    <ul class="cn-docs" id="reminder-docs" hidden></ul>
     <button type="submit">{% trans "Отправить" %}</button>
   </form>
+
+  <div class="cn-ai">
+    <div class="psection__head"><h2>{% trans "Помощник ИИ" %}</h2></div>
+    {% if ai_enabled %}
+      <label for="ai-prompt">{% trans "О чём письмо (коротко)" %}</label>
+      <textarea id="ai-prompt" rows="3" placeholder="{% trans "Например: пригласить всех на субботник в эту субботу в 10:00" %}"></textarea>
+      <div class="cn-ai__row">
+        <button type="button" class="pbtn" id="ai-write">{% trans "Написать письмо" %}</button>
+        <button type="button" class="pbtn pbtn--quiet" id="ai-improve">{% trans "Улучшить мой текст" %}</button>
+        <span class="cn-ai__status" id="ai-status" aria-live="polite"></span>
+      </div>
+    {% else %}
+      <p class="cn-note">{% trans "Помощник выключен: на сервере не задан ANTHROPIC_API_KEY." %}</p>
+    {% endif %}
+  </div>
+
+  {% if can_council and upcoming_meetings %}
+    <div class="cn-ai">
+      <div class="psection__head"><h2>{% trans "Напоминание о заседании" %}</h2></div>
+      <p class="cn-note">{% trans "Соберёт письмо совету: когда и где, повестка, краткий пересказ прошлого протокола и его документы во вложении." %}</p>
+      <div class="cn-ai__row">
+        <select id="reminder-meeting" aria-label="{% trans "Заседание" %}">
+          {% for m in upcoming_meetings %}<option value="{{ m.pk }}">{{ m.date|date:"d.m.Y" }} — {{ m.title }}</option>{% endfor %}
+        </select>
+        <button type="button" class="pbtn" id="reminder-build">{% trans "Собрать напоминание" %}</button>
+        <span class="cn-ai__status" id="reminder-status" aria-live="polite"></span>
+      </div>
+    </div>
+  {% endif %}
+  </div>
 
   <section>
     <div class="psection__head">
@@ -36,4 +336,93 @@
     </ul>
   </section>
 </div>
+<script>
+(function () {
+  var form = document.getElementById('mailing-form');
+  if (!form) return;
+  var CSRF = "{{ csrf_token }}";
+  var URLS = {
+    count: "{% url 'council:mailing_audience_count' %}",
+    write: "{% url 'council:mailing_ai_write' %}",
+    improve: "{% url 'council:mailing_ai_improve' %}",
+    reminder: "{% url 'council:mailing_reminder' %}"
+  };
+  var T = {
+    recipients: "{% trans "Получателей:" %}",
+    working: "{% trans "Пишу…" %}",
+    failed: "{% trans "Не получилось:" %}",
+    replace: "{% trans "Заменить текст письма?" %}",
+    attach: "{% trans "Приложить документы прошлого заседания:" %}"
+  };
+  var audience = form.querySelector('[name=audience]');
+  var ministry = form.querySelector('[name=ministry]');
+  var subject = form.querySelector('[name=subject]');
+  var body = form.querySelector('[name=body]');
+  var countEl = document.getElementById('mailing-count');
+
+  function post(url, extra) {
+    var fd = new FormData();
+    fd.append('audience', audience ? audience.value : '');
+    fd.append('ministry', ministry ? ministry.value : '');
+    Object.keys(extra || {}).forEach(function (k) { fd.append(k, extra[k]); });
+    return fetch(url, {method: 'POST', headers: {'X-CSRFToken': CSRF}, body: fd})
+      .then(function (r) { return r.json(); });
+  }
+  function refreshCount() {
+    post(URLS.count).then(function (d) {
+      countEl.textContent = d.ok ? T.recipients + ' ' + d.count : '';
+    }).catch(function () { countEl.textContent = ''; });
+  }
+  if (audience) audience.addEventListener('change', refreshCount);
+  if (ministry) ministry.addEventListener('change', refreshCount);
+  refreshCount();
+
+  function ai(url, extra, statusEl) {
+    statusEl.textContent = T.working;
+    post(url, extra).then(function (d) {
+      if (d.ok) {
+        if (!body.value.trim() || confirm(T.replace)) body.value = d.text;
+        statusEl.textContent = '';
+      } else { statusEl.textContent = T.failed + ' ' + (d.error || ''); }
+    }).catch(function () { statusEl.textContent = T.failed; });
+  }
+  var aiStatus = document.getElementById('ai-status');
+  var writeBtn = document.getElementById('ai-write');
+  if (writeBtn) writeBtn.addEventListener('click', function () {
+    ai(URLS.write, {prompt: document.getElementById('ai-prompt').value}, aiStatus);
+  });
+  var improveBtn = document.getElementById('ai-improve');
+  if (improveBtn) improveBtn.addEventListener('click', function () {
+    ai(URLS.improve, {body: body.value}, aiStatus);
+  });
+
+  var buildBtn = document.getElementById('reminder-build');
+  if (buildBtn) buildBtn.addEventListener('click', function () {
+    var statusEl = document.getElementById('reminder-status');
+    statusEl.textContent = T.working;
+    post(URLS.reminder, {meeting: document.getElementById('reminder-meeting').value}).then(function (d) {
+      if (!d.ok) { statusEl.textContent = T.failed + ' ' + (d.error || ''); return; }
+      if (audience) { audience.value = 'council'; refreshCount(); }
+      subject.value = d.subject;
+      body.value = d.body;
+      var list = document.getElementById('reminder-docs');
+      list.innerHTML = '';
+      if (d.documents.length) {
+        var head = document.createElement('li'); head.textContent = T.attach; list.appendChild(head);
+        d.documents.forEach(function (doc) {
+          var li = document.createElement('li');
+          var label = document.createElement('label');
+          var box = document.createElement('input');
+          box.type = 'checkbox'; box.name = 'doc_ids'; box.value = doc.id; box.checked = true;
+          label.appendChild(box);
+          label.appendChild(document.createTextNode(' ' + doc.title));
+          li.appendChild(label); list.appendChild(li);
+        });
+        list.hidden = false;
+      } else { list.hidden = true; }
+      statusEl.textContent = '';
+    }).catch(function () { statusEl.textContent = T.failed; });
+  });
+})();
+</script>
 {% endblock %}

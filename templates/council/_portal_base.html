@@ -1,6 +1,8 @@
 {% extends "_portal_shell.html" %}
 {% load i18n %}
 
+{% block extra_head %}<link rel="stylesheet" href="/static/css/council.css">{% endblock %}
+
 {% block portal_area %}{% trans "Совет" %}{% endblock %}
 {% block portal_sections %}{% include "council/_sections.html" %}{% endblock %}
 
