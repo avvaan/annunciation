@@ -209,3 +209,13 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 OFFICE_EMAIL = os.environ.get("OFFICE_EMAIL", "")
 # The site's own address, for links in emails and absolute URLs.
 SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
+
+# ── ministries ──
+# After signing in, people land on their portal page (the day, their tasks,
+# their ministries) rather than on the list of every ministry.
+LOGIN_REDIRECT_URL = "ministries:dashboard"
+# SHA-256 hex digest of the bearer token for the Coffee Hour API
+# (/api/ministries/coffee-hour/). Blank turns the API off. Generate a token
+# with `python -c "import secrets; print(secrets.token_urlsafe(32))"` and
+# store only its digest: `printf %s TOKEN | sha256sum`.
+COFFEE_HOUR_API_TOKEN_SHA256 = os.environ.get("COFFEE_HOUR_API_TOKEN_SHA256", "").strip().lower()

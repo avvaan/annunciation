@@ -1,0 +1,14 @@
+{% extends "ministries/_portal.html" %}
+{% load i18n %}
+{% block title %}{% trans "Профиль" %} — {{ block.super }}{% endblock %}
+{% block page_title %}{% trans "Профиль" %}{% endblock %}
+{% block page_lede %}<p class="phead__lede">{% trans "Телефон видят только участники ваших служений — например, в графике трапезы." %}</p>{% endblock %}
+{% block page_content %}
+{% include "ministries/_profile_tabs.html" %}
+<form method="post" class="pform mform">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <p class="mhelp">{% trans "Логин:" %} <strong>{{ user.username }}</strong></p>
+  <div class="ppanel__actions"><button type="submit">{% trans "Сохранить" %}</button></div>
+</form>
+{% endblock %}

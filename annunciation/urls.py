@@ -20,6 +20,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("ckeditor5/", include("django_ckeditor_5.urls")),
     path("i18n/", include("django.conf.urls.i18n")),
+    # Token-protected Coffee Hour API: one address in every language.
+    path("api/ministries/coffee-hour/", include("ministries.api_urls")),
     # Uploaded public files (clergy photos, publication PDFs, gallery
     # pictures). django.conf.urls.static.static() serves them only with
     # DEBUG on, so with DJANGO_DEBUG=0 every one of them was a 404. The site

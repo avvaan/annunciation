@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Заявка отправлена" %} — {{ block.super }}{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/ministries.css">{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="shell">
+    <h1>{% trans "Спасибо! Заявка отправлена" %}</h1>
+    <p>{% trans "Учётная запись создана и ждёт одобрения. Как только её одобрят, мы напишем вам на указанный e-mail — после этого можно будет войти." %}</p>
+  </div>
+</section>
+<section class="band">
+  <div class="shell maccount">
+    <p>{% trans "Обычно это занимает день-два. Если письмо не пришло, проверьте папку «Спам» или напишите в приход." %}</p>
+    <p><a href="{% url 'ministries:ministry_list' %}" class="link-more">{% trans "Посмотреть служения прихода" %}{% include "_icons.html" with icon="arrow" %}</a></p>
+  </div>
+</section>
+{% endblock %}

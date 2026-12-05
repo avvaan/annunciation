@@ -1,11 +1,29 @@
 {% extends "base.html" %}
 {% load i18n %}
 {% block title %}{% trans "Регистрация" %} — {{ block.super }}{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/ministries.css">{% endblock %}
 {% block content %}
-<h1>{% trans "Регистрация в портале служений" %}</h1>
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">{% trans "Зарегистрироваться" %}</button>
-</form>
+
+<section class="page-head">
+  <div class="shell">
+    <h1>{% trans "Регистрация в портале служений" %}</h1>
+    <p>{% trans "Заявку рассмотрит настоятель, член приходского совета или руководитель служения. Когда учётную запись одобрят, вам придёт письмо." %}</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell maccount">
+    <form method="post" class="mpublic-form" novalidate>
+      {% csrf_token %}
+      {% include "ministries/_public_form.html" %}
+      <button type="submit">{% trans "Отправить заявку" %}</button>
+    </form>
+    <p class="maccount__links">
+      {% trans "Уже зарегистрированы?" %}
+      <a href="{% url 'ministries:login' %}" class="link-more">{% trans "Войти" %}{% include "_icons.html" with icon="arrow" %}</a>
+    </p>
+  </div>
+</section>
+
 {% endblock %}

@@ -1,0 +1,19 @@
+{% extends "_portal_shell.html" %}
+{% load i18n ministries_portal %}
+{% comment %}
+Общая основа страниц портала служений: тот же каркас, что у совета
+(строка заголовка, счёт, действия, пояснение), и свои разделы в шапке.
+{% endcomment %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/ministries.css">{% block ministries_head %}{% endblock %}{% endblock %}
+{% block portal_area %}{% trans "Служения" %}{% endblock %}
+{% block portal_sections %}{% block ministries_sections %}{% include "ministries/_portal_nav.html" %}{% endblock %}{% endblock %}
+
+{% block portal_body %}
+  <div class="phead">
+    <h1>{% block page_title %}{% trans "Портал служений" %}{% endblock %}</h1>
+    {% block page_count %}{% endblock %}
+    <div class="phead__actions">{% block page_actions %}{% endblock %}</div>
+    {% block page_lede %}{% endblock %}
+  </div>
+  {% block page_content %}{% endblock %}
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "ministries/_portal.html" %}
+{% load i18n ministries_portal %}
+{% block title %}{% trans "Регистрации" %} — {{ block.super }}{% endblock %}
+{% block page_title %}{% trans "Новые регистрации" %}{% endblock %}
+{% block page_count %}<span class="phead__count">{{ pending_signups|length }}</span>{% endblock %}
+{% block page_lede %}<p class="phead__lede">{% trans "Пока заявку не одобрят, человек не может войти. После одобрения ему придёт письмо." %}</p>{% endblock %}
+{% block page_content %}
+<section>
+  <ul class="prows">
+    {% for s in pending_signups %}
+      <li class="prow">
+        <span class="prow__title">{{ s.user|person_name }}
+          <span class="prow__sub">{{ s.user.username }} · {{ s.user.email }}{% if s.user.portal_profile.parish_connection %} · {{ s.user.portal_profile.parish_connection }}{% endif %}</span>
+        </span>
+        <span class="prow__meta">
+          <span class="prow__date">{{ s.created_at|date:"d.m.Y" }}</span>
+          <form method="post" action="{% url 'ministries:account_approve' pk=s.pk %}">
+            {% csrf_token %}<button type="submit" class="pbtn pbtn--primary">{% trans "Одобрить" %}</button>
+          </form>
+          <form method="post" action="{% url 'ministries:account_decline' pk=s.pk %}"
+                onsubmit="return confirm('{% trans "Отклонить заявку и удалить учётную запись?" %}')">
+            {% csrf_token %}<button type="submit" class="pbtn pbtn--quiet">{% trans "Отклонить" %}</button>
+          </form>
+        </span>
+      </li>
+    {% empty %}
+      <li class="pempty"><strong>{% trans "Новых заявок нет." %}</strong>
+        {% trans "Когда кто-то зарегистрируется, заявка появится здесь, а в приход придёт письмо." %}</li>
+    {% endfor %}
+  </ul>
+</section>
+
+{% if recent_signups %}
+<section class="psection">
+  <div class="psection__head"><h2>{% trans "Недавно одобрены" %}</h2></div>
+  <ul class="prows">
+    {% for s in recent_signups %}
+      <li class="prow">
+        <span class="prow__title">{{ s.user|person_name }}<span class="prow__sub">{{ s.user.email }}</span></span>
+        <span class="prow__meta">
+          {% if s.approved_by %}<span class="prow__who">{{ s.approved_by|person_name }}</span>{% endif %}
+          <span class="prow__date">{{ s.approved_at|date:"d.m.Y" }}</span>
+        </span>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

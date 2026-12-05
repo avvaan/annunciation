@@ -1,0 +1,15 @@
+{% extends "ministries/_portal.html" %}
+{% load i18n %}
+{% block title %}{{ page_title }} — {{ block.super }}{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+{% block page_lede %}{% if lede %}<p class="phead__lede">{{ lede }}</p>{% endif %}{% endblock %}
+{% block page_content %}
+<form method="post" class="pform mform"{% if multipart %} enctype="multipart/form-data"{% endif %}>
+  {% csrf_token %}
+  {{ form.as_p }}
+  <div class="ppanel__actions">
+    <button type="submit">{{ save_label }}</button>
+    <a href="{{ cancel_url }}" class="pbtn pbtn--quiet">{% trans "Отмена" %}</a>
+  </div>
+</form>
+{% endblock %}
