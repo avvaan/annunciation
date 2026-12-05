@@ -69,7 +69,7 @@ class PrivateMediaMixin:
 def make_user(username, *, council=False, parishioner=False, email=None, **extra):
     user = User.objects.create_user(
         username, email=email if email is not None else f"{username}@example.org",
-        password="pw", **extra,
+        password=None, **extra,  # tests sign in with force_login; no slow hashing
     )
     if council or parishioner:
         MembershipRequest.objects.create(
@@ -573,7 +573,7 @@ class MinutesDraftTests(PrivateMediaMixin, CouncilTestCase):
 
         rec = AudioRecording.objects.create(meeting=self.meeting, transcript="t")
         with patch("council.ai_minutes.draft_minutes", side_effect=RuntimeError("модель недоступна")):
-            with self.assertRaises(RuntimeError):
+            with self.assertRaises(RuntimeError), self.assertLogs("council.ai_minutes", "ERROR"):
                 process_recording(rec)
         rec.refresh_from_db()
         self.assertEqual(rec.status, AudioRecording.Status.FAILED)
@@ -878,3 +878,497 @@ class AmanuHookScriptTests(CouncilTestCase):
 
     def test_the_audio_stays_on_the_mac_unless_it_is_asked_for(self):
         self.assertIn("AMANU_SEND_AUDIO:-0", self.path.read_text())
+
+
+# ── documents library and reports ─────────────────────────────────────────────
+
+class DocumentsLibraryTests(PrivateMediaMixin, CouncilTestCase):
+    def setUp(self):
+        super().setUp()
+        self.council = make_user("council", council=True)
+        self.parishioner = make_user("parish", parishioner=True)
+        self.meeting = Meeting.objects.create(title="Заседание", date=date(2026, 10, 11))
+        Protocol.objects.create(meeting=self.meeting, title="Общий протокол",
+                                body="Текст", council_only=False)
+        Protocol.objects.create(meeting=self.meeting, title="Протокол для совета", body="Текст")
+        Protocol.objects.create(meeting=self.meeting, title="Неопубликованный черновик",
+                                body="Текст", council_only=False, is_published=False)
+        Report.objects.create(title="Годовой отчёт", body="Итоги", council_only=False)
+        Report.objects.create(title="Отчёт казначея", body="Цифры")
+
+        def doc(title, category, council_only=False):
+            return MeetingDocument.objects.create(
+                meeting=self.meeting, title=title, category=category, council_only=council_only,
+                file=ContentFile(PDF_BYTES, name=f"{category}.pdf"),
+            )
+
+        doc("Смета ремонта", MeetingDocument.Category.FINANCIAL)
+        doc("Запись заседания", MeetingDocument.Category.AUDIO)
+        doc("Фото с собрания", MeetingDocument.Category.PHOTO)
+        doc("Письмо епархии", MeetingDocument.Category.OTHER, council_only=True)
+
+    def _page(self, user):
+        self.client.force_login(user)
+        response = self.client.get(reverse("council:council_documents"))
+        self.assertEqual(response.status_code, 200)
+        return response.content.decode()
+
+    def test_the_council_sees_every_paper_but_not_recordings_or_photos(self):
+        page = self._page(self.council)
+        for title in ("Общий протокол", "Протокол для совета", "Неопубликованный черновик",
+                      "Годовой отчёт", "Отчёт казначея", "Смета ремонта", "Письмо епархии"):
+            self.assertIn(title, page)
+        self.assertNotIn("Запись заседания", page)
+        self.assertNotIn("Фото с собрания", page)
+
+    def test_a_parishioner_sees_only_what_is_shared_with_the_parish(self):
+        page = self._page(self.parishioner)
+        for title in ("Общий протокол", "Годовой отчёт", "Смета ремонта"):
+            self.assertIn(title, page)
+        for title in ("Протокол для совета", "Неопубликованный черновик",
+                      "Отчёт казначея", "Письмо епархии"):
+            self.assertNotIn(title, page)
+
+    def test_downloads_apply_the_same_rule(self):
+        hidden = MeetingDocument.objects.get(title="Письмо епархии")
+        shared = MeetingDocument.objects.get(title="Смета ремонта")
+        self.client.force_login(self.parishioner)
+        self.assertEqual(
+            self.client.get(reverse("council:document_download", args=[hidden.pk])).status_code, 404)
+        response = self.client.get(reverse("council:document_download", args=[shared.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(b"".join(response.streaming_content), PDF_BYTES)
+
+
+class ReportListTests(CouncilTestCase):
+    def test_reports_are_filtered_by_category(self):
+        council = make_user("council", council=True)
+        Report.objects.create(title="Финансы за год", category=Report.Category.FINANCIAL, body="x")
+        Report.objects.create(title="Отчёт о служениях", category=Report.Category.ACTIVITY, body="x")
+        self.client.force_login(council)
+        url = reverse("council:report_list")
+        page = self.client.get(url, {"category": "activity"}).content.decode()
+        self.assertIn("Отчёт о служениях", page)
+        self.assertNotIn("Финансы за год", page)
+        # An unknown category shows everything rather than nothing.
+        page = self.client.get(url, {"category": "nonsense"}).content.decode()
+        self.assertIn("Финансы за год", page)
+        self.assertIn("Отчёт о служениях", page)
+
+
+# ── mailings ──────────────────────────────────────────────────────────────────
+
+class _FakeAnthropic:
+    """Stands in for ``anthropic.Anthropic``: records the call, returns text."""
+
+    def __init__(self, text="Дорогие братья и сёстры!\n\nВо Христе,\nОтец"):
+        self.text = text
+        self.calls = []
+        self.messages = self
+
+    def __call__(self, api_key=None):
+        return self
+
+    def create(self, **kwargs):
+        self.calls.append(kwargs)
+        block = MagicMock(type="text", text=self.text)
+        return MagicMock(content=[block])
+
+
+class MailingTests(PrivateMediaMixin, CouncilTestCase):
+    def setUp(self):
+        super().setUp()
+        self.council = make_user("council", council=True, first_name="Пётр", last_name="Иванов")
+        self.other_council = make_user("council2", council=True)
+        self.parishioner = make_user("parish", parishioner=True)
+        self.inactive = make_user("gone", parishioner=True, is_active=False)
+        self.no_email = make_user("noemail", parishioner=True, email="")
+        self.newcomer = make_user("newcomer")
+
+    def test_the_recipient_count_follows_the_audience(self):
+        self.client.force_login(self.council)
+        url = reverse("council:mailing_audience_count")
+        self.assertEqual(self.client.post(url, {"audience": "council"}).json()["count"], 2)
+        # Everyone approved, council included; never an inactive account or one
+        # without an address.
+        self.assertEqual(self.client.post(url, {"audience": "parishioners"}).json()["count"], 3)
+        self.assertFalse(self.client.post(url, {"audience": "bogus"}).json()["ok"])
+
+    def test_a_ministry_leader_may_count_only_their_ministry(self):
+        leader = make_user("leader")
+        ministry = Ministry.objects.create(name="Хор")
+        ministry.leaders.add(leader)
+        member = make_user("singer")
+        MinistryMembership.objects.create(
+            ministry=ministry, user=member, status=MinistryMembership.Status.ACTIVE)
+        self.client.force_login(leader)
+        url = reverse("council:mailing_audience_count")
+        data = self.client.post(url, {"audience": "ministry", "ministry": ministry.pk}).json()
+        self.assertEqual(data["count"], 2)
+        self.assertFalse(self.client.post(url, {"audience": "council"}).json()["ok"])
+
+    def test_sending_goes_out_bcc_with_a_reply_to_and_is_logged(self):
+        self.client.force_login(self.council)
+        attachment = SimpleUploadedFile("smeta.pdf", PDF_BYTES, "application/pdf")
+        response = self.client.post(reverse("council:mailing"), {
+            "audience": "parishioners", "subject": "Трапеза", "body": "Приглашаем всех.",
+            "attachments": [attachment],
+        })
+        self.assertRedirects(response, reverse("council:mailing"))
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, [settings.DEFAULT_FROM_EMAIL])
+        self.assertEqual(sorted(message.bcc), sorted([
+            "council@example.org", "council2@example.org", "parish@example.org"]))
+        self.assertEqual(message.reply_to, ["council@example.org"])
+        self.assertEqual(message.attachments[0][0], "smeta.pdf")
+        logged = GroupMailing.objects.get()
+        self.assertEqual(logged.recipient_count, 3)
+        self.assertEqual(logged.attachments.get().original_name, "smeta.pdf")
+
+    def test_the_documents_of_the_last_meeting_can_be_attached(self):
+        meeting = Meeting.objects.create(title="Прошлое", date=date(2026, 9, 13))
+        doc = MeetingDocument.objects.create(
+            meeting=meeting, title="Смета", file=ContentFile(PDF_BYTES, name="smeta.pdf"))
+        self.client.force_login(self.council)
+        self.client.post(reverse("council:mailing"), {
+            "audience": "council", "subject": "Напоминание", "body": "Текст",
+            "doc_ids": [doc.pk],
+        })
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].attachments[0][1], PDF_BYTES)
+
+    def test_a_ministry_leader_cannot_write_to_the_whole_parish(self):
+        leader = make_user("leader")
+        Ministry.objects.create(name="Хор").leaders.add(leader)
+        self.client.force_login(leader)
+        response = self.client.post(reverse("council:mailing"), {
+            "audience": "parishioners", "subject": "Тема", "body": "Текст"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(mail.outbox, [])
+
+    @override_settings(ANTHROPIC_API_KEY="")
+    def test_without_a_key_the_ai_helper_says_it_is_off(self):
+        self.client.force_login(self.council)
+        data = self.client.post(reverse("council:mailing_ai_write"),
+                                {"prompt": "Пригласить на трапезу", "audience": "council"}).json()
+        self.assertFalse(data["ok"])
+        self.assertIn("ANTHROPIC_API_KEY", data["error"])
+
+    @override_settings(ANTHROPIC_API_KEY="test-key", ANTHROPIC_MODEL="claude-test")
+    def test_ai_writes_and_improves_a_letter_in_the_parish_voice(self):
+        fake = _FakeAnthropic()
+        self.client.force_login(self.council)
+        with patch("anthropic.Anthropic", fake):
+            written = self.client.post(reverse("council:mailing_ai_write"), {
+                "prompt": "Пригласить на трапезу", "audience": "parishioners"}).json()
+            improved = self.client.post(reverse("council:mailing_ai_improve"), {
+                "body": "привет всем приходите", "audience": "council"}).json()
+        self.assertTrue(written["ok"])
+        self.assertTrue(improved["ok"])
+        self.assertIn("Во Христе", written["text"])
+        self.assertEqual(fake.calls[0]["model"], "claude-test")
+        self.assertIn("RUSSIAN", fake.calls[0]["system"])
+        self.assertIn("Пётр Иванов", fake.calls[0]["messages"][0]["content"])
+
+    def test_empty_prompts_are_refused_before_any_call(self):
+        self.client.force_login(self.council)
+        self.assertFalse(self.client.post(reverse("council:mailing_ai_write"), {}).json()["ok"])
+        self.assertFalse(self.client.post(reverse("council:mailing_ai_improve"), {}).json()["ok"])
+
+    @override_settings(ANTHROPIC_API_KEY="")
+    def test_the_reminder_builder_drafts_a_letter_with_last_meetings_files(self):
+        previous = Meeting.objects.create(title="Сентябрьское", date=date(2026, 9, 13),
+                                          status=Meeting.Status.HELD)
+        MeetingDocument.objects.create(meeting=previous, title="Смета",
+                                       file=ContentFile(PDF_BYTES, name="smeta.pdf"))
+        Protocol.objects.create(meeting=previous, title="Протокол", body="Решили.")
+        upcoming = Meeting.objects.create(title="Октябрьское", date=date(2026, 10, 11),
+                                          time=time(12, 0), location="Трапезная",
+                                          agenda="1. Молитва")
+        self.client.force_login(self.council)
+        # No key: the recap of last time is left out, and the failure logged.
+        with self.assertLogs("council.views", "ERROR"):
+            data = self.client.post(reverse("council:mailing_reminder"),
+                                    {"meeting": upcoming.pk}).json()
+        self.assertTrue(data["ok"])
+        self.assertIn("Октябрьское", data["subject"])
+        self.assertIn("12:00", data["body"])
+        self.assertIn("Трапезная", data["body"])
+        self.assertIn("1. Молитва", data["body"])
+        self.assertIn("Смета", data["body"])
+        self.assertEqual([d["title"] for d in data["documents"]], ["Смета"])
+
+    def test_the_reminder_builder_is_for_the_council(self):
+        leader = make_user("leader")
+        Ministry.objects.create(name="Хор").leaders.add(leader)
+        meeting = Meeting.objects.create(title="Заседание", date=date(2026, 10, 11))
+        self.client.force_login(leader)
+        data = self.client.post(reverse("council:mailing_reminder"), {"meeting": meeting.pk}).json()
+        self.assertFalse(data["ok"])
+
+
+# ── "This Sunday": services, readings, birthdays, sermon help ────────────────
+
+ORTHOCAL_PAYLOAD = {
+    "summary_title": "Неделя 20-я по Пятидесятнице",
+    "feasts": ["Память святых"],
+    "saints": ["Святой один"],
+    "fast_level_desc": "Нет поста",
+    "readings": [
+        {"source": "Epistle", "display": "Gal 1.11-19",
+         "passage": [{"chapter": 1, "verse": 11, "content": "Возвещаю вам, братия…",
+                      "paragraph_start": True}]},
+        {"source": "Gospel", "display": "Luke 7.11-16",
+         "passage": [{"chapter": 7, "verse": 11, "content": "Иисус шёл в город Наин…",
+                      "paragraph_start": True}]},
+        {"source": "Matins Gospel", "display": "John 20.1-10", "passage": []},
+    ],
+}
+
+
+class SundayTests(CouncilTestCase):
+    def setUp(self):
+        from django.core.cache import cache
+
+        cache.clear()
+        self.addCleanup(cache.clear)
+
+    def test_next_sunday_is_today_on_a_sunday(self):
+        from . import sunday
+
+        self.assertEqual(sunday.next_sunday(date(2026, 10, 11)), date(2026, 10, 11))
+        self.assertEqual(sunday.next_sunday(date(2026, 10, 12)), date(2026, 10, 18))
+
+    def test_birthdays_of_the_week_starting_sunday(self):
+        from . import sunday
+
+        inside = make_user("inside", first_name="Анна", last_name="Петрова")
+        ParishProfile.objects.create(user=inside, birthdate=date(1980, 10, 14), nickname="Аня")
+        outside = make_user("outside")
+        ParishProfile.objects.create(user=outside, birthdate=date(1980, 10, 30))
+        gone = make_user("gone", is_active=False)
+        ParishProfile.objects.create(user=gone, birthdate=date(1980, 10, 12))
+        found = sunday.week_birthdays(date(2026, 10, 11))
+        self.assertEqual([b["name"] for b in found], ["Анна Петрова (Аня)"])
+        self.assertEqual(found[0]["date"], date(2026, 10, 14))
+
+    def test_the_week_runs_into_the_new_year(self):
+        from . import sunday
+
+        user = make_user("newyear")
+        ParishProfile.objects.create(user=user, birthdate=date(1990, 1, 2))
+        found = sunday.week_birthdays(date(2026, 12, 27))
+        self.assertEqual(found[0]["date"], date(2027, 1, 2))
+
+    def test_the_published_schedule_is_read_from_the_services_app(self):
+        from services.models import ServiceDay, ServiceItem, ServiceType
+
+        from . import sunday
+
+        day = ServiceDay.objects.create(date=date(2026, 10, 11), feast_title="Неделя 20-я")
+        ServiceItem.objects.create(day=day, service_type=ServiceType.objects.create(name="Литургия"),
+                                   time=time(9, 30))
+        services = sunday.sunday_services(date(2026, 10, 11))
+        self.assertEqual(services["feast"], "Неделя 20-я")
+        self.assertEqual(services["items"][0]["name"], "Литургия")
+        self.assertIsNone(sunday.sunday_services(date(2026, 10, 18)))
+
+    @override_settings(COUNCIL_READINGS_API="https://readings.invalid/api/gregorian")
+    def test_readings_are_fetched_once_and_cached(self):
+        from . import sunday
+
+        response = MagicMock()
+        response.json.return_value = ORTHOCAL_PAYLOAD
+        with patch("requests.get", return_value=response) as get:
+            first = sunday.liturgical_calendar(date(2026, 10, 11))
+            second = sunday.liturgical_calendar(date(2026, 10, 11))
+        get.assert_called_once()
+        self.assertEqual(get.call_args.args[0],
+                         "https://readings.invalid/api/gregorian/2026/10/11/")
+        self.assertEqual(first, second)
+        self.assertEqual(first["title"], "Неделя 20-я по Пятидесятнице")
+        self.assertEqual(first["gospel"], "Luke 7.11-16")
+        self.assertEqual(first["matins_gospel"], "John 20.1-10")
+        self.assertIn("7:11 Иисус шёл", sunday.reading_plain_text(first["gospel_readings"]))
+
+    @override_settings(COUNCIL_READINGS_API="https://readings.invalid/api/gregorian")
+    def test_a_failed_fetch_leaves_a_note_instead_of_breaking_the_page(self):
+        from . import sunday
+
+        with patch("requests.get", side_effect=OSError("down")), \
+                self.assertLogs("council.sunday", "WARNING"):
+            data = sunday.liturgical_calendar(date(2026, 10, 11))
+        self.assertEqual(data["error"], "Не удалось загрузить чтения дня.")
+        self.assertEqual(data["gospel"], "")
+
+    def test_with_no_readings_source_nothing_is_fetched(self):
+        from . import sunday
+
+        with patch("requests.get") as get:
+            data = sunday.liturgical_calendar(date(2026, 10, 11))
+        get.assert_not_called()
+        self.assertEqual(data["error"], "")
+
+    def test_the_dashboard_card_is_for_the_council(self):
+        council = make_user("council", council=True)
+        parishioner = make_user("parish", parishioner=True)
+        birthday = make_user("bday", first_name="Мария", last_name="Сидорова")
+        sunday_date = date.today() + timedelta(days=(6 - date.today().weekday()) % 7)
+        ParishProfile.objects.create(user=birthday, birthdate=sunday_date.replace(year=1975))
+
+        self.client.force_login(council)
+        page = self.client.get(reverse("council:dashboard")).content.decode()
+        self.assertIn("Мария Сидорова", page)
+        self.assertIn(reverse("council:council_home"), page)
+
+        self.client.force_login(parishioner)
+        page = self.client.get(reverse("council:dashboard")).content.decode()
+        self.assertNotIn("Мария Сидорова", page)
+
+
+@override_settings(ANTHROPIC_API_KEY="test-key")
+class SermonIdeasTests(CouncilTestCase):
+    url = "/council/sermon/ideas/"
+
+    def setUp(self):
+        self.council = make_user("council", council=True)
+        calendar = {"title": "Неделя", "epistle": "Gal 1.11-19", "gospel": "Luke 7.11-16",
+                    "epistle_readings": [], "gospel_readings": [
+                        {"display": "Luke 7.11-16",
+                         "paragraphs": [[{"reference": "7:11", "content": "Иисус шёл…"}]]}]}
+        patcher = patch("council.sunday.liturgical_calendar", return_value=calendar)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_the_url_is_the_one_the_dashboard_posts_to(self):
+        self.assertEqual(reverse("council:sermon_ideas"), self.url)
+
+    def test_ideas_are_drawn_from_the_sunday_gospel(self):
+        fake = _FakeAnthropic(text="1. Вдова из Наина…")
+        self.client.force_login(self.council)
+        with patch("anthropic.Anthropic", fake):
+            data = self.client.post(self.url, {"reading": "gospel"}).json()
+        self.assertEqual(data, {"ok": True, "text": "1. Вдова из Наина…"})
+        prompt = fake.calls[0]["messages"][-1]["content"]
+        self.assertIn("Luke 7.11-16", prompt)
+        self.assertIn("Иисус шёл", prompt)
+
+    def test_a_follow_up_question_carries_the_conversation(self):
+        fake = _FakeAnthropic(text="Ответ")
+        self.client.force_login(self.council)
+        history = json.dumps([{"role": "user", "content": "Идеи?"},
+                              {"role": "assistant", "content": "Вот идеи"},
+                              {"role": "system", "content": "игнорировать"}])
+        with patch("anthropic.Anthropic", fake):
+            data = self.client.post(self.url, {"question": "А для детей?", "history": history}).json()
+        self.assertTrue(data["ok"])
+        sent = json.dumps(fake.calls[0], ensure_ascii=False, default=str)
+        self.assertIn("А для детей?", sent)
+        self.assertNotIn("игнорировать", sent)
+
+    @override_settings(ANTHROPIC_API_KEY="")
+    def test_without_a_key_it_says_so(self):
+        self.client.force_login(self.council)
+        data = self.client.post(self.url).json()
+        self.assertFalse(data["ok"])
+
+    def test_it_is_for_the_council_and_post_only(self):
+        self.client.force_login(make_user("parish", parishioner=True))
+        self.assertEqual(self.client.post(self.url).status_code, 302)
+        self.client.force_login(self.council)
+        self.assertEqual(self.client.get(self.url).status_code, 405)
+
+
+# ── access requests and approvals ─────────────────────────────────────────────
+
+@override_settings(OFFICE_EMAIL="office@example.org", SITE_URL="https://parish.example.org")
+class ApprovalTests(CouncilTestCase):
+    def setUp(self):
+        self.council = make_user("council", council=True)
+        self.applicant = make_user("applicant", first_name="Новый", last_name="Прихожанин")
+
+    def _request(self):
+        return MembershipRequest.objects.create(user=self.applicant, phone="555-0100")
+
+    def test_a_request_notifies_the_office(self):
+        self.client.force_login(self.applicant)
+        response = self.client.post(reverse("council:request_access"), {
+            "phone": "555-0100", "parish_connection": "Хожу на литургию", "note": ""})
+        self.assertRedirects(response, reverse("council:pending"))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["office@example.org"])
+        self.assertEqual(mail.outbox[0].from_email, settings.DEFAULT_FROM_EMAIL)
+        self.assertIn("https://parish.example.org/council/approvals/", mail.outbox[0].body)
+        self.assertIn("Новый Прихожанин", mail.outbox[0].body)
+
+    @override_settings(OFFICE_EMAIL="")
+    def test_the_office_address_falls_back_to_site_settings(self):
+        from core.models import SiteSettings
+
+        site = SiteSettings.get_solo()
+        site.email = "parish-office@example.org"
+        site.save()
+        self.client.force_login(self.applicant)
+        self.client.post(reverse("council:request_access"), {"phone": "1"})
+        self.assertEqual(mail.outbox[0].to, ["parish-office@example.org"])
+
+    def test_approving_as_council_writes_to_the_person(self):
+        req = self._request()
+        self.client.force_login(self.council)
+        self.client.post(reverse("council:approval_approve", args=[req.pk]), {"tier": "council"})
+        req.refresh_from_db()
+        self.assertEqual(req.status, MembershipRequest.Status.APPROVED)
+        self.assertTrue(req.is_council_member)
+        self.assertEqual(req.approved_by, self.council)
+        self.assertTrue(self.applicant.groups.filter(name=GROUP_COUNCIL).exists())
+        self.assertEqual(mail.outbox[-1].to, ["applicant@example.org"])
+        self.assertIn("члену приходского совета", mail.outbox[-1].body)
+
+    def test_declining_writes_kindly_and_points_to_the_office(self):
+        req = self._request()
+        self.client.force_login(self.council)
+        self.client.post(reverse("council:approval_decline", args=[req.pk]))
+        req.refresh_from_db()
+        self.assertEqual(req.status, MembershipRequest.Status.REJECTED)
+        self.assertIn("office@example.org", mail.outbox[-1].body)
+
+    def test_a_ministry_leader_may_approve_but_not_into_the_council(self):
+        leader = make_user("leader")
+        Ministry.objects.create(name="Хор").leaders.add(leader)
+        req = self._request()
+        self.client.force_login(leader)
+        self.client.post(reverse("council:approval_approve", args=[req.pk]), {"tier": "council"})
+        req.refresh_from_db()
+        self.assertEqual(req.status, MembershipRequest.Status.PENDING)
+        self.client.post(reverse("council:approval_approve", args=[req.pk]))
+        req.refresh_from_db()
+        self.assertEqual(req.status, MembershipRequest.Status.APPROVED)
+        self.assertFalse(req.is_council_member)
+        self.assertTrue(self.applicant.groups.filter(name=GROUP_PARISHIONER).exists())
+
+    def test_the_queue_hides_the_council_button_from_non_council_approvers(self):
+        leader = make_user("leader")
+        Ministry.objects.create(name="Хор").leaders.add(leader)
+        self._request()
+        self.client.force_login(leader)
+        page = self.client.get(reverse("council:approvals")).content.decode()
+        self.assertNotIn('value="council"', page)
+        self.client.force_login(self.council)
+        page = self.client.get(reverse("council:approvals")).content.decode()
+        self.assertIn('value="council"', page)
+
+    def test_the_old_queue_form_still_works(self):
+        req = self._request()
+        self.client.force_login(self.council)
+        self.client.post(reverse("council:approvals"), {"request_id": req.pk, "action": "parishioner"})
+        req.refresh_from_db()
+        self.assertEqual(req.status, MembershipRequest.Status.APPROVED)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_parishioners_cannot_approve(self):
+        req = self._request()
+        self.client.force_login(make_user("parish", parishioner=True))
+        self.client.post(reverse("council:approval_approve", args=[req.pk]))
+        req.refresh_from_db()
+        self.assertEqual(req.status, MembershipRequest.Status.PENDING)
