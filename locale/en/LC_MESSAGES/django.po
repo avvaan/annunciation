@@ -2498,6 +2498,7 @@ msgstr "Your message"
 #: templates/chat/_widget.html
 msgid "Ваш вопрос…"
 msgstr "Your question…"
+
 # ── content: news, events, photo gallery, videos ──
 #: templates/news/_pager.html:2 templates/blog/list.html:47
 msgid "Страницы"
@@ -3530,3 +3531,36 @@ msgid "Ничего не ждёт: записки, письма, обращен�
 msgstr ""
 "Nothing is waiting: notes, messages, inquiries and requests are all dealt "
 "with."
+
+# ── chat ── the phone app's API (api/views.py)
+#: api/views.py
+msgid "Этого раздела на сайте нет."
+msgstr "This section is not on the site."
+
+#: api/views.py
+msgid "Такой страницы нет."
+msgstr "No such page."
+
+#: api/views.py
+msgid "Неизвестное приложение."
+msgstr "Unknown app."
+
+#: api/views.py
+msgid "Слишком много запросов. Попробуйте позже."
+msgstr "Too many requests. Please try again later."
+
+#: api/views.py
+msgid "Ожидался JSON-объект."
+msgstr "Expected a JSON object."
+
+#: api/views.py
+msgid "Проверьте, пожалуйста, форму."
+msgstr "Please check the form."
+
+#: api/views.py
+msgid "Нужен действительный адрес для уведомлений Expo."
+msgstr "A valid Expo push token is required."
+
+#: api/views.py
+msgid "Неверный адрес."
+msgstr "Invalid token."

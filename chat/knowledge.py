@@ -528,7 +528,7 @@ def _iter_treba_docs():
 
     url = site_url("core:trebas")
     for t in TREBAS:
-        title, body = _treba_text(t)
+        title, body = treba_text(t)
         yield {
             "ref": f"treba:{t['slug']}", "kind": "treba", "title": title,
             "summary": str(t["blurb"]), "url": f"{url}#{t['slug']}" if url else "",
@@ -536,7 +536,7 @@ def _iter_treba_docs():
         }
 
 
-def _treba_text(t):
+def treba_text(t):
     """A treba's title and prose: the office's edited PageText, else the default."""
     from core.models import PageText
 
@@ -759,7 +759,7 @@ def _page_body(key):
     if key == "trebas":
         from core.trebas import TREBAS
 
-        return "\n\n".join("{}\n{}".format(*_treba_text(t)) for t in TREBAS)
+        return "\n\n".join("{}\n{}".format(*treba_text(t)) for t in TREBAS)
 
     if key == "commemorations":
         return _commemorations_text()
@@ -888,7 +888,7 @@ def read_article(ref):
 
             t = next((x for x in TREBAS if x["slug"] == rest), None)
             if t:
-                title, text = _treba_text(t)
+                title, text = treba_text(t)
                 url = site_url("core:trebas") + f"#{t['slug']}"
 
         elif kind == "building":

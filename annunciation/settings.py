@@ -68,6 +68,8 @@ INSTALLED_APPS = [
     "visits",  # ── admin ── the site's own visit counter (panel on the admin index)
     # ── chat ── the parish chat bot
     "chat",
+    # ── chat ── the phone app's JSON API (/api/v1/) and its push notices
+    "api",
 ]
 
 MIDDLEWARE = [
@@ -283,3 +285,10 @@ CHAT_ORTHOCAL_URL = os.environ.get(
 # The parish's patronal feast in church (old-style) dates: the Annunciation,
 # 25 March, kept on 7 April of the civil calendar.
 PARISH_PATRONAL_FEAST = (3, 25)
+# ── chat ── the phone app's API (app `api`, /api/v1/) ─────────────────────────
+# MOBILE_APP_KEY: when set, the API's writes (names for the Liturgy, treba
+# requests, registering a phone) ask for it in the X-App-Key header. Reads stay
+# public. EXPO_ACCESS_TOKEN: only if "enhanced push security" is on for the
+# app's project at expo.dev; push notices go out through Expo either way.
+MOBILE_APP_KEY = os.environ.get("MOBILE_APP_KEY", "")
+EXPO_ACCESS_TOKEN = os.environ.get("EXPO_ACCESS_TOKEN", "")
