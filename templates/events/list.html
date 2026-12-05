@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "События" %} — {{ block.super }}{% endblock %}
+{% block meta_description %}{% trans "Ближайшие события прихода: праздники, трапезы, паломничества, беседы." %}{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/content.css">{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    <p class="eyebrow">{% trans "Жизнь прихода" %}</p>
+    <h1>{% trans "События" %}</h1>
+    <p>{% trans "Праздники, трапезы, паломничества, беседы и общие труды. Богослужения — в расписании." %}</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell">
+    <div class="section-head section-head--split">
+      <h2>{% trans "Ближайшие" %}</h2>
+      <a href="{% url 'services:schedule' %}" class="link-more">{% trans "Расписание богослужений" %}{% include "_icons.html" with icon="arrow" %}</a>
+    </div>
+
+    {% if upcoming %}
+      <ol class="event-list">
+        {% for event in upcoming %}
+          <li class="event-row{% if event.image %} event-row--media{% endif %}">
+            <div class="event-row__date">
+              <time datetime="{{ event.date|date:'Y-m-d' }}">
+                <span class="event-row__day">{{ event.date|date:"j" }}</span>
+                <span class="event-row__month">{{ event.date|date:"E" }}</span>
+                <span class="event-row__weekday">{{ event.date|date:"D" }}</span>
+              </time>
+            </div>
+            <div class="event-row__body">
+              <h3>{{ event.title }}</h3>
+              <p class="event-row__meta">
+                {% if event.time %}<span class="event-row__time">{{ event.time|time:"H:i" }}{% if event.end_time %}–{{ event.end_time|time:"H:i" }}{% endif %}</span>{% endif %}
+                {% if event.location %}<span>{{ event.location }}</span>{% endif %}
+                {% if event.ministry %}<span>{{ event.ministry.name }}</span>{% endif %}
+              </p>
+              {% if event.description %}<div class="prose">{{ event.description|safe }}</div>{% endif %}
+              {% if event.link_url %}
+                <a href="{{ event.link_url }}" class="link-more" rel="noopener">{{ event.link_text|default:_("Подробнее") }}{% include "_icons.html" with icon="arrow" %}</a>
+              {% endif %}
+            </div>
+            {% if event.image %}
+              <div class="event-row__media"><img src="{{ event.image.url }}" alt="" loading="lazy" decoding="async"></div>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="empty">{% trans "Ближайших событий пока нет — следите за объявлениями." %}</p>
+    {% endif %}
+  </div>
+</section>
+
+{% if past %}
+<section class="band band--cream">
+  <div class="shell">
+    <h2>{% trans "Прошедшие" %}</h2>
+    <ul class="event-past">
+      {% for event in past %}
+        <li>
+          <time class="event-past__date" datetime="{{ event.date|date:'Y-m-d' }}">{{ event.date|date:"j E Y" }}</time>
+          <span>{{ event.title }}{% if event.location %} <span class="meta">· {{ event.location }}</span>{% endif %}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

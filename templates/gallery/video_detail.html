@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ video.title }} — {% trans "Видео" %} — {{ block.super }}{% endblock %}
+{% block meta_description %}{{ video.description|striptags|truncatewords:28|default:video.title }}{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/content.css">
+<script src="/static/js/content.js" defer></script>{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    <p class="eyebrow">
+      <a href="{% url 'videos:list' %}" class="link-more link-more--on-deep">{% trans "Видео" %}</a>
+      {% if video.category %} · <a href="{{ video.category.get_absolute_url }}" class="link-more link-more--on-deep">{{ video.category.title }}</a>{% endif %}
+    </p>
+    <h1>{{ video.title }}</h1>
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell">
+    <div class="vid-detail">
+      {% include "gallery/_video_player.html" with inline_player=True %}
+
+      <p class="vid-detail__meta">
+        {% if video.recorded_on %}<span><time datetime="{{ video.recorded_on|date:'Y-m-d' }}">{{ video.recorded_on|date:"j E Y" }}</time></span>{% endif %}
+        {% if video.spoken_language == "ru" %}<span>{% trans "по-русски" %}</span>{% elif video.spoken_language == "en" %}<span>{% trans "по-английски" %}</span>{% endif %}
+      </p>
+
+      {% if video.description %}<div class="vid-desc">{{ video.description }}</div>{% endif %}
+
+      {% if video.youtube_id %}
+        <p class="vid-external"><a class="link-more" href="{{ video.watch_url }}" target="_blank" rel="noopener">{% trans "Смотреть на YouTube" %}{% include "_icons.html" with icon="arrow" %}</a></p>
+      {% elif video.vimeo_id %}
+        <p class="vid-external"><a class="link-more" href="{{ video.watch_url }}" target="_blank" rel="noopener">{% trans "Смотреть на Vimeo" %}{% include "_icons.html" with icon="arrow" %}</a></p>
+      {% endif %}
+    </div>
+
+    {% if related %}
+      <div class="vid-related">
+        <div class="section-head section-head--split">
+          <h2>{% trans "Ещё видео" %}</h2>
+          <a href="{% url 'videos:list' %}" class="link-more">{% trans "Все видео" %}{% include "_icons.html" with icon="arrow" %}</a>
+        </div>
+        <div class="vid-grid">
+          {% for video in related %}{% include "gallery/_video_card.html" %}{% endfor %}
+        </div>
+      </div>
+    {% else %}
+      <p style="margin-top:var(--sp-5)"><a href="{% url 'videos:list' %}" class="link-more">{% trans "Все видео" %}{% include "_icons.html" with icon="arrow" %}</a></p>
+    {% endif %}
+  </div>
+</section>
+
+{% comment %}Search engines index a video by its own markup, not by the iframe.{% endcomment %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "name": "{{ video.title|escapejs }}",
+  "description": "{{ video.description|default:video.title|striptags|escapejs }}",
+  "uploadDate": "{% if video.recorded_on %}{{ video.recorded_on|date:'c' }}{% else %}{{ video.created_at|date:'c' }}{% endif %}",
+  {% if video.poster_url %}"thumbnailUrl": "{{ video.poster_url|escapejs }}",{% endif %}
+  {% if video.embed_url %}"embedUrl": "{{ video.embed_url|escapejs }}",{% endif %}
+  "url": "{{ request.scheme }}://{{ request.get_host }}{{ video.get_absolute_url }}",
+  "publisher": {
+    "@type": "Organization",
+    "name": "{{ site_settings.parish_name|escapejs }}"
+  }
+}
+</script>
+
+{% endblock %}

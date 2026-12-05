@@ -1,0 +1,10 @@
+{% comment %}
+Стили и скрипты страниц записок. Скрипт черновика работает и без Square;
+SDK Square подключается, только если есть блок пожертвования.
+Оба — defer: выполняются по порядку, когда страница уже разобрана.
+{% endcomment %}
+<link rel="stylesheet" href="/static/css/commemorations.css">
+{% if offering %}
+<script src="{% if offering.square.sandbox %}https://sandbox.web.squarecdn.com/v1/square.js{% else %}https://web.squarecdn.com/v1/square.js{% endif %}" defer></script>
+{% endif %}
+<script src="/static/js/commemorations.js" defer></script>

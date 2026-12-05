@@ -1,0 +1,11 @@
+{% load i18n %}{% if page.has_other_pages %}
+<nav class="pager" aria-label="{% trans "Страницы" %}">
+  {% if page.has_previous %}
+    <a class="link-more pager__prev" href="?page={{ page.previous_page_number }}">{% include "_icons.html" with icon="arrow" %}{% trans "Новее" %}</a>
+  {% else %}<span></span>{% endif %}
+  <span class="pager__pos">{% blocktrans with n=page.number total=page.paginator.num_pages %}Страница {{ n }} из {{ total }}{% endblocktrans %}</span>
+  {% if page.has_next %}
+    <a class="link-more" href="?page={{ page.next_page_number }}">{% trans "Раньше" %}{% include "_icons.html" with icon="arrow" %}</a>
+  {% else %}<span></span>{% endif %}
+</nav>
+{% endif %}

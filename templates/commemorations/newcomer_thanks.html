@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Спасибо!" %} — {{ block.super }}{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    <h1>{% trans "Спасибо, мы получили вашу карточку" %}</h1>
+    <p>{% trans "Скоро с вами свяжутся из прихода. Мы рады, что вы пришли." %}</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell">
+    <div class="prose">
+      <p>{% trans "Приходите на любую службу — православный вы, присматриваетесь к вере или просто хотите посмотреть." %}</p>
+      <p style="margin-top:var(--sp-4)">
+        <a href="{% url 'services:schedule' %}" class="link-more">{% trans "Расписание богослужений" %}{% include "_icons.html" with icon="arrow" %}</a>
+      </p>
+      <p>
+        <a href="{% url 'core:first_visit' %}" class="link-more">{% trans "Как проходит служба" %}{% include "_icons.html" with icon="arrow" %}</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

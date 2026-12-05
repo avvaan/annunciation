@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Просьба о требе" %} — {{ block.super }}{% endblock %}
+{% block meta_description %}{% trans "Попросить о молебне, панихиде, освящении дома или автомобиля, крещении, венчании или отпевании." %}{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/commemorations.css">{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    <p class="eyebrow">{% trans "Требы" %}</p>
+    <h1>{% trans "Просьба о требе" %}</h1>
+    <p>{% trans "Напишите, о чём вы просите, — секретарь прихода свяжется с вами, согласует день и время и скажет, что приготовить." %}</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell">
+    <div class="form-split">
+
+      <form method="post" class="note-form request-form" novalidate
+            data-address-types="{{ address_types|join:" " }}"
+            data-names-types="{{ names_types|join:" " }}">
+        {% csrf_token %}
+        {{ form.ts }}
+        {% include "commemorations/_form_errors.html" %}
+
+        <fieldset class="note-form__block">
+          <legend>{{ form.service_type.label }}</legend>
+          {{ form.service_type.errors }}
+          {{ form.service_type }}
+        </fieldset>
+
+        <fieldset class="note-form__block">
+          <legend>{% trans "Подробности" %}</legend>
+          <div class="request-form__field" data-request-field="address">
+            <label for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>
+            {{ form.address.errors }}
+            {{ form.address }}
+            <p class="helptext">{{ form.address.help_text }}</p>
+          </div>
+          <div class="request-form__field" data-request-field="names">
+            <label for="{{ form.names.id_for_label }}">{{ form.names.label }}</label>
+            {{ form.names.errors }}
+            {{ form.names }}
+            <p class="helptext">{{ form.names.help_text }}</p>
+          </div>
+          <div class="request-form__pair">
+            <div class="request-form__field">
+              <label for="{{ form.preferred_date.id_for_label }}">{{ form.preferred_date.label }}</label>
+              {{ form.preferred_date.errors }}
+              {{ form.preferred_date }}
+              <p class="helptext">{{ form.preferred_date.help_text }}</p>
+            </div>
+            <div class="request-form__field">
+              <label for="{{ form.preferred_time_notes.id_for_label }}">{{ form.preferred_time_notes.label }}</label>
+              {{ form.preferred_time_notes.errors }}
+              {{ form.preferred_time_notes }}
+            </div>
+          </div>
+          <div class="request-form__field">
+            <label for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+            {{ form.notes.errors }}
+            {{ form.notes }}
+          </div>
+        </fieldset>
+
+        <fieldset class="note-form__block">
+          <legend>{% trans "Как с вами связаться" %}</legend>
+          <div class="note-form__contact">
+            <p>{{ form.requester_name.errors }}<label for="{{ form.requester_name.id_for_label }}">{{ form.requester_name.label }}</label>{{ form.requester_name }}</p>
+            <p>{{ form.email.errors }}<label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>{{ form.email }}</p>
+            <p>{{ form.phone.errors }}<label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>{{ form.phone }}</p>
+          </div>
+        </fieldset>
+
+        <div class="honeypot-wrap" aria-hidden="true">
+          <label for="{{ form.website.id_for_label }}">{{ form.website.label }}</label>{{ form.website }}
+        </div>
+
+        <button type="submit">{% trans "Отправить просьбу" %}</button>
+      </form>
+
+      <aside class="form-split__side">
+        <div class="side-card">
+          <h2>{% trans "Как это устроено" %}</h2>
+          <p>{% trans "Онлайн-записи на время нет: день и час согласуют с вами по телефону или почте." %}</p>
+          <p>{% trans "Когда день будет назначен, мы пришлём письмо с датой и временем." %}</p>
+        </div>
+        {% if site_settings.phone %}
+          <h2 style="margin-top:var(--sp-5)">{% trans "Если нужно срочно" %}</h2>
+          <p>{% trans "Если дело не терпит — например, отпевание, — лучше сразу позвонить:" %}</p>
+          <p><a href="tel:{{ site_settings.phone }}">{{ site_settings.phone }}</a></p>
+        {% endif %}
+        <p style="margin-top:var(--sp-4)">
+          <a href="{% url 'core:trebas' %}" class="link-more">{% trans "Что такое каждая треба" %}{% include "_icons.html" with icon="arrow" %}</a>
+        </p>
+      </aside>
+
+    </div>
+  </div>
+</section>
+
+{% comment %}
+Поле адреса нужно только для освящений, поле имён — только для молебна и
+панихиды. Скрипт прячет лишнее; без него видны все поля, а обязательность
+всё равно проверяет форма на сервере.
+{% endcomment %}
+<script>
+(function () {
+  var form = document.querySelector('.request-form');
+  if (!form) return;
+  var groups = {
+    address: (form.getAttribute('data-address-types') || '').split(' '),
+    names: (form.getAttribute('data-names-types') || '').split(' ')
+  };
+  function update() {
+    var checked = form.querySelector('input[name="service_type"]:checked');
+    var value = checked ? checked.value : '';
+    Object.keys(groups).forEach(function (key) {
+      var field = form.querySelector('[data-request-field="' + key + '"]');
+      if (!field) return;
+      var hasError = !!field.querySelector('.errorlist');
+      var input = field.querySelector('input, textarea');
+      field.hidden = groups[key].indexOf(value) === -1 && !hasError && !(input && input.value);
+    });
+  }
+  form.addEventListener('change', function (event) {
+    if (event.target.name === 'service_type') update();
+  });
+  update();
+})();
+</script>
+
+{% endblock %}
