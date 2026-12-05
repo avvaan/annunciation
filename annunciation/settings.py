@@ -190,7 +190,9 @@ PRIVATE_MEDIA_ROOT = _media_root / "private_media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 LOGIN_URL = "ministries:login"
-LOGIN_REDIRECT_URL = "ministries:ministry_list"
+# After signing in, people land on their portal page (the day, their tasks,
+# their ministries) rather than on the list of every ministry.
+LOGIN_REDIRECT_URL = "ministries:dashboard"
 
 
 # django-ckeditor-5
@@ -276,9 +278,6 @@ VISITS_ENABLED = os.environ.get("VISITS_ENABLED", "1") == "1"
 VISITS_KEEP_DAYS = int(os.environ.get("VISITS_KEEP_DAYS", "400"))
 
 # ── ministries ──
-# After signing in, people land on their portal page (the day, their tasks,
-# their ministries) rather than on the list of every ministry.
-LOGIN_REDIRECT_URL = "ministries:dashboard"
 # SHA-256 hex digest of the bearer token for the Coffee Hour API
 # (/api/ministries/coffee-hour/). Blank turns the API off. Generate a token
 # with `python -c "import secrets; print(secrets.token_urlsafe(32))"` and
