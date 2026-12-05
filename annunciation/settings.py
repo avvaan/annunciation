@@ -40,7 +40,10 @@ if not DEBUG:
 
 INSTALLED_APPS = [
     "modeltranslation",
-    "django.contrib.admin",
+    # ── admin ── the parish's own AdminSite (core/admin_site.py) in place of
+    # "django.contrib.admin": admin.site is ParishAdminSite, every
+    # @admin.register keeps working.
+    "core.admin_config.ParishAdminConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -58,6 +61,7 @@ INSTALLED_APPS = [
     "ministries",
     "council",
     "commemorations",
+    "visits",  # ── admin ── the site's own visit counter (panel on the admin index)
 ]
 
 MIDDLEWARE = [
@@ -70,6 +74,9 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # ── admin ── counts public page views; keep it LAST, so request.user and
+    # the language are already set when it looks at the finished response.
+    "visits.middleware.VisitCounterMiddleware",
 ]
 
 ROOT_URLCONF = "annunciation.urls"
@@ -225,3 +232,10 @@ NEWSLETTER_API_MAX_IMAGE_BYTES = int(os.environ.get("NEWSLETTER_API_MAX_IMAGE_BY
 # and the button is disabled.
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
 ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
+
+# ── admin ──
+# The visit counter (visits/middleware.py): one anonymous row per public page
+# a browser is shown, read on the admin's first page. VISITS_ENABLED=0 turns
+# the counting off; rows older than VISITS_KEEP_DAYS are pruned once a day.
+VISITS_ENABLED = os.environ.get("VISITS_ENABLED", "1") == "1"
+VISITS_KEEP_DAYS = int(os.environ.get("VISITS_KEEP_DAYS", "400"))
