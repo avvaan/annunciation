@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ post.title }} — {{ block.super }}{% endblock %}
+{% block meta_description %}{{ post.excerpt|truncatechars:155 }}{% endblock %}
+{% block og_image %}{% if post.image %}{{ post.image.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/content.css">{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    <p class="eyebrow"><a href="{% url 'news:list' %}" class="link-more link-more--on-deep">{% trans "Новости" %}</a></p>
+    <h1>{{ post.title }}</h1>
+    <p><time datetime="{{ post.published_at|date:'Y-m-d' }}">{{ post.published_at|date:"j E Y" }}</time></p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell article">
+    <article>
+      {% if not post.is_live %}
+        <p class="draft-note">{% trans "Черновик: посетители этой новости пока не видят — она не опубликована или дата публикации ещё не наступила." %}</p>
+      {% endif %}
+      {% if post.image %}
+        <figure class="article__image"><img src="{{ post.image.url }}" alt="" fetchpriority="high"></figure>
+      {% endif %}
+      {% comment %}
+      Текст набирает приход в редакторе админки (CKEditor) — это HTML, его
+      пишут только сотрудники, поэтому он выводится как есть.
+      {% endcomment %}
+      <div class="article__body prose">{{ post.content|safe }}</div>
+      {% if post.author %}<p class="article__sign">{{ post.author }}</p>{% endif %}
+      <p class="article__back">
+        <a href="{% url 'news:list' %}" class="link-more">{% trans "Все новости" %}{% include "_icons.html" with icon="arrow" %}</a>
+      </p>
+    </article>
+
+    {% if recent %}
+      <aside class="article__side">
+        <div class="side-card">
+          <h2>{% trans "Другие новости" %}</h2>
+          <ul>
+            {% for p in recent %}
+              <li>
+                <a href="{{ p.get_absolute_url }}">{{ p.title }}</a>
+                <span class="meta">{{ p.published_at|date:"j E Y" }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </aside>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

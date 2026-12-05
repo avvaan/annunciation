@@ -1,0 +1,30 @@
+{% comment %}
+Poster → player for one video.
+
+`inline_player` renders the real <iframe> straight away (the video's own page,
+where the visitor came to watch). Without it the poster is a plain link to that
+page, upgraded by /static/js/content.js into play-in-place — so a grid costs one
+image per video, and still works with JavaScript off.
+{% endcomment %}
+{% load i18n %}
+<div class="vid-frame">
+  {% if video.embed_url %}
+    {% if inline_player or not video.poster_url %}
+      <iframe src="{{ video.embed_url }}" title="{{ video.title }}"
+              allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowfullscreen loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    {% else %}
+      <a href="{{ video.get_absolute_url }}" class="vid-poster-btn"
+         data-embed="{{ video.embed_url }}" data-title="{{ video.title }}"
+         aria-label="{% blocktrans with t=video.title %}Смотреть «{{ t }}»{% endblocktrans %}">
+        <img src="{{ video.poster_url }}" data-fallback="{{ video.thumb_url }}"
+             alt="" loading="lazy" decoding="async" width="1280" height="720">
+        <span class="vid-play" aria-hidden="true"></span>
+      </a>
+    {% endif %}
+  {% elif video.file_url %}
+    <video src="{{ video.file_url }}" controls preload="metadata"
+           {% if video.poster_url %}poster="{{ video.poster_url }}"{% endif %}></video>
+  {% endif %}
+</div>

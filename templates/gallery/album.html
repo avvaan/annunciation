@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ album.title }} — {% trans "Фотогалерея" %} — {{ block.super }}{% endblock %}
+{% block meta_description %}{% if album.description %}{{ album.description|truncatechars:155 }}{% else %}{{ album.title }} — {% trans "фотографии прихода" %}{% endif %}{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/content.css">
+<script src="/static/js/content.js" defer></script>{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    <p class="eyebrow"><a href="{% url 'gallery:list' %}" class="link-more link-more--on-deep">{% trans "Фотогалерея" %}</a></p>
+    <h1>{{ album.title }}</h1>
+    {% if album.description %}<p>{{ album.description }}</p>{% endif %}
+    {% if photos %}
+      <p class="album-head__meta">{% blocktrans with n=photos|length %}Фотографий: {{ n }}{% endblocktrans %}</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell">
+    {% if photos %}
+      {% comment %}
+      Каждый снимок — обычная ссылка на большой файл: без скрипта он просто
+      открывается в браузере. content.js превращает ссылки в просмотрщик
+      с листанием.
+      {% endcomment %}
+      <div class="album-photos">
+        {% for photo in photos %}
+          <figure class="album-photo">
+            <a href="{{ photo.large_url }}" data-lightbox data-caption="{{ photo.caption|default:album.title }}">
+              <img src="{{ photo.thumb_url }}" alt="{{ photo.caption|default:album.title }}" loading="lazy" decoding="async">
+            </a>
+            {% if photo.caption %}<figcaption>{{ photo.caption }}</figcaption>{% endif %}
+          </figure>
+        {% endfor %}
+      </div>
+      {% if contributors %}
+        <p class="album-credit">{% trans "Фотографии прислали:" %} {{ contributors|join:", " }}</p>
+      {% endif %}
+    {% else %}
+      <p class="empty">{% trans "В этом альбоме пока нет фотографий." %}</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="band band--cream">
+  <div class="shell share-band">
+    {% if not album.ministry_id %}
+      <div>
+        <h2>{% trans "Есть снимки с этого дня?" %}</h2>
+        <p class="meta">{% trans "Пришлите их — после проверки они появятся в альбоме." %}</p>
+      </div>
+      <a href="{% url 'gallery:upload' %}?album={{ album.pk }}" class="btn btn--navy">{% trans "Прислать фотографии" %}</a>
+    {% else %}
+      <div>
+        <h2>{% trans "Другие альбомы" %}</h2>
+      </div>
+    {% endif %}
+    <a href="{% url 'gallery:list' %}" class="link-more">{% trans "Все альбомы" %}{% include "_icons.html" with icon="arrow" %}</a>
+  </div>
+</section>
+
+<dialog class="lightbox" id="lightbox" aria-label="{% trans "Просмотр фотографий" %}">
+  <div class="lightbox__bar">
+    <span class="lightbox__count"></span>
+    <button type="button" class="lightbox__close">{% trans "Закрыть" %}</button>
+  </div>
+  <div class="lightbox__stage"><img alt=""></div>
+  <p class="lightbox__caption"></p>
+  <div class="lightbox__nav">
+    <button type="button" class="lightbox__prev">{% include "_icons.html" with icon="arrow" %}{% trans "Назад" %}</button>
+    <button type="button" class="lightbox__next">{% trans "Дальше" %}{% include "_icons.html" with icon="arrow" %}</button>
+  </div>
+</dialog>
+
+{% endblock %}
