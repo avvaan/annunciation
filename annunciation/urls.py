@@ -46,5 +46,6 @@ urlpatterns += i18n_patterns(
     path("council/", include("council.urls")),
     # ── content ──
     path("news/", include("news.urls")),
+    path("events/", include("events.urls")),
     prefix_default_language=False,
 )
