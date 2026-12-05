@@ -209,3 +209,12 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 OFFICE_EMAIL = os.environ.get("OFFICE_EMAIL", "")
 # The site's own address, for links in emails and absolute URLs.
 SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
+
+# ── commemorations ──────────────────────────────────────────────────────────
+# Online offerings with the notes (commemorations/offerings.py) use the Square
+# settings of the payments area — SQUARE_APPLICATION_ID, SQUARE_LOCATION_ID,
+# SQUARE_ENVIRONMENT, DONATION_MIN_AMOUNT — read with getattr, so the notes
+# page works (without the payment block) before or without them.
+# `process_commemoration_notes --print` sends the batch PDF to a CUPS queue:
+COMMEMORATION_PRINT_COMMAND = os.environ.get("COMMEMORATION_PRINT_COMMAND", "lp")
+COMMEMORATION_PRINTER_NAME = os.environ.get("COMMEMORATION_PRINTER_NAME", "")

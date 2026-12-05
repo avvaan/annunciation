@@ -1,0 +1,60 @@
+{% load i18n %}
+{% comment %}
+Блок пожертвования онлайн (Square Web Payments SDK, Apple Pay где можно).
+Показывается, только если на сервере настроен Square; без него записка
+подаётся обычной кнопкой, как раньше. Суммы — из прайса в админке
+(«Цены пожертвований»), а не из шаблона. Какие суммы видны, зависит от
+вида записки: data-kinds у каждой таблетки. Скрипт — static/js/commemorations.js.
+{% endcomment %}
+<fieldset class="note-form__block offering" data-offering>
+  <legend>{% if attached %}{% trans "Пожертвование за записку" %}{% else %}{% trans "Пожертвование — по желанию" %}{% endif %}</legend>
+  <p class="offering__lead">
+    {% if attached %}
+      {% trans "Если хотите, пожертвуйте за поданную записку — выберите сумму." %}
+    {% else %}
+      {% trans "Если хотите пожертвовать вместе с запиской, выберите сумму: записка будет подана вместе с пожертвованием." %}
+    {% endif %}
+  </p>
+
+  <div class="offering__chips" role="group" aria-label="{% trans "Сумма пожертвования" %}">
+    {% for chip in offering.chips %}
+      <button type="button" class="offering__chip{% if chip.other %} offering__chip--other{% endif %}"
+              data-amount="{% if chip.other %}other{% else %}{{ chip.amount }}{% endif %}"
+              data-purpose="{{ chip.purpose }}"
+              data-offering-id="{{ chip.offering_id }}"
+              data-kinds="{{ chip.kinds }}"
+              data-max-names="{{ chip.max_names }}"
+              aria-pressed="false">
+        {% if chip.other %}
+          <span class="offering__chip-main">{% trans "Другая сумма" %}</span>
+          <span class="offering__chip-sub">{% blocktrans with min=offering.min_amount %}от ${{ min }}{% endblocktrans %}</span>
+        {% elif chip.title %}
+          <span class="offering__chip-main">{{ chip.title }}</span>
+          <span class="offering__chip-sub">${{ chip.amount }}</span>
+        {% else %}
+          <span class="offering__chip-sub">${{ chip.amount }}</span>
+        {% endif %}
+      </button>
+    {% endfor %}
+  </div>
+
+  <div class="offering__custom" hidden>
+    <label for="offering-custom-amount">{% trans "Сумма, $" %}</label>
+    <input type="number" id="offering-custom-amount" inputmode="decimal"
+           min="{{ offering.min_amount }}" step="1" autocomplete="off">
+  </div>
+
+  <div class="offering__wallet" hidden>
+    <button type="button" class="offering__apple-pay" lang="{{ LANGUAGE_CODE }}"
+            aria-label="{% trans "Пожертвовать через Apple Pay" %}"></button>
+    <p class="offering__divider"><span>{% trans "или картой" %}</span></p>
+  </div>
+
+  <p class="form-label" id="offering-card-label">{% trans "Данные карты" %}</p>
+  <div class="offering__card" id="offering-card" aria-labelledby="offering-card-label"></div>
+
+  <button type="button" class="btn btn--navy offering__pay" data-offering-pay>{% trans "Пожертвовать" %}</button>
+  <p class="offering__status" role="status" aria-live="polite"></p>
+  <p class="helptext">{% trans "Платёж проводит Square; номер карты к нам не попадает." %}</p>
+</fieldset>
+{{ offering.config|json_script:"offering-config" }}

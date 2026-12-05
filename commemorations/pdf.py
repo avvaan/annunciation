@@ -132,6 +132,11 @@ def _contact_line(note):
         bits.append(f"сорокоуст, литургия {current} из {note.total_liturgies}")
         if note.last_service_date:
             bits.append(f"по {note.last_service_date:%d.%m.%Y}")
+    offerings = [
+        f"{offering.label} ${offering.amount:g}" for offering in note.offerings.all()
+    ]
+    if offerings:
+        bits.append("пожертвование: " + ", ".join(offerings))
     if note.notes:
         bits.append(f"примечание: {note.notes}")
     return "  ·  ".join(bits)
@@ -262,7 +267,9 @@ def render_batch_pdf(batch):
     )
     width = doc.width
 
-    notes = list(batch.notes.order_by("kind", "submitted_at", "pk"))
+    notes = list(
+        batch.notes.order_by("kind", "submitted_at", "pk").prefetch_related("offerings")
+    )
     service_date = batch.service_date or timezone.localdate(batch.created_at)
 
     masthead = Table(

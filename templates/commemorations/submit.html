@@ -2,6 +2,7 @@
 {% load i18n %}
 {% block title %}{% trans "Записки о поминовении" %} — {{ block.super }}{% endblock %}
 {% block body_class %}has-page-head{% endblock %}
+{% block extra_head %}{% include "commemorations/_scripts.html" %}{% endblock %}
 {% block content %}
 
 <section class="page-head">
@@ -16,7 +17,13 @@
   <div class="shell">
     <div class="form-split">
 
-      <form method="post" class="note-form">
+      {% comment %}
+      data-draft: скрипт держит набранное в sessionStorage, чтобы
+      перезагрузка страницы (у донора — сбой Safari при автозаполнении
+      карты) не стирала имена. data-bound: форма вернулась с ошибками —
+      тогда в ней уже значения с сервера, и черновик их не трогает.
+      {% endcomment %}
+      <form method="post" class="note-form" id="note-form" data-draft="names" data-bound="{{ form.is_bound|yesno:"1,0" }}">
         {% csrf_token %}
         {{ form.form_timestamp }}
 
@@ -34,6 +41,11 @@
           <p class="helptext">
             {% blocktrans with n=sorokoust_liturgies %}Сорокоуст — поминовение на {{ n }} литургиях подряд; имена читают до конца круга, повторно подавать записку не нужно.{% endblocktrans %}
           </p>
+          {% if sorokoust_first and sorokoust_last %}
+            <p class="helptext note-form__span">
+              {% blocktrans with first=sorokoust_first|date:"j E" last=sorokoust_last|date:"j E Y" %}Сорокоуст, поданный сегодня, начнётся {{ first }} и продлится примерно до {{ last }}.{% endblocktrans %}
+            </p>
+          {% endif %}
         </fieldset>
 
         <div class="note-form__names">
@@ -63,8 +75,11 @@
           </p>
         </fieldset>
 
+        {% if offering %}{% include "commemorations/_offering.html" %}{% endif %}
+
         <div class="honeypot-wrap" aria-hidden="true">{{ form.website }}</div>
 
+        {% if offering %}<p class="helptext note-form__plain">{% trans "Можно подать записку и без пожертвования:" %}</p>{% endif %}
         <button type="submit">{% trans "Подать записку" %}</button>
       </form>
 
@@ -79,6 +94,7 @@
 
         <h2 style="margin-top:var(--sp-5)">{% trans "Что дальше" %}</h2>
         <p>{% trans "Записку принимает секретарь прихода и передаёт в алтарь к ближайшей литургии. Пожертвование за поминовение можно принести в храм или отправить со страницы пожертвований — приём записки от него не зависит." %}</p>
+        <p>{% trans "Если оставите e-mail, мы напишем, когда имена передадут в алтарь." %}</p>
         <p style="margin-top:var(--sp-4)">
           <a href="{% url 'core:donation' %}" class="btn btn--navy">{% trans "Пожертвовать" %}</a>
         </p>
