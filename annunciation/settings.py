@@ -40,7 +40,10 @@ if not DEBUG:
 
 INSTALLED_APPS = [
     "modeltranslation",
-    "django.contrib.admin",
+    # ── admin ── the parish's own AdminSite (core/admin_site.py) in place of
+    # "django.contrib.admin": admin.site is ParishAdminSite, every
+    # @admin.register keeps working.
+    "core.admin_config.ParishAdminConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
