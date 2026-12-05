@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "school",
     "history",
     "newsletter",
+    "blog",  # blog + sermons (port of St Nina)
     "ministries",
     "council",
     "commemorations",

@@ -22,6 +22,7 @@ urlpatterns = [
     path("i18n/", include("django.conf.urls.i18n")),
     # Machine endpoints of the blog and the newsletter (bearer token, JSON):
     # one path each, no /en/ twin. Ahead of the i18n pages below.
+    path("blog/api/", include("blog.api_urls")),
     path("newsletter/api/", include("newsletter.api_urls")),
     # Uploaded public files (clergy photos, publication PDFs, gallery
     # pictures). django.conf.urls.static.static() serves them only with
@@ -44,6 +45,8 @@ urlpatterns += i18n_patterns(
     path("russian-school/", include("school.urls")),
     path("history/", include("history.urls")),
     path("newsletter/", include("newsletter.urls")),
+    path("blog/", include("blog.urls")),
+    path("sermons/", include("blog.sermon_urls")),
     path("commemorations/", include("commemorations.urls")),
     path("ministries/", include("ministries.urls")),
     path("council/", include("council.urls")),

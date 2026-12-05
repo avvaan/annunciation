@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ post.title }} — {{ block.super }}{% endblock %}
+{% block meta_description %}{{ post.excerpt|default:post.title|striptags|truncatewords:30 }}{% endblock %}
+{% block og_image %}{% if post.featured_image %}{{ post.featured_image.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/blog.css">
+{% if not post.is_live %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    <p class="eyebrow">
+      {% if post.is_sermon %}{% trans "Проповедь" %} · {% endif %}<time datetime="{{ post.published_at|date:"c" }}">{{ post.published_at|date:"j E Y" }}</time>
+    </p>
+    <h1>{{ post.title }}</h1>
+    {% if post.excerpt %}<p>{{ post.excerpt }}</p>{% endif %}
+  </div>
+</section>
+
+<section class="band band--cream">
+  <div class="shell">
+    {% if not post.is_live %}
+      <p class="message post-draft-note">{% trans "Эта запись ещё не видна посетителям: она не опубликована или её дата впереди." %}</p>
+    {% endif %}
+
+    {% if post.is_article %}
+      <article class="post-article">
+        {% if post.image_src %}
+          <figure class="post-figure">
+            <img src="{{ post.image_src }}" alt="">
+            {% if post.image_credit %}<figcaption>{{ post.image_credit|safe }}</figcaption>{% endif %}
+          </figure>
+        {% endif %}
+        <div class="post-prose">
+          {{ post.html_content|safe }}
+        </div>
+      </article>
+    {% else %}
+      {% comment %}
+      Письмо рассылки — целый e-mail-документ со своей вёрсткой: показываем его
+      во фрейме, как его получили подписчики. sandbox без allow-scripts — скрипты
+      в письме не выполняются; allow-same-origin нужен только чтобы подогнать
+      высоту фрейма под письмо.
+      {% endcomment %}
+      <div class="post-email">
+        <iframe id="post-email-frame" class="post-email__frame" srcdoc="{{ email_html }}"
+                sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+                title="{{ post.title }}" scrolling="no"></iframe>
+      </div>
+      <script>
+        (function () {
+          var frame = document.getElementById("post-email-frame");
+          if (!frame) return;
+          function fit() {
+            try {
+              var doc = frame.contentDocument;
+              if (doc && doc.documentElement) {
+                var h = doc.documentElement.scrollHeight;
+                if (h > 100) frame.style.height = h + "px";
+              }
+            } catch (e) { /* leave the min-height */ }
+          }
+          frame.addEventListener("load", function () { fit(); setTimeout(fit, 600); setTimeout(fit, 1800); });
+          setTimeout(fit, 200);
+          window.addEventListener("resize", fit);
+        })();
+      </script>
+    {% endif %}
+
+    <nav class="post-nav" aria-label="{% trans "Навигация по разделу" %}">
+      {% if post.is_sermon %}
+        <a class="link-more" href="{% url 'sermons:list' %}">{% trans "Все проповеди" %}</a>
+      {% else %}
+        <a class="link-more" href="{% url 'blog:list' %}">{% trans "Все записи блога" %}</a>
+      {% endif %}
+      <a class="link-more" href="{% url 'newsletter:subscribe' %}">{% trans "Подписаться на новости прихода" %}</a>
+    </nav>
+  </div>
+</section>
+
+{% endblock %}
