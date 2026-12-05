@@ -47,6 +47,11 @@ def portal_member_required(view_func):
     return _wrapped
 
 
+# St Nina's name for the same gate: an approved parishioner or council member.
+# Kept as its own name so ported views read the same as the original.
+approved_parishioner_required = portal_member_required
+
+
 def council_member_required(view_func):
     """Require a council member. Any other signed-in user goes to the
     ministries area, which is open to every registered account."""
