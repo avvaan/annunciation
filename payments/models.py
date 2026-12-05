@@ -5,13 +5,14 @@ Ported from St Nina's ``main`` app (DonationRecord, PaymentAttempt,
 PledgeSubmission). What differs here:
 
 * labels are Russian (English through the .po);
-* a donation that carries a record of another app (commemoration names, a
+* a donation that carries a record of another app (a commemoration note, a
   Sorocoust) points at it through a generic relation instead of two foreign
   keys into St Nina's commemoration models — the commemorations app is owned
   by another area and has its own models (see ``payments/purposes.py``);
-* the fixed prices (prosphora, Sorocoust), the preset amounts and the pledge
-  campaign year are edited in the admin (``PaymentSettings``), not written
-  into the code as St Nina's parish facts.
+* the preset amounts and the pledge campaign year are edited in the admin
+  (``PaymentSettings``), and the prices of the offerings with a note are rows
+  of ``commemorations.Offering`` — none of them is written into the code as
+  St Nina's parish facts.
 """
 from decimal import Decimal
 
@@ -85,23 +86,6 @@ class PaymentSettings(SingletonModel):
         help_text="Через запятую, в долларах. Кнопки меньше минимальной суммы "
                   "(DONATION_MIN_AMOUNT) не показываются.",
     )
-    prosphora_price = models.DecimalField(
-        "Цена одной просфоры", max_digits=8, decimal_places=2,
-        null=True, blank=True,
-        help_text="Пусто — просфору нельзя заказать с сайта.",
-    )
-    prosphora_max_count = models.PositiveSmallIntegerField(
-        "Сколько просфор можно заказать за раз", default=2,
-    )
-    sorocoust_price = models.DecimalField(
-        "Пожертвование за сорокоуст", max_digits=8, decimal_places=2,
-        null=True, blank=True,
-        help_text="Пусто — сорокоуст нельзя оплатить с сайта.",
-    )
-    sorocoust_max_names = models.PositiveSmallIntegerField(
-        "Имён в одном списке сорокоуста, не больше", default=4,
-        help_text="Отдельно для списка о здравии и о упокоении.",
-    )
     pledges_open = models.BooleanField(
         "Принимать обещания на год с сайта", default=True,
     )
@@ -121,18 +105,6 @@ class PaymentSettings(SingletonModel):
     @property
     def preset_amount_list(self):
         return _parse_amounts(self.preset_amounts)
-
-    def prosphora_amounts(self):
-        """The exact amounts a prosphora offering may be: price × 1..max."""
-        if not self.prosphora_price or self.prosphora_price <= 0:
-            return []
-        count = max(self.prosphora_max_count or 1, 1)
-        return [self.prosphora_price * n for n in range(1, count + 1)]
-
-    def sorocoust_amounts(self):
-        if not self.sorocoust_price or self.sorocoust_price <= 0:
-            return []
-        return [self.sorocoust_price]
 
 
 class DonationRecord(models.Model):

@@ -296,9 +296,10 @@ APPLE_PAY_DOMAIN_ASSOCIATION_FILE = Path(
     os.environ.get("APPLE_PAY_DOMAIN_ASSOCIATION_FILE")
     or BASE_DIR / "payments" / "wellknown" / "apple-developer-merchantid-domain-association"
 )
-# Whose address a request is (payments/client_ip.py): the visitor's address
-# header is trusted only when the peer is one of these networks — the
-# cloudflared container on the private Docker network.
+# Whose address a request is (payments/client_ip.py — also used by visits and
+# the gallery's upload limit): the visitor's address header is trusted only
+# when the peer is one of these networks — the cloudflared container on the
+# private Docker network.
 CLIENT_IP_HEADER = os.environ.get("CLIENT_IP_HEADER", "CF-Connecting-IP")
 CLIENT_IP_TRUSTED_PROXIES = [
     cidr.strip() for cidr in os.environ.get(

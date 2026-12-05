@@ -37,42 +37,6 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 (
-                    "prosphora_price",
-                    models.DecimalField(
-                        blank=True,
-                        decimal_places=2,
-                        help_text="Пусто — просфору нельзя заказать с сайта.",
-                        max_digits=8,
-                        null=True,
-                        verbose_name="Цена одной просфоры",
-                    ),
-                ),
-                (
-                    "prosphora_max_count",
-                    models.PositiveSmallIntegerField(
-                        default=2, verbose_name="Сколько просфор можно заказать за раз"
-                    ),
-                ),
-                (
-                    "sorocoust_price",
-                    models.DecimalField(
-                        blank=True,
-                        decimal_places=2,
-                        help_text="Пусто — сорокоуст нельзя оплатить с сайта.",
-                        max_digits=8,
-                        null=True,
-                        verbose_name="Пожертвование за сорокоуст",
-                    ),
-                ),
-                (
-                    "sorocoust_max_names",
-                    models.PositiveSmallIntegerField(
-                        default=4,
-                        help_text="Отдельно для списка о здравии и о упокоении.",
-                        verbose_name="Имён в одном списке сорокоуста, не больше",
-                    ),
-                ),
-                (
                     "pledges_open",
                     models.BooleanField(
                         default=True, verbose_name="Принимать обещания на год с сайта"

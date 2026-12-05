@@ -63,9 +63,11 @@ def square_payment(request):
     The browser (Square Web Payments SDK) sends a single-use payment token
     (``source_id``), a dollar ``amount``, a ``frequency`` (one-time / weekly /
     monthly / annual), a ``purpose`` and, for recurring gifts, an ``email``.
-    Card data never touches our server — only the token. The purposes, their
-    prices and the extra fields each one reads are described in
-    ``payments/purposes.py``.
+    Card data never touches our server — only the token. The purposes are
+    described in ``payments/purposes.py``; the three offerings with a
+    commemoration note (``commemoration``, ``prosphora``, ``sorocoust_40``)
+    follow the contract in ``commemorations/offerings.py``: checked before
+    Square, recorded after it.
 
     Two guards against card testing sit in front of Square: an amount the
     donor chooses must be at least ``DONATION_MIN_AMOUNT`` (the fixed-price
@@ -108,11 +110,12 @@ def square_payment(request):
     amount_cents = int(amount * 100)
 
     if frequency == KIND_ONE_TIME:
-        try:
-            create_linked = purposes.prepare(purpose, request, data)
-        except purposes.PurposeError as exc:
-            return _refuse(str(exc))
-        return _one_time(request, source_id, amount, amount_cents, purpose, create_linked)
+        if purposes.is_offering(purpose):
+            # Price and names, before any money moves (no attempt used up).
+            error = purposes.check_offering(request, data, purpose, amount_cents)
+            if error:
+                return _refuse(error)
+        return _one_time(request, source_id, amount, amount_cents, purpose, data)
 
     plan_variation_id = square.plan_variations().get(frequency)
     if not plan_variation_id:
@@ -123,7 +126,7 @@ def square_payment(request):
                       plan_variation_id, email)
 
 
-def _one_time(request, source_id, amount, amount_cents, purpose, create_linked):
+def _one_time(request, source_id, amount, amount_cents, purpose, data):
     attempt = attempts.reserve(request, kind=KIND_ONE_TIME, purpose=purpose, amount=amount)
     if attempt is None:
         return attempts.too_many_response()
@@ -141,18 +144,18 @@ def _one_time(request, source_id, amount, amount_cents, purpose, create_linked):
     record = DonationRecord(
         kind=KIND_ONE_TIME, purpose=purpose, amount=amount, square_payment_id=payment_id,
     )
-    if create_linked is not None:
+    if purposes.is_offering(purpose):
         # The money is taken: a failure to save the names must not turn the
         # donor's success into an error page (they would pay again). Log it
         # loudly; the office still has the payment and its note in Square.
         try:
-            linked = create_linked()
+            note = purposes.record_offering(request, data, purpose, amount_cents, payment_id)
         except Exception:
-            logger.exception("donate/pay: payment %s accepted but its %s record failed to save",
+            logger.exception("donate/pay: payment %s accepted but its %s note failed to save",
                              payment_id, purpose)
-            linked = None
-        if linked is not None and getattr(linked, "pk", None):
-            record.linked_object = linked
+            note = None
+        if note is not None and getattr(note, "pk", None):
+            record.linked_object = note
     record.save()
     return JsonResponse({"success": True})
 

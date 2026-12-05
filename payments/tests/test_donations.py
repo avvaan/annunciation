@@ -1,5 +1,6 @@
-"""/donate/pay/ — purposes, fixed prices, the card-testing guard, recurring
-gifts, the cancel link, Apple Pay, and the pages. Ported from St Nina's
+"""/donate/pay/ — purposes and the commemorations offerings, the
+card-testing guard, recurring gifts, the cancel link, Apple Pay, and the
+pages. Ported from St Nina's
 main/tests.py (SquarePaymentPurposeTests, DonationCardTestingGuardTests,
 SquareRecurringDonationTests, DonationCancelTests,
 ApplePayDomainAssociationTests), adapted to this site. Square is always
@@ -21,7 +22,8 @@ from django.test import Client, RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone, translation
 
-from commemorations.models import Commemoration
+from commemorations import offerings
+from commemorations.models import Commemoration, NoteOffering, Offering
 from payments import cancel, purposes, square
 from payments.models import (
     PURPOSE_COMMEMORATION,
@@ -76,14 +78,22 @@ def po_translation(msgid):
     return entries.get(msgid)
 
 
-def set_prices(prosphora="3", sorocoust="40", **extra):
-    config = PaymentSettings.get_solo()
-    config.prosphora_price = Decimal(prosphora) if prosphora else None
-    config.sorocoust_price = Decimal(sorocoust) if sorocoust else None
-    for field, value in extra.items():
-        setattr(config, field, value)
-    config.save()
-    return config
+NOTE_FIELDS = {"requester_name": "Анна", "requester_email": "anna@example.com",
+               "living_names": "Марии"}
+
+
+def price_list():
+    """The commemorations area's price list, as the office would fill it in."""
+    rows = {
+        "suggested": Offering.objects.create(title="За записку",
+                                             purpose=Offering.Purpose.COMMEMORATION, amount=15),
+        "prosphora": Offering.objects.create(title="Просфора",
+                                             purpose=Offering.Purpose.PROSPHORA, amount=3),
+        "sorokoust": Offering.objects.create(title="Сорокоуст",
+                                             purpose=Offering.Purpose.SOROCOUST, amount=40,
+                                             max_names=4),
+    }
+    return rows
 
 
 class PayMixin:
@@ -110,28 +120,73 @@ class PayMixin:
         return PaymentAttempt.objects.filter(client_key=key)
 
 
-@override_settings(**SQUARE)
+@override_settings(**SQUARE, DONATION_MIN_AMOUNT=5, OFFICE_EMAIL="office@example.com")
 class SquarePaymentPurposeTests(PayMixin, TestCase):
+    """The offerings with a commemoration note go through this view on the
+    commemorations area's contract (commemorations/offerings.py): its
+    check_offering before Square, its record_offering after."""
+
     def setUp(self):
-        set_prices(prosphora="3", sorocoust="40")
+        for name, row in price_list().items():
+            setattr(self, name, row)
+
+    def offering(self, amount, purpose, **fields):
+        return self.pay(amount=amount, purpose=purpose, **{**NOTE_FIELDS, **fields})
 
     def test_sorocoust_requires_its_price(self):
-        response = self.pay(amount=20, purpose=PURPOSE_SOROCOUST,
-                            sorocoust_living_names="Марии")
+        with patch("payments.square.charge_once", return_value=CHARGE_OK) as charge:
+            response = self.offering(20, PURPOSE_SOROCOUST, sorocoust_living_names="Марии")
         self.assertEqual(response.status_code, 400)
-        self.assertIn("сорокоуст", response.json()["error"])
-        self.assertIn("$40.00", response.json()["error"])
+        self.assertIn("$40", response.json()["error"])
+        charge.assert_not_called()
+        self.assertFalse(PaymentAttempt.objects.exists())
 
-    @override_settings(OFFICE_EMAIL="office@example.com")
     @patch("payments.square.charge_once", return_value=CHARGE_OK)
-    def test_records_sorocoust_payment_and_its_commemoration(self, charge):
-        response = self.pay(
-            amount=40, purpose=PURPOSE_SOROCOUST, requester_name="Чтец",
-            requester_email="reader@example.com",
-            sorocoust_living_names="Марии\nИоанна", sorocoust_departed_names="Елены",
-        )
+    def test_a_commemoration_offering_goes_through_end_to_end(self, charge):
+        """What the notes page posts, as it posts it: the note is saved with
+        its offering, the payment is logged and linked, the office is told."""
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(
+                reverse("payments:square_payment"),
+                data=json.dumps({
+                    "source_id": "cnon:card-nonce-ok", "amount": "15", "frequency": "one-time",
+                    "purpose": PURPOSE_COMMEMORATION, "kind": "liturgy",
+                    "offering_id": str(self.suggested.pk),
+                    "requester_name": "Анна", "requester_email": "anna@example.com",
+                    "requester_phone": "", "living_names": "Марии\nИоанна",
+                    "departed_names": "Елены", "notes": "",
+                    "commemoration_submission_id": "",
+                }),
+                content_type="application/json", REMOTE_ADDR=self.IP,
+            )
         self.assertEqual(response.status_code, 200, response.content)
         self.assertEqual(response.json(), {"success": True})
+        charge.assert_called_once()
+        self.assertEqual(charge.call_args.args[1], 1500)
+        note = Commemoration.objects.get()
+        self.assertEqual(note.kind, Commemoration.Kind.LITURGY)
+        self.assertEqual(note.living_list, ["Марии", "Иоанна"])
+        offering = NoteOffering.objects.get()
+        self.assertEqual(offering.note, note)
+        self.assertEqual(offering.amount, Decimal("15.00"))
+        self.assertEqual(offering.payment_id, "payment-id")
+        record = DonationRecord.objects.get()
+        self.assertEqual(record.purpose, PURPOSE_COMMEMORATION)
+        self.assertEqual(record.linked_object, note)
+        self.assertTrue(PaymentAttempt.objects.get().succeeded)
+        self.assertEqual(self.client.session["last_commemoration"], note.pk)
+        office = [m for m in mail.outbox if m.to == ["office@example.com"]]
+        self.assertEqual(len(office), 1)
+        self.assertIn("с пожертвованием онлайн", office[0].subject)
+
+    @patch("payments.square.charge_once", return_value=CHARGE_OK)
+    def test_records_sorocoust_payment_and_its_commemoration(self, charge):
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.offering(
+                40, PURPOSE_SOROCOUST, requester_name="Чтец",
+                sorocoust_living_names="Марии\nИоанна", sorocoust_departed_names="Елены",
+            )
+        self.assertEqual(response.status_code, 200, response.content)
         record = DonationRecord.objects.get()
         note = Commemoration.objects.get()
         self.assertEqual(record.purpose, PURPOSE_SOROCOUST)
@@ -140,59 +195,52 @@ class SquarePaymentPurposeTests(PayMixin, TestCase):
         self.assertEqual(note.total_liturgies, 40)
         self.assertEqual(note.requester_name, "Чтец")
         self.assertEqual(note.living_names, "Марии\nИоанна")
-        self.assertEqual(note.first_service_date.weekday(), 6)       # a Sunday
+        self.assertIsNotNone(note.first_service_date)
+        self.assertEqual(note.offerings.get().title, "Сорокоуст")
         self.assertEqual(record.square_payment_id, "payment-id")
         self.assertIn("Сорокоуст", charge.call_args.kwargs["note"])
-        # the office hears about the names
-        self.assertIn("записка", mail.outbox[-1].subject)
         self.assertEqual(mail.outbox[-1].to, ["office@example.com"])
 
-    def test_sorocoust_limits_names_per_list(self):
-        response = self.pay(amount=40, purpose=PURPOSE_SOROCOUST,
-                            sorocoust_living_names="А\nБ\nВ\nГ\nД")
+    @patch("payments.square.charge_once", return_value=CHARGE_OK)
+    def test_sorocoust_limits_names_per_list_from_the_price_list(self, charge):
+        response = self.offering(40, PURPOSE_SOROCOUST, sorocoust_living_names="А\nБ\nВ\nГ\nД")
         self.assertEqual(response.status_code, 400)
-        self.assertIn("не больше 4", response.json()["error"])
+        charge.assert_not_called()
+        self.sorokoust.max_names = 6
+        self.sorokoust.save()
+        response = self.offering(40, PURPOSE_SOROCOUST, sorocoust_living_names="А\nБ\nВ\nГ\nД")
+        self.assertEqual(response.status_code, 200, response.content)
 
     @patch("payments.square.charge_once", return_value=CHARGE_OK)
-    def test_the_sorocoust_name_limit_is_an_admin_setting(self, charge):
-        set_prices(sorocoust_max_names=6)
-        response = self.pay(amount=40, purpose=PURPOSE_SOROCOUST,
-                            sorocoust_living_names="А\nБ\nВ\nГ\nД")
-        self.assertEqual(response.status_code, 200)
-
-    @patch("payments.square.charge_once", return_value=CHARGE_OK)
-    def test_records_prosphora_payment_with_names(self, charge):
-        response = self.pay(amount=3, purpose=PURPOSE_PROSPHORA,
-                            requester_name="Чтец", living_names="Марии")
-        self.assertEqual(response.status_code, 200)
+    def test_prosphora_below_the_minimum_is_taken_at_its_price(self, charge):
+        response = self.offering(3, PURPOSE_PROSPHORA, living_names="Марии")
+        self.assertEqual(response.status_code, 200, response.content)
         record = DonationRecord.objects.get()
         note = Commemoration.objects.get()
         self.assertEqual(record.purpose, PURPOSE_PROSPHORA)
         self.assertEqual(record.amount, 3)
         self.assertEqual(record.linked_object, note)
         self.assertEqual(note.kind, Commemoration.Kind.LITURGY)
-        self.assertEqual(note.living_names, "Марии")
+        self.assertEqual(note.offerings.get().title, "Просфора")
+        self.assertEqual(charge.call_args.args[1], 300)
         self.assertIn("Просфора", charge.call_args.kwargs["note"])
 
     @patch("payments.square.charge_once", return_value=CHARGE_OK)
-    def test_two_prosphoras(self, charge):
-        response = self.pay(amount=6, purpose=PURPOSE_PROSPHORA, living_names="Марии")
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(DonationRecord.objects.get().amount, 6)
-        # three is more than prosphora_max_count (2)
-        self.assertEqual(self.pay(amount=9, purpose=PURPOSE_PROSPHORA,
-                                  living_names="Марии").status_code, 400)
+    def test_fixed_prices_are_held_exactly(self, charge):
+        self.assertEqual(self.offering(5, PURPOSE_PROSPHORA, living_names="Марии").status_code, 400)
+        self.assertEqual(self.offering(50, PURPOSE_SOROCOUST,
+                                       sorocoust_living_names="Марии").status_code, 400)
+        charge.assert_not_called()
 
     def test_prosphora_requires_names_when_no_saved_note(self):
-        response = self.pay(amount=3, purpose=PURPOSE_PROSPHORA)
+        response = self.pay(amount=3, purpose=PURPOSE_PROSPHORA,
+                            requester_email="anna@example.com")
         self.assertEqual(response.status_code, 400)
-        self.assertIn("хотя бы одно имя", response.json()["error"])
+        self.assertFalse(DonationRecord.objects.exists())
 
-    @patch("payments.square.charge_once", return_value=CHARGE_OK)
-    def test_names_separated_by_commas_are_one_per_line(self, charge):
-        self.pay(amount=10, purpose=PURPOSE_COMMEMORATION,
-                 living_names="Марии, Иоанна; Анны", departed_names="")
-        self.assertEqual(Commemoration.objects.get().living_names, "Марии\nИоанна\nАнны")
+    def test_a_contact_is_required_as_on_the_notes_form(self):
+        response = self.pay(amount=10, purpose=PURPOSE_COMMEMORATION, living_names="Марии")
+        self.assertEqual(response.status_code, 400)
 
     @patch("payments.square.charge_once", return_value=CHARGE_OK)
     def test_the_note_this_session_submitted_is_linked_not_duplicated(self, charge):
@@ -202,29 +250,32 @@ class SquarePaymentPurposeTests(PayMixin, TestCase):
         session.save()
         response = self.pay(amount=10, purpose=PURPOSE_COMMEMORATION,
                             commemoration_submission_id=str(note.pk))
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 200, response.content)
         self.assertEqual(Commemoration.objects.count(), 1)
+        self.assertEqual(note.offerings.count(), 1)
         self.assertEqual(DonationRecord.objects.get().linked_object, note)
 
     def test_somebody_elses_note_id_is_ignored(self):
         other = Commemoration.objects.create(living_names="Чужие имена")
         # no names and a note id this session did not submit: names required
         response = self.pay(amount=10, purpose=PURPOSE_COMMEMORATION,
+                            requester_email="anna@example.com",
                             commemoration_submission_id=other.pk)
         self.assertEqual(response.status_code, 400)
         self.assertFalse(DonationRecord.objects.exists())
+        self.assertFalse(other.offerings.exists())
 
     def test_an_unpriced_offering_is_not_available(self):
-        set_prices(prosphora="", sorocoust="")
+        Offering.objects.filter(purpose__in=[PURPOSE_PROSPHORA, PURPOSE_SOROCOUST]).delete()
         for purpose, names in ((PURPOSE_PROSPHORA, {"living_names": "Марии"}),
                                (PURPOSE_SOROCOUST, {"sorocoust_living_names": "Марии"})):
-            response = self.pay(amount=40, purpose=purpose, **names)
+            response = self.offering(40, purpose, **names)
             self.assertEqual(response.status_code, 400, purpose)
-            self.assertIn("нельзя сделать онлайн", response.json()["error"])
+            self.assertIn("пока не принимается", response.json()["error"])
 
     def test_offerings_are_one_time_only(self):
-        response = self.pay(amount=10, purpose=PURPOSE_COMMEMORATION, frequency="monthly",
-                            living_names="Марии", email="a@example.com")
+        response = self.offering(10, PURPOSE_COMMEMORATION, frequency="monthly",
+                                 email="a@example.com")
         self.assertEqual(response.status_code, 400)
         self.assertIn("только разовые", response.json()["error"])
 
@@ -232,41 +283,42 @@ class SquarePaymentPurposeTests(PayMixin, TestCase):
     def test_an_unknown_purpose_is_a_general_gift(self, charge):
         self.assertEqual(self.pay(amount=10, purpose="nonsense").status_code, 200)
         self.assertEqual(DonationRecord.objects.get().purpose, PURPOSE_GENERAL)
-
-    @patch("payments.square.charge_once", return_value=CHARGE_OK)
-    def test_a_registered_hook_replaces_the_built_in_one(self, charge):
-        seen = {}
-
-        def hook(request, data):
-            seen["names"] = data.get("living_names")
-            return lambda: None
-
-        purposes.register_purpose_hook(PURPOSE_COMMEMORATION, hook)
-        self.addCleanup(purposes.unregister_purpose_hook, PURPOSE_COMMEMORATION)
-        self.assertEqual(self.pay(amount=10, purpose=PURPOSE_COMMEMORATION,
-                                  living_names="Марии").status_code, 200)
-        self.assertEqual(seen["names"], "Марии")
         self.assertFalse(Commemoration.objects.exists())
 
     @patch("payments.square.charge_once", return_value=CHARGE_OK)
     def test_a_failing_record_does_not_turn_a_paid_gift_into_an_error(self, charge):
-        def hook(request, data):
-            def create():
-                raise RuntimeError("database hiccup")
-            return create
-
-        purposes.register_purpose_hook(PURPOSE_COMMEMORATION, hook)
-        self.addCleanup(purposes.unregister_purpose_hook, PURPOSE_COMMEMORATION)
-        with self.assertLogs("payments.views", level="ERROR"):
-            response = self.pay(amount=10, purpose=PURPOSE_COMMEMORATION, living_names="X")
+        with patch("commemorations.offerings.record_offering",
+                   side_effect=RuntimeError("database hiccup")), \
+                self.assertLogs("payments.views", level="ERROR"):
+            response = self.offering(10, PURPOSE_COMMEMORATION)
         self.assertEqual(response.json(), {"success": True})
         self.assertIsNone(DonationRecord.objects.get().linked_object)
 
-    def test_offering_prices_helper(self):
-        self.assertEqual(purposes.offering_prices(), {
-            PURPOSE_PROSPHORA: [Decimal("3.00"), Decimal("6.00")],
-            PURPOSE_SOROCOUST: [Decimal("40.00")],
-        })
+    @patch("payments.square.charge_once", return_value=(False, "Карта отклонена.", ""))
+    def test_a_declined_card_saves_no_note(self, charge):
+        response = self.offering(10, PURPOSE_COMMEMORATION)
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(Commemoration.objects.exists())
+        self.assertFalse(DonationRecord.objects.exists())
+
+    def test_the_purposes_match_the_commemorations_contract(self):
+        self.assertEqual(set(purposes.OFFERING_PURPOSES), set(offerings.OFFERING_PURPOSES))
+        self.assertEqual(set(purposes.FIXED_PRICE_PURPOSES), set(offerings.FIXED_PRICE_PURPOSES))
+
+    def test_the_notes_page_finds_this_view(self):
+        self.assertEqual(reverse("payments:square_payment"), "/donate/pay/")
+        self.assertEqual(offerings.pay_url(), "/donate/pay/")
+
+    @patch("payments.square.charge_once", return_value=CHARGE_OK)
+    def test_the_csrf_token_is_accepted_in_the_header(self, charge):
+        client = Client(enforce_csrf_checks=True)
+        client.get(reverse("payments:donate_online"))
+        token = client.cookies["csrftoken"].value
+        response = client.post(
+            "/donate/pay/", data=json.dumps({"source_id": "x", "amount": 5}),
+            content_type="application/json", HTTP_X_CSRFTOKEN=token, REMOTE_ADDR=self.IP,
+        )
+        self.assertEqual(response.status_code, 200, response.content)
 
 
 @override_settings(**SQUARE, DONATION_MIN_AMOUNT=5, PAYMENT_ATTEMPTS_PER_HOUR=3)
@@ -276,7 +328,7 @@ class DonationCardTestingGuardTests(PayMixin, TestCase):
     address per rolling hour, accepted or declined."""
 
     def setUp(self):
-        set_prices(prosphora="3", sorocoust="40")
+        price_list()
 
     # ── the minimum ──
 
@@ -327,17 +379,18 @@ class DonationCardTestingGuardTests(PayMixin, TestCase):
 
     @patch("payments.square.charge_once", return_value=CHARGE_OK)
     def test_prosphora_below_the_minimum_is_still_accepted_at_its_price(self, charge):
-        response = self.pay(amount=3, purpose=PURPOSE_PROSPHORA, living_names="Марии")
-        self.assertEqual(response.status_code, 200)
+        response = self.pay(amount=3, purpose=PURPOSE_PROSPHORA, **NOTE_FIELDS)
+        self.assertEqual(response.status_code, 200, response.content)
         self.assertEqual(charge.call_args.args[1], 300)
         self.assertEqual(self.attempts().get().purpose, PURPOSE_PROSPHORA)
 
     @patch("payments.square.charge_once", return_value=CHARGE_OK)
     def test_fixed_prices_are_held_exactly(self, charge):
         self.assertEqual(self.pay(amount=5, purpose=PURPOSE_PROSPHORA,
-                                  living_names="Марии").status_code, 400)
+                                  **NOTE_FIELDS).status_code, 400)
         self.assertEqual(self.pay(amount=50, purpose=PURPOSE_SOROCOUST,
-                                  sorocoust_living_names="Марии").status_code, 400)
+                                  sorocoust_living_names="Марии",
+                                  requester_email="anna@example.com").status_code, 400)
         charge.assert_not_called()
 
     @patch("payments.square.charge_once", return_value=CHARGE_OK)

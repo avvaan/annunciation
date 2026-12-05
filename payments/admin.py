@@ -18,12 +18,10 @@ from .models import (
 @admin.register(PaymentSettings)
 class PaymentSettingsAdmin(admin.ModelAdmin):
     fieldsets = (
-        ("Страница пожертвования", {"fields": ("preset_amounts",)}),
-        ("Пожертвования за поминовение", {
-            "fields": ("prosphora_price", "prosphora_max_count",
-                       "sorocoust_price", "sorocoust_max_names"),
-            "description": "Цены пожертвований с фиксированной суммой. Пустая цена — "
-                           "это пожертвование нельзя сделать онлайн.",
+        ("Страница пожертвования", {
+            "fields": ("preset_amounts",),
+            "description": "Цены пожертвований к запискам (просфора, сорокоуст) — "
+                           "в разделе записок: «Цены пожертвований».",
         }),
         ("Обещания на год", {"fields": ("pledges_open", "pledge_year")}),
     )

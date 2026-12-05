@@ -11,40 +11,21 @@ tunnel, so REMOTE_ADDR is the tunnel container's private address and would
 put every visitor in one bucket. When the peer is a private or loopback
 address (our own proxy) the visitor's address is read from Cloudflare's
 CF-Connecting-IP; a request from a public peer is counted by that peer, so
-nobody outside can choose their own bucket by sending the header.
+nobody outside can choose their own bucket by sending the header. That
+reading is payments.client_ip's — one implementation for the whole site.
 """
-import ipaddress
-
 from django.core.cache import cache
+
+from payments.client_ip import client_key
 
 UPLOADS_PER_HOUR = 5
 WINDOW_SECONDS = 60 * 60
-IPV6_PREFIX = 64
-
-
-def _parse(text):
-    try:
-        return ipaddress.ip_address((text or "").split(",")[0].strip())
-    except ValueError:
-        return None
-
-
-def visitor_address(request):
-    peer = _parse(request.META.get("REMOTE_ADDR"))
-    if peer is None or peer.is_private or peer.is_loopback:
-        forwarded = _parse(request.META.get("HTTP_CF_CONNECTING_IP"))
-        if forwarded is not None:
-            return forwarded
-    return peer
 
 
 def bucket(request):
-    ip = visitor_address(request)
-    if ip is None:
-        return "unknown"
-    if ip.version == 6:
-        return str(ipaddress.IPv6Network((int(ip) >> (128 - IPV6_PREFIX) << (128 - IPV6_PREFIX), IPV6_PREFIX)))
-    return str(ip)
+    """The visitor's address (an IPv6 one by its /64), or "unknown" — the
+    site's one reading of it, payments.client_ip."""
+    return client_key(request)[0]
 
 
 def _key(request):

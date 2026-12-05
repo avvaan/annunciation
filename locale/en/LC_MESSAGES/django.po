@@ -2384,10 +2384,6 @@ msgstr "Monthly"
 msgid "Ежегодно"
 msgstr "Yearly"
 
-#: payments/forms.py:49 payments/models.py:324
-msgid "Сумма, $"
-msgstr "Amount, $"
-
 #: payments/forms.py:50 payments/models.py:326 templates/payments/donate_online.html:25
 msgid "Как часто"
 msgstr "How often"
@@ -2399,10 +2395,6 @@ msgstr "How you will give"
 #: payments/forms.py:52 payments/models.py:338 templates/payments/pledge_thanks.html:33
 msgid "С какого числа"
 msgstr "Starting on"
-
-#: payments/models.py:350
-msgid "Примечание"
-msgstr "Note"
 
 #: payments/models.py:49
 msgid "Заказ в лавке"
@@ -2697,10 +2689,6 @@ msgstr "Pledge received"
 msgid "Спасибо, %(name)s!"
 msgstr "Thank you, %(name)s!"
 
-#: templates/payments/pledge_thanks.html:18
-msgid "Спасибо!"
-msgstr "Thank you!"
-
 #: templates/payments/pledge_thanks.html:19
 msgid "Да благословит Господь ваше усердие."
 msgstr "May the Lord bless your zeal."
@@ -2764,18 +2752,6 @@ msgstr "Your e-mail"
 msgid "Для квитанции и ссылки, по которой пожертвование можно остановить в любой момент."
 msgstr "For your receipt and a link to stop the gift at any time."
 
-#: templates/payments/donate_online.html:61
-msgid "Пожертвовать через Apple Pay"
-msgstr "Give with Apple Pay"
-
-#: templates/payments/donate_online.html:63
-msgid "или картой"
-msgstr "or by card"
-
-#: templates/payments/donate_online.html:66
-msgid "Данные карты"
-msgstr "Card details"
-
 #: templates/payments/donate_online.html:72
 msgid "Платёж проводит Square. Номер вашей карты на сервер прихода не попадает."
 msgstr "Payments are processed by Square. Your card number never reaches the parish's server."
@@ -2807,14 +2783,6 @@ msgstr "All ways to give"
 #: templates/payments/donate_online.html:96
 msgid "Не удалось загрузить форму оплаты. Воспользуйтесь другими способами пожертвования."
 msgstr "The payment form could not be loaded. Please use one of the other ways to give."
-
-#: templates/payments/donate_online.html:98
-msgid "Проверьте данные карты и попробуйте ещё раз."
-msgstr "Please check your card details and try again."
-
-#: templates/payments/donate_online.html:99
-msgid "Что-то пошло не так. Попробуйте ещё раз."
-msgstr "Something went wrong. Please try again."
 
 #: templates/payments/donate_online.html:100
 msgid "Не удалось провести пожертвование. Попробуйте ещё раз."
@@ -2848,10 +2816,6 @@ msgstr "Thank you for your gift"
 msgid "Спасибо! Регулярное пожертвование оформлено"
 msgstr "Thank you! Your recurring gift is set up"
 
-#: templates/payments/donate_online.html:109
-msgid "Пожертвование получено. Спаси Господи!"
-msgstr "Your gift has been received. May God save you!"
-
 #: templates/payments/donate_online.html:110
 msgid "Square будет списывать сумму автоматически и присылать квитанцию. Мы отправили вам письмо со ссылкой, по которой пожертвование можно остановить в любой момент. Спаси Господи!"
 msgstr "Square will charge the amount automatically and send you a receipt. We have e-mailed you a link that stops the gift at any time. May God save you!"
@@ -2880,10 +2844,6 @@ msgstr "Pledges are not being taken through the website at the moment. To tell u
 #: templates/payments/pledge.html:38
 msgid "Не удалось принять обещание. Попробуйте отправить форму ещё раз."
 msgstr "Your pledge could not be accepted. Please try sending the form again."
-
-#: templates/payments/pledge.html:42
-msgid "О вас"
-msgstr "About you"
 
 #: templates/payments/pledge.html:54
 msgid "Обещание"

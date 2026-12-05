@@ -1,7 +1,9 @@
 """Who is on the other end of a request — as far as it can be trusted.
 
-Reusable by any area that counts or limits visitors (the card-testing guard
-on /donate/pay/, rate limits on public forms, a visit counter...)::
+The one reading of the visitor's address for the whole site: the
+card-testing guard on /donate/pay/ and the store's checkout, the visit
+counter (``visits.middleware.client_ip``) and the gallery's upload limit
+(``gallery.ratelimit.bucket``) all go through it::
 
     from payments.client_ip import client_ip, client_key
 
