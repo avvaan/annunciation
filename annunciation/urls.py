@@ -26,6 +26,8 @@ urlpatterns = [
     # one path each, no /en/ twin. Ahead of the i18n pages below.
     path("blog/api/", include("blog.api_urls")),
     path("newsletter/api/", include("newsletter.api_urls")),
+    # Council machine endpoints (amanu ingest, documents API): no language prefix.
+    path("council/", include("council.api_urls")),
     # Uploaded public files (clergy photos, publication PDFs, gallery
     # pictures). django.conf.urls.static.static() serves them only with
     # DEBUG on, so with DJANGO_DEBUG=0 every one of them was a 404. The site

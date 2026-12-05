@@ -1,5 +1,5 @@
 {% extends "council/_portal_base.html" %}
-{% load i18n %}
+{% load i18n council_tags %}
 {% block title %}{% trans "Заявки на доступ" %} — {{ block.super }}{% endblock %}
 {% block portal_title %}{% trans "Заявки на доступ" %}{% endblock %}
 {% block portal_count %}<span class="phead__count">{{ requests|length }}</span>{% endblock %}
@@ -23,7 +23,7 @@
       {% csrf_token %}
       <input type="hidden" name="request_id" value="{{ r.pk }}">
       <button type="submit" name="action" value="parishioner" class="pbtn pbtn--primary">{% trans "Как прихожанина" %}</button>
-      <button type="submit" name="action" value="council" class="pbtn">{% trans "Как члена совета" %}</button>
+      {% if request.user|is_council %}<button type="submit" name="action" value="council" class="pbtn">{% trans "Как члена совета" %}</button>{% endif %}
       <button type="submit" name="action" value="reject" class="pbtn pbtn--quiet">{% trans "Отклонить" %}</button>
     </form>
   </article>

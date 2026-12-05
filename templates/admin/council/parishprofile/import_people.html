@@ -1,0 +1,80 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Начало</a>
+  &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+  &rsaquo; <a href="{% url 'admin:council_parishprofile_changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+  &rsaquo; Импорт из Excel
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <fieldset class="module aligned">
+      <h2>Выгрузка «People» из ChMeetings</h2>
+      {% if form.non_field_errors %}{{ form.non_field_errors }}{% endif %}
+      <div class="form-row{% if form.people_file.errors %} errors{% endif %}">
+        {{ form.people_file.errors }}
+        <div>
+          {{ form.people_file.label_tag }} {{ form.people_file }}
+          <div class="help">{{ form.people_file.help_text }}</div>
+        </div>
+      </div>
+    </fieldset>
+    <div class="submit-row">
+      <input type="submit" value="Показать новых" class="default">
+      <a href="{% url 'admin:council_parishprofile_changelist' %}" class="button cancel-link">Отмена</a>
+    </div>
+  </form>
+
+  {% if preview %}
+    <div class="module" style="margin-top: 24px;">
+      <h2>Новые люди к импорту</h2>
+      <p>
+        Новых: <strong>{{ preview.new_people|length }}</strong> из {{ preview.total_rows }} строк.
+        Пропущено: уже импортированы — {{ preview.skipped.already_imported }},
+        адрес уже занят — {{ preview.skipped.email_exists }},
+        повторы внутри файла — {{ preview.skipped.duplicate_in_file }},
+        пустые — {{ preview.skipped.blank }}.
+      </p>
+      {% if preview.new_people %}
+        <table>
+          <thead><tr><th>Person Id</th><th>Имя</th><th>E-mail</th><th>Мобильный</th><th>Город</th><th>В общине с</th></tr></thead>
+          <tbody>
+            {% for person in preview.new_people %}
+              <tr>
+                <td>{{ person.person_id|default:"—" }}</td>
+                <td>{{ person.first_name }} {{ person.last_name }}</td>
+                <td>{{ person.email|default:"—" }}</td>
+                <td>{{ person.profile.mobile_phone|default:"—" }}</td>
+                <td>{{ person.profile.city|default:"—" }}</td>
+                <td>{{ person.profile.join_date|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <form method="post" style="margin-top: 16px;">
+          {% csrf_token %}
+          <input type="hidden" name="confirm" value="1">
+          <fieldset class="module aligned">
+            <div class="form-row">
+              <div>
+                {{ password_form.password.label_tag }} {{ password_form.password }}
+                <div class="help">{{ password_form.password.help_text }}</div>
+              </div>
+            </div>
+          </fieldset>
+          <div class="submit-row">
+            <input type="submit" value="Импортировать" class="default">
+            <a href="{% url 'admin:council_parishprofile_import_people' %}" class="button cancel-link">Загрузить другой файл</a>
+          </div>
+        </form>
+      {% else %}
+        <p>Новых людей нет.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

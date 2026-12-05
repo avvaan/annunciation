@@ -1,7 +1,10 @@
 from django import forms
 
 from .access import targetable_ministries
-from .models import ActionItem, GroupMailing, Meeting, MembershipRequest, Protocol, Report
+from .models import (
+    ActionItem, CouncilProject, GroupMailing, Meeting, MeetingDocument, MembershipRequest,
+    Protocol, Report,
+)
 
 
 class MembershipRequestForm(forms.ModelForm):
@@ -97,3 +100,103 @@ class MailingForm(forms.Form):
         if cleaned.get("audience") == GroupMailing.Audience.MINISTRY and not cleaned.get("ministry"):
             raise forms.ValidationError("Выберите служение, которому пишете.")
         return cleaned
+
+
+# ── council page, meeting files, projects ─────────────────────────────────────
+
+class MeetingDocumentForm(forms.ModelForm):
+    """A council member uploads a document, report or photo to a meeting."""
+
+    MAX_SIZE = 100 * 1024 * 1024  # 100 MB
+
+    class Meta:
+        model = MeetingDocument
+        fields = ["title", "category", "file", "description", "council_only"]
+        widgets = {"description": forms.Textarea(attrs={"rows": 2})}
+        labels = {"category": "Тип", "council_only": "Только для совета"}
+
+    def clean_file(self):
+        f = self.cleaned_data.get("file")
+        if f and f.size > self.MAX_SIZE:
+            raise forms.ValidationError("Файл слишком большой (не больше 100 МБ).")
+        return f
+
+
+class AudioUploadForm(forms.Form):
+    """A council member uploads a meeting recording to be transcribed."""
+
+    file = forms.FileField(
+        label="Аудиозапись",
+        help_text="Аудиофайл (m4a, mp3, webm…). Большие записи сжимаются перед расшифровкой.",
+        widget=forms.ClearableFileInput(attrs={"accept": "audio/*,video/webm"}),
+    )
+
+    def clean_file(self):
+        from .ai_minutes import MAX_UPLOAD_BYTES
+
+        f = self.cleaned_data["file"]
+        if f.size > MAX_UPLOAD_BYTES:
+            limit_mb = MAX_UPLOAD_BYTES // (1024 * 1024)
+            raise forms.ValidationError(
+                f"Файл занимает {f.size // (1024 * 1024)} МБ, а предел — {limit_mb} МБ. "
+                "Запишите заседание несколькими частями."
+            )
+        return f
+
+
+class CouncilProjectForm(forms.ModelForm):
+    """A council member adds a council-wide project or plan."""
+
+    class Meta:
+        model = CouncilProject
+        fields = ["title", "description", "status", "owner", "due_date"]
+        widgets = {
+            "description": forms.Textarea(attrs={"rows": 3}),
+            "due_date": forms.DateInput(attrs={"type": "date"}),
+        }
+        labels = {"status": "Статус", "owner": "Ответственный"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["owner"] = UserChoiceField(
+            queryset=active_users(), required=False, label="Ответственный",
+        )
+
+
+def active_users():
+    from django.contrib.auth import get_user_model
+
+    return get_user_model().objects.filter(is_active=True).order_by(
+        "last_name", "first_name", "username",
+    )
+
+
+class UserChoiceField(forms.ModelChoiceField):
+    """User dropdown that shows the full name and e-mail, not the username."""
+
+    def label_from_instance(self, obj):
+        name = obj.get_full_name() or obj.get_username()
+        return f"{name} <{obj.email}>" if obj.email else name
+
+
+class DashboardTaskForm(forms.ModelForm):
+    """A council member assigns a council task (no ministry) from the council page."""
+
+    assignee = UserChoiceField(queryset=ActionItem.objects.none(), label="Кому")
+
+    class Meta:
+        model = ActionItem
+        fields = ["title", "assignee", "due_date", "description"]
+        widgets = {
+            "title": forms.TextInput(attrs={"placeholder": "Что нужно сделать"}),
+            "due_date": forms.DateInput(attrs={"type": "date"}),
+            "description": forms.Textarea(attrs={
+                "rows": 2, "placeholder": "Подробности (необязательно)",
+            }),
+        }
+        labels = {"title": "Задача", "due_date": "Срок", "description": "Описание"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Only people a reminder can reach.
+        self.fields["assignee"].queryset = active_users().exclude(email="")
