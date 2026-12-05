@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Create deploy/.env.prod from deploy/env.prod.example with generated secrets:
 # SECRET_KEY and the database password (written into DATABASE_URL as well).
-# Render's SECRET_KEY and the tunnel token are typed in by hand afterwards.
+# The tunnel token (and Render's SECRET_KEY, with Render's data) come afterwards.
 #
 #   bash deploy/init-env.sh
 set -euo pipefail
@@ -24,5 +24,5 @@ sed -e "s/^SECRET_KEY=.*/SECRET_KEY=$secret_key/" \
     env.prod.example > "$target"
 
 echo "Created deploy/$target with a new SECRET_KEY and database password."
-echo "Now put Render's SECRET_KEY in, check ALLOWED_HOSTS and add TUNNEL_TOKEN:"
+echo "Next: TUNNEL_TOKEN (DEPLOY.md, step 1.3). To check or edit:"
 echo "  nano deploy/$target"

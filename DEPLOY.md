@@ -34,7 +34,13 @@ Keleynik. **Render** — прежний дом, приостановлен; ег
 порт 8050 на mimi больше никем не заняты (8020 — ethnicfestivals,
 8030 — luckyladybloom, 8040 — keleinik-web, 8787 — консоль флота).
 
-### 1. Подготовка (для посетителей пока ничего не меняется)
+Адрес сайта на mimi — **https://annon.citrustack.com** (поддомен citrustack.com).
+
+### 1. Запуск на mimi
+
+Всё одним заходом на mimi, примерно 10 минут. Сайт стартует с чистой базой
+(`seed_parish` заполнит адрес, службы и стартовые тексты); данные с Render
+переносятся потом — раздел 2.
 
 1. **Код.** Репозиторий публичный, ключ не нужен:
 
@@ -51,38 +57,77 @@ Keleynik. **Render** — прежний дом, приостановлен; ег
 
    ```bash
    bash deploy/init-env.sh      # создаёт deploy/.env.prod с новым SECRET_KEY и паролем базы
-   nano deploy/.env.prod
    ```
 
-   - **`SECRET_KEY` — замените на значение с Render** (Render → веб-сервис →
-     Environment). С новым ключом все выйдут из админки и портала служений, а
-     уже отправленные ссылки сброса пароля перестанут работать.
-   - **`ALLOWED_HOSTS` и `CSRF_TRUSTED_ORIGINS`** — домен сайта (в примере
-     `annunciationjax.org` и `www`; проверьте, что это он).
-   - `DATABASE_URL`, `PYTHON_VERSION`, `RENDER_*` с Render **не** копировать.
-   - `TUNNEL_TOKEN` — на следующем шаге.
+   `ALLOWED_HOSTS` и `CSRF_TRUSTED_ORIGINS` в нём уже `annon.citrustack.com`.
+   Для другого адреса — поменять оба (`nano deploy/.env.prod`).
+   `TUNNEL_TOKEN` впишет следующий шаг.
 
-3. **Туннель.** Домен должен быть в Cloudflare (DNS). Если он ещё у
-   регистратора — сначала добавьте его в Cloudflare (бесплатный план) и
-   поменяйте NS у регистратора.
+3. **Туннель и DNS-запись** — прямо на mimi, токен никуда не копируется.
+   citrustack.com должен быть в вашем аккаунте Cloudflare (DNS); если его там
+   нет, страница входа ниже его не покажет — тогда сначала перенесите DNS
+   citrustack.com в Cloudflare (и перенесите туда существующие записи сайта
+   citrustack на Render) или возьмите поддомен домена, который уже там.
 
-   Cloudflare → **Zero Trust → Networks → Tunnels → Create a tunnel** →
-   **Cloudflared** → имя `annunciation` → на странице установки выбрать
-   **Docker** и скопировать только токен (длинная строка после `--token`) в
-   `TUNNEL_TOKEN=` в `deploy/.env.prod`. Показанную команду не запускать —
-   cloudflared запускает compose. Public hostnames пока не добавлять, если
-   домен ещё указывает на Render (это шаг 2.5). (Cloudflare время от времени
-   переименовывает меню: в новых версиях туннели в **Networks → Connectors**,
-   а Public hostnames называются *Published application routes*.)
-
-4. **Собрать образ заранее**, чтобы сам переезд был быстрым:
+   cloudflared запускается из официального образа; его сертификат и ключи
+   туннеля — в **отдельной** папке `~/.cloudflared-annunciation`. Отдельной —
+   потому что сертификат привязан к одному домену: с сертификатом
+   ethnicfestivals.com из `~/.cloudflared` команда `route dns` создала бы запись
+   не в том домене.
 
    ```bash
-   docker compose build
-   docker compose pull db cloudflared
+   cd /home/deploy/annunciation
+   mkdir -p ~/.cloudflared-annunciation
+   cf() { docker run --rm -i --user "$(id -u):$(id -g)" -e HOME=/cf \
+            -v "$HOME/.cloudflared-annunciation:/cf/.cloudflared" cloudflare/cloudflared:latest "$@"; }
+   cf tunnel login                      # печатает ссылку: открыть, войти в Cloudflare, выбрать citrustack.com
+   cf tunnel create annunciation        # создаёт туннель, печатает его ID
+   cf tunnel route dns annunciation annon.citrustack.com
+   sed -i "s|^TUNNEL_TOKEN=.*|TUNNEL_TOKEN=$(cf tunnel token annunciation)|" deploy/.env.prod
+   grep -c '^TUNNEL_TOKEN=.' deploy/.env.prod     # 1 = токен на месте
    ```
 
-### 2. Переезд с Render (тихий час, ~15 минут)
+   `route dns` создаёт CNAME `annon` → туннель; если запись `annon` уже есть,
+   команда остановится и скажет об этом — удалите её в Cloudflare →
+   citrustack.com → **DNS → Records** и повторите. Куда отправлять
+   посетителей (`http://web:8000`), задано в `docker-compose.yml` (`--url`),
+   Public hostnames в панели не нужны.
+
+   (Вместо этого можно через панель: Cloudflare → **Zero Trust → Networks →
+   Tunnels → Create a tunnel** → **Cloudflared** → имя `annunciation` →
+   **Docker** → скопировать только токен после `--token` в `TUNNEL_TOKEN=`;
+   затем **Public hostnames** (*Published application routes*) → `annon.citrustack.com`,
+   тип **HTTP**, URL `web:8000`.)
+
+4. **Запуск.** Первая сборка — несколько минут; `--wait` ждёт, пока база и
+   сайт станут healthy (миграции, `seed_parish`), а туннель — running.
+
+   ```bash
+   docker compose up -d --build --wait
+   docker compose ps                             # web и db "healthy", cloudflared "running"
+   docker compose exec web python manage.py createsuperuser
+   docker compose exec web python manage.py create_secretary_group
+   ```
+
+   Через минуту открывается https://annon.citrustack.com и админка
+   https://annon.citrustack.com/admin/.
+
+5. **Бэкапы и автообновления:**
+
+   ```bash
+   crontab -e                     # добавить строки из deploy/crontab.example
+   bash deploy/backup.sh          # первый бэкап сейчас
+   ```
+
+   Первый запуск `autodeploy.sh` запишет работающий коммит как последний
+   удачный (`~/annunciation-deploy.ok`), когда `web` будет healthy. С этого
+   момента коммит в `main` сам выкатывается на mimi.
+
+6. **Мониторинг** (по желанию): внешний бесплатный монитор (UptimeRobot и
+   т. п.) на `https://annon.citrustack.com/healthz/` раз в 5 минут — заметит,
+   если упал mimi, домашний интернет или туннель.
+
+### 2. Данные с Render
 
 Что на Render (посмотреть в панели):
 
@@ -96,27 +141,30 @@ Keleynik. **Render** — прежний дом, приостановлен; ег
   файлы лежали на временной файловой системе Render и пропадали при каждом
   деплое — копировать нечего (шаг 2.3 покажет, каких файлов не хватает).
 
-1. **База.** Адрес — Render → база → **Connect → External Database URL**; в
-   её *Access Control* должен быть разрешён IP mimi (Render предлагает «Add
-   your IP», если открыть панель с mimi; иначе внешний IP mimi —
-   `curl -s https://ifconfig.me`).
+1. **База.** Она **заменит** базу на mimi целиком (вместе с пользователем из
+   шага 1.4 — войти можно будет пользователями с Render). Адрес — Render →
+   база → **Connect → External Database URL**; в её *Access Control* должен
+   быть разрешён IP mimi (внешний IP mimi — `curl -s https://ifconfig.me`).
 
    ```bash
    cd /home/deploy/annunciation
    mkdir -p ~/backups/annunciation
-   docker compose up -d --wait db            # только база, пустая; --wait ждёт, пока она будет готова
    read -rs RENDER_DB_URL                    # вставить External Database URL, Enter (не видно, не в истории)
    docker compose exec -T -e RENDER_DB_URL="$RENDER_DB_URL" db sh -c \
      'pg_dump --format=custom --no-owner --no-acl --dbname="$RENDER_DB_URL"' \
      > ~/backups/annunciation/render-final.dump
    unset RENDER_DB_URL
-   docker compose exec -T db pg_restore --list < ~/backups/annunciation/render-final.dump | head -5   # читается
-   docker compose exec -T db sh -c \
-     'pg_restore --username="$POSTGRES_USER" --dbname="$POSTGRES_DB" --no-owner --no-acl --exit-on-error' \
-     < ~/backups/annunciation/render-final.dump && echo RESTORED
+   bash deploy/restore.sh ~/backups/annunciation/render-final.dump   # спросит yes, сначала сохранит текущую базу
    ```
 
-   `render-final.dump` сохраните: это база ровно такой, какой она ушла с Render.
+   `render-final.dump` сохраните: это база ровно такой, какой она ушла с
+   Render. Затем — `SECRET_KEY` с Render (Render → веб-сервис → Environment),
+   чтобы сессии и ссылки сброса пароля остались рабочими:
+
+   ```bash
+   nano deploy/.env.prod                     # SECRET_KEY=<значение с Render>
+   docker compose up -d --wait               # web перезапустится с новым ключом
+   ```
 
 2. **Файлы с диска Render** (только если диск был). Диск доступен, только
    пока сервис работает, поэтому: Render → веб-сервис → **Resume Web Service**
@@ -135,20 +183,14 @@ Keleynik. **Render** — прежний дом, приостановлен; ег
    ssh -i ~/.ssh/render_annunciation srv-XXXX@ssh.oregon.render.com \
      'tar -czf - -C /var/data media private_media' > ~/backups/annunciation/render-files.tar.gz
    gzip -t ~/backups/annunciation/render-files.tar.gz && tar -tzf ~/backups/annunciation/render-files.tar.gz | head
+   docker compose exec -T web tar -xzf - -C /data < ~/backups/annunciation/render-files.tar.gz
    ```
 
    (Если на диске нет `private_media`, уберите его из команды.) Затем снова
    **Suspend Web Service**.
 
-3. **Запустить сайт и положить файлы.**
-
-   ```bash
-   docker compose up -d --wait web                 # миграции, seed_parish, healthy
-   docker compose exec -T web tar -xzf - -C /data < ~/backups/annunciation/render-files.tar.gz   # если был диск
-   docker compose ps                               # web и db "healthy"
-   ```
-
-   Какие файлы база помнит, а на диске их нет (только печатает список):
+3. **Каких файлов не хватает** — база их помнит, а на диске их нет (только
+   печатает список):
 
    ```bash
    docker compose exec -T web python manage.py shell -c 'from django.apps import apps; from django.db.models import FileField; gone = [(m.__name__, o.pk, getattr(o, f.name).name) for m in apps.get_models() for f in m._meta.fields if isinstance(f, FileField) for o in m._default_manager.exclude(**{f.name: ""}).exclude(**{f.name + "__isnull": True}) if not getattr(o, f.name).storage.exists(getattr(o, f.name).name)]; print(len(gone), "files are listed in the database but missing on disk"); [print(" ", *g) for g in gone]'
@@ -156,58 +198,10 @@ Keleynik. **Render** — прежний дом, приостановлен; ег
 
    Их нужно будет загрузить в админке заново.
 
-4. **Посмотреть на сайт с самого mimi** (по желанию, до переключения
-   домена). Создайте `docker-compose.override.yml` (в git не попадает, compose
-   читает его сам):
-
-   ```yaml
-   services:
-     web:
-       ports:
-         - "127.0.0.1:8050:8000"
-   ```
-
-   ```bash
-   docker compose up -d
-   curl -s -o /dev/null -w '%{http_code}\n' -H 'Host: annunciationjax.org' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8050/   # 200
-   ```
-
-   Без этих двух заголовков сайт ответит 400 или 301 — так и должно быть: он
-   ждёт запросов, пришедших через туннель.
-
-5. **Переключить домен на туннель.**
-   1. Cloudflare → домен → **DNS → Records**: удалить записи, которые
-      указывают на Render (`@` и `www`, CNAME на `….onrender.com` или A).
-      Остальное (MX, SPF/DKIM, TXT-проверки) не трогать.
-   2. Zero Trust → Tunnels → `annunciation` → **Public hostnames** → добавить
-      два, оба тип **HTTP**, URL `web:8000`: `annunciationjax.org` и
-      `www.annunciationjax.org`. Cloudflare сам создаст DNS-записи.
-   3. Через минуту сайт открывается с mimi. Войти в админку, открыть
-      расписание, публикации, страницу духовенства с фото.
-   4. По желанию: Cloudflare → **SSL/TLS → Edge Certificates → Always Use
-      HTTPS** (сайт и сам переводит http на https).
-
-6. **Бэкапы и автообновления:**
-
-   ```bash
-   crontab -e                     # добавить строки из deploy/crontab.example
-   bash deploy/backup.sh          # первый бэкап сейчас
-   ```
-
-   Первый запуск `autodeploy.sh` запишет работающий коммит как последний
-   удачный (`~/annunciation-deploy.ok`), когда `web` будет healthy.
-
-7. **Мониторинг** (по желанию): внешний бесплатный монитор (UptimeRobot и
-   т. п.) на `https://annunciationjax.org/healthz/` раз в 5 минут — заметит,
-   если упал mimi, домашний интернет или туннель.
-
-8. **Закрыть Render** после недели без проблем: удалить веб-сервис, базу и
+4. **Закрыть Render** после недели без проблем: удалить веб-сервис, базу и
    диск (они платные). `render-final.dump`, `render-files.tar.gz` и ночные
-   бэкапы остаются на mimi.
-
-**Откат на Render**, если переезд не удался: Render → **Resume Web Service**,
-удалить Public hostnames туннеля, вернуть DNS-записи Render из шага 5.1. База
-Render при переезде не менялась.
+   бэкапы остаются на mimi. До этого Render можно в любой момент вернуть
+   кнопкой **Resume Web Service** — при переезде там ничего не менялось.
 
 ### Automatic updates
 
@@ -278,6 +272,24 @@ docker compose exec web python manage.py createsuperuser
 docker compose exec web python manage.py create_secretary_group
 docker compose exec web python manage.py seed_parish --force   # перезаписать стартовые тексты принудительно
 ```
+
+Открыть сайт с самого mimi, минуя туннель: создайте
+`docker-compose.override.yml` (в git не попадает, compose читает его сам):
+
+```yaml
+services:
+  web:
+    ports:
+      - "127.0.0.1:8050:8000"
+```
+
+```bash
+docker compose up -d
+curl -s -o /dev/null -w '%{http_code}\n' -H 'Host: annon.citrustack.com' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8050/   # 200
+```
+
+Без этих двух заголовков сайт ответит 400 или 301 — так и должно быть: он
+ждёт запросов, пришедших через туннель.
 
 Почта, как и на Render, не настроена (console backend): письма уходят в лог
 контейнера (`docker compose logs web`).
