@@ -18,6 +18,19 @@ FULL_ACCESS_MODELS = [
     ("building", "buildingprojectphoto"),
     ("school", "russianschoolphoto"),
     ("history", "historymilestone"),
+    # Ported from St Nina: the parish's public news, events and media.
+    ("news", "newspost"),
+    ("events", "event"),
+    ("gallery", "album"),
+    ("gallery", "photo"),
+    ("gallery", "video"),
+    ("gallery", "videocategory"),
+    ("blog", "blogpost"),
+    # The office's daily work: notes, requests for a service, newcomers.
+    ("commemorations", "commemoration"),
+    ("commemorations", "commemorationbatch"),
+    ("commemorations", "servicerequest"),
+    ("commemorations", "newcomer"),
 ]
 
 CHANGE_ONLY_MODELS = [
@@ -30,6 +43,13 @@ CHANGE_ONLY_MODELS = [
 VIEW_ONLY_MODELS = [
     ("core", "contactmessage"),
     ("newsletter", "subscriber"),
+    ("newsletter", "emailcampaign"),
+    ("commemorations", "offering"),
+]
+
+# Read-only, nothing to change: the visit counter's raw rows.
+READ_ONLY_MODELS = [
+    ("visits", "pageview"),
 ]
 
 
@@ -51,6 +71,9 @@ class Command(BaseCommand):
         for app_label, model in VIEW_ONLY_MODELS:
             for action in ("view", "change"):
                 perms.append(self._perm(app_label, model, action))
+
+        for app_label, model in READ_ONLY_MODELS:
+            perms.append(self._perm(app_label, model, "view"))
 
         perms = [p for p in perms if p is not None]
         group.permissions.set(perms)

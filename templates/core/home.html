@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load i18n l10n photos editable %}
 {% block body_class %}has-hero{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/home.css">{% if featured_video %}<link rel="stylesheet" href="/static/css/content.css">{% endif %}{% endblock %}
 {% block content %}
 
 {% comment %}
@@ -102,6 +103,67 @@
   </div>
 </section>
 
+{% comment %}
+Новости и события стоят сразу за расписанием: после «когда служат» чаще
+всего спрашивают «что у вас происходит». Секция появляется, только когда
+есть что показать, — пустые заголовки на главной хуже, чем их отсутствие.
+{% endcomment %}
+{% if latest_news or upcoming_events %}
+<section class="band" aria-label="{% trans "Новости и события" %}">
+  <div class="shell">
+    <div class="home-life{% if not latest_news or not upcoming_events %} home-life--single{% endif %}">
+      {% if latest_news %}
+      <div>
+        <div class="section-head section-head--split">
+          <div>
+            <p class="eyebrow">{% trans "Новости" %}</p>
+            <h2>{% trans "Из жизни прихода" %}</h2>
+          </div>
+          <a href="{% url 'news:list' %}" class="link-more">{% trans "Все новости" %}{% include "_icons.html" with icon="arrow" %}</a>
+        </div>
+        <ul class="home-list">
+          {% for post in latest_news %}
+            <li class="home-list__item">
+              <time class="home-list__date" datetime="{{ post.published_at|date:'Y-m-d' }}">{{ post.published_at|date:"j E" }}</time>
+              <div>
+                <h3 class="home-list__title"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3>
+                {% if post.excerpt %}<p class="home-list__text">{{ post.excerpt|truncatewords:24 }}</p>{% endif %}
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      {% if upcoming_events %}
+      <div>
+        <div class="section-head section-head--split">
+          <div>
+            <p class="eyebrow">{% trans "События" %}</p>
+            <h2>{% trans "Скоро в приходе" %}</h2>
+          </div>
+          <a href="{% url 'events:list' %}" class="link-more">{% trans "Все события" %}{% include "_icons.html" with icon="arrow" %}</a>
+        </div>
+        <ul class="home-list">
+          {% for event in upcoming_events %}
+            <li class="home-list__item">
+              <time class="home-list__date" datetime="{{ event.date|date:'Y-m-d' }}">{{ event.date|date:"j E" }}<span>{{ event.date|date:"D" }}</span></time>
+              <div>
+                <h3 class="home-list__title"><a href="{% url 'events:list' %}">{{ event.title }}</a></h3>
+                <p class="home-list__text">
+                  {% if event.time %}<span class="home-list__time">{{ event.time|time:"H:i" }}</span>{% endif %}
+                  {% if event.location %}{% if event.time %} · {% endif %}{{ event.location }}{% endif %}
+                </p>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
 <section class="band band--cream">
   <div class="shell">
     <div class="split">
@@ -182,5 +244,76 @@
     </p>
   </div>
 </section>
+
+{% comment %}
+Фотографии — по одной из каждого недавно пополненного альбома, а не шесть
+снимков одной службы подряд (урок St Nina, см. gallery/home.py).
+{% endcomment %}
+{% if recent_photos %}
+<section class="band band--cream" aria-label="{% trans "Фотографии" %}">
+  <div class="shell">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow">{% trans "Фотографии" %}</p>
+        <h2>{% trans "Недавние альбомы" %}</h2>
+      </div>
+      <a href="{% url 'gallery:list' %}" class="link-more">{% trans "Все альбомы" %}{% include "_icons.html" with icon="arrow" %}</a>
+    </div>
+    <ul class="home-photos">
+      {% for photo in recent_photos %}
+        <li>
+          <a class="home-photos__item" href="{{ photo.href }}">
+            <img src="{{ photo.url }}" alt="{{ photo.alt|default:photo.album }}" loading="lazy" decoding="async">
+            <span class="home-photos__album">{{ photo.album }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{% if latest_sermons or featured_video %}
+<section class="band" aria-label="{% trans "Проповеди и видео" %}">
+  <div class="shell">
+    <div class="home-life{% if not latest_sermons or not featured_video %} home-life--single{% endif %}">
+      {% if latest_sermons %}
+      <div>
+        <div class="section-head section-head--split">
+          <div>
+            <p class="eyebrow">{% trans "Проповеди" %}</p>
+            <h2>{% trans "Слово с амвона" %}</h2>
+          </div>
+          <a href="{% url 'sermons:list' %}" class="link-more">{% trans "Все проповеди" %}{% include "_icons.html" with icon="arrow" %}</a>
+        </div>
+        <ul class="home-list">
+          {% for post in latest_sermons %}
+            <li class="home-list__item">
+              <time class="home-list__date" datetime="{{ post.published_at|date:'Y-m-d' }}">{{ post.published_at|date:"j E" }}</time>
+              <div>
+                <h3 class="home-list__title"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3>
+                {% if post.excerpt %}<p class="home-list__text">{{ post.excerpt|truncatewords:24 }}</p>{% endif %}
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      {% if featured_video %}
+      <div>
+        <div class="section-head section-head--split">
+          <div>
+            <p class="eyebrow">{% trans "Видео" %}</p>
+            <h2>{% trans "Смотреть" %}</h2>
+          </div>
+          <a href="{% url 'videos:list' %}" class="link-more">{% trans "Все видео" %}{% include "_icons.html" with icon="arrow" %}</a>
+        </div>
+        {% include "gallery/_video_card.html" with video=featured_video %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
 
 {% endblock %}
