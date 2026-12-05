@@ -2328,3 +2328,174 @@ msgstr "Calendar as PDF"
 #: templates/services/schedule.html:88
 msgid "Двунадесятый праздник"
 msgstr "Great Feast"
+
+#: chat/views.py
+#, python-format
+msgid ""
+"Простите, сейчас не получилось ответить. Свяжитесь, пожалуйста, с приходом: "
+"%(contact)s — мы с радостью поможем."
+msgstr ""
+"Sorry — I could not answer just now. Please contact the parish: %(contact)s —"
+" we will be glad to help."
+
+#: chat/views.py
+#, python-format
+msgid ""
+"Сегодня вы задали много вопросов — спасибо за интерес! Дальше вам ответит "
+"человек: %(contact)s."
+msgstr ""
+"You have asked a lot of questions today — thank you for your interest! From "
+"here a person will answer you: %(contact)s."
+
+#: chat/views.py
+#, python-format
+msgid "Чат сейчас недоступен. Свяжитесь, пожалуйста, с приходом: %(contact)s."
+msgstr ""
+"The chat is unavailable at the moment. Please contact the parish: "
+"%(contact)s."
+
+#: chat/views.py
+msgid "Сейчас фотографии через чат не принимаются."
+msgstr "Photos cannot be sent through the chat at the moment."
+
+#: chat/views.py
+msgid ""
+"Спасибо — на сегодня это все фотографии, которые принимает чат. Остальные "
+"можно прислать завтра."
+msgstr ""
+"Thank you — that is as many photos as the chat takes in a day. You can send "
+"the rest tomorrow."
+
+#: chat/views.py
+msgid "Напишите, пожалуйста, сообщение."
+msgstr "Please type a message."
+
+#: chat/views.py
+msgid ""
+"Простите, не получилось принять фотографию. Попробуйте ещё раз чуть позже."
+msgstr ""
+"Sorry — I could not take that photo just now. Please try again a little "
+"later."
+
+#: chat/photos.py
+msgid "Фотография слишком большая — пришлите, пожалуйста, файл меньше 5 МБ."
+msgstr "That photo is too large — please send one under 5 MB."
+
+#: chat/photos.py
+msgid "Пришлите, пожалуйста, фотографию в формате JPEG, PNG, GIF или WebP."
+msgstr "Please send a photo as a JPEG, PNG, GIF or WebP file."
+
+#: chat/photos.py
+msgid "Спасибо — ваша фотография уже в галерее прихода."
+msgstr "Thank you — your photo is in the parish gallery now."
+
+#: chat/photos.py
+msgid "(фотография)"
+msgstr "(a photo)"
+
+#: chat/photos.py
+msgid ""
+"Спасибо! Фотография передана в приход: её посмотрят, прежде чем поместить в "
+"галерею."
+msgstr ""
+"Thank you! Your photo has gone to the parish office, and someone will look at"
+" it before it goes into the gallery."
+
+#: chat/photos.py
+msgid ""
+"Спасибо, что прислали, но эту фотографию мы не можем поместить в галерею "
+"прихода."
+msgstr ""
+"Thank you for sending it, but this is not a photo we can put in the parish "
+"gallery."
+
+#: chat/photos.py
+msgid ""
+"Не получилось сохранить фотографию. Пожалуйста, попробуйте позже или пришлите"
+" её в приход по почте."
+msgstr ""
+"The photo could not be saved. Please try again later, or send it to the "
+"parish by e-mail."
+
+#: templates/chat/_widget.html
+msgid "Что-то пошло не так. Попробуйте ещё раз."
+msgstr "Something went wrong. Please try again."
+
+#: templates/chat/_widget.html
+msgid "Отправляю фотографию…"
+msgstr "Sending your photo…"
+
+#: templates/chat/_widget.html
+msgid "Задать вопрос"
+msgstr "Ask a question"
+
+#: templates/chat/_widget.html
+msgid "Закрыть чат"
+msgstr "Close the chat"
+
+#: templates/chat/_widget.html
+msgid "Помощник прихода"
+msgstr "Parish helper"
+
+#: templates/chat/_widget.html
+msgid ""
+"Автоматический помощник: отвечает по тому, что написано на сайте прихода."
+msgstr "An automated helper: it answers from what the parish website says."
+
+#: templates/chat/_widget.html
+msgid "Сообщения чата"
+msgstr "Chat messages"
+
+#: templates/chat/_widget.html
+msgid ""
+"Здравствуйте! Спросите о расписании богослужений, о первом приходе в храм, о "
+"требах и записках — или о чём-то ещё в жизни прихода. Пишите на любом языке: "
+"отвечу на нём же."
+msgstr ""
+"Welcome! Ask about the service times, your first visit to the church, trebas "
+"and commemoration notes — or anything else about parish life. Write in any "
+"language and I will answer in the same one."
+
+#: templates/chat/_widget.html
+msgid ""
+"Можно прислать и фотографию из жизни прихода — кнопкой «Фото». Она попадёт в "
+"фотогалерею."
+msgstr ""
+"You can send a photo of parish life too — use the “Photo” button, and it goes"
+" into our photo gallery."
+
+#: templates/chat/_widget.html
+msgid "Когда службы?"
+msgstr "When are the services?"
+
+#: templates/chat/_widget.html
+msgid "Как подать записку?"
+msgstr "How do I submit names for commemoration?"
+
+#: templates/chat/_widget.html
+msgid "Я впервые в православном храме"
+msgstr "I have never been to an Orthodox church"
+
+#: templates/chat/_widget.html
+msgid "Как вас найти?"
+msgstr "How do I find you?"
+
+#: templates/chat/_widget.html
+msgid "Фотография, которую вы отправите"
+msgstr "The photo you are about to send"
+
+#: templates/chat/_widget.html
+msgid "Убрать фотографию"
+msgstr "Remove the photo"
+
+#: templates/chat/_widget.html
+msgid "Выбрать фотографию для галереи прихода"
+msgstr "Choose a photo for the parish gallery"
+
+#: templates/chat/_widget.html
+msgid "Ваше сообщение"
+msgstr "Your message"
+
+#: templates/chat/_widget.html
+msgid "Ваш вопрос…"
+msgstr "Your question…"
