@@ -358,6 +358,16 @@ def _protocol_json(request, protocol, brief=False):
     return data
 
 
+def _same_title(queryset, title):
+    """The record in ``queryset`` with this title, ignoring case — compared in
+    Python, because SQLite folds only ASCII letters and titles are Russian."""
+    wanted = title.casefold()
+    for obj in queryset.order_by('pk'):
+        if obj.title.casefold() == wanted:
+            return obj
+    return None
+
+
 def _meeting_date(raw):
     """A meeting's date: YYYY-MM-DD, at most MAX_DAYS_BACK back and
     MAX_DAYS_AHEAD ahead of today (a mistyped year stays out)."""
@@ -464,7 +474,7 @@ def ministry_document_upload(request):
     dry_run = _flag(data.get('dry_run'), 'dry_run')
     upload, name = _upload(request)
 
-    existing = ministry.documents.filter(title__iexact=title).first()
+    existing = _same_title(ministry.documents.all(), title)
     if existing:
         raise ApiError(
             'this ministry already has a document with that title',
@@ -513,7 +523,7 @@ def meeting_document_upload(request):
     dry_run = _flag(data.get('dry_run'), 'dry_run')
     upload, name = _upload(request)
 
-    existing = meeting.documents.filter(title__iexact=title).first()
+    existing = _same_title(meeting.documents.all(), title)
     if existing:
         raise ApiError(
             'this meeting already has a file with that title',
@@ -675,7 +685,7 @@ def report_create(request):
     if upload is None and not body:
         raise ApiError('a report needs a file (multipart field "file") or a body')
 
-    existing = Report.objects.filter(title__iexact=title).first()
+    existing = _same_title(Report.objects.all(), title)
     if existing:
         raise ApiError('there is already a report with that title', 409,
                        existing=_report_json(request, existing))
@@ -728,7 +738,7 @@ def protocol_create(request):
         raise ApiError('a protocol needs a file (multipart field "file"), '
                        'a body or decisions')
 
-    existing = Protocol.objects.filter(title__iexact=title).first()
+    existing = _same_title(Protocol.objects.all(), title)
     if existing:
         raise ApiError('there is already a protocol with that title', 409,
                        existing=_protocol_json(request, existing))

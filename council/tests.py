@@ -1372,3 +1372,571 @@ class ApprovalTests(CouncilTestCase):
         self.client.post(reverse("council:approval_approve", args=[req.pk]))
         req.refresh_from_db()
         self.assertEqual(req.status, MembershipRequest.Status.PENDING)
+
+
+# ── documents API (the parish assistant files papers) ─────────────────────────
+
+@override_settings(DOCUMENTS_API_TOKEN_SHA256=DOCS_API_TOKEN_SHA)
+class DocumentsApiTests(PrivateMediaMixin, CouncilTestCase):
+    def setUp(self):
+        super().setUp()
+        self.ministry = Ministry.objects.create(name="Хор", slug="choir")
+        self.auth = {"HTTP_AUTHORIZATION": f"Bearer {DOCS_API_TOKEN}"}
+
+    def _pdf(self, name="report.pdf", data=PDF_BYTES):
+        return SimpleUploadedFile(name, data, "application/pdf")
+
+    def _post(self, name, data, *args, **extra):
+        return self.client.post(reverse(f"council_api:{name}", args=args), data,
+                                **{**self.auth, **extra})
+
+    def test_the_urls_sit_outside_the_language_prefix(self):
+        self.assertEqual(reverse("council_api:documents_api_targets"), "/council/api/documents/")
+        self.assertEqual(reverse("council_api:documents_api_ministry"),
+                         "/council/api/documents/ministry/")
+
+    def test_without_the_token_nothing_is_answered(self):
+        url = reverse("council_api:documents_api_targets")
+        self.assertEqual(self.client.get(url).status_code, 401)
+        self.assertEqual(self.client.get(url, HTTP_AUTHORIZATION="Bearer wrong").status_code, 401)
+        with override_settings(DOCUMENTS_API_TOKEN_SHA256=""):
+            self.assertEqual(self.client.get(url, **self.auth).status_code, 401)
+        self.assertEqual(self.client.post(url, **self.auth).status_code, 405)
+
+    def test_targets_list_ministries_meetings_and_what_is_filed(self):
+        Meeting.objects.create(title="Заседание", date=timezone.localdate() + timedelta(days=5))
+        Report.objects.create(title="Отчёт за сентябрь", body="x")
+        data = self.client.get(reverse("council_api:documents_api_targets"), **self.auth).json()
+        self.assertTrue(data["ok"])
+        self.assertEqual([m["slug"] for m in data["ministries"]], ["choir"])
+        self.assertEqual(data["meetings"][0]["title"], "Заседание")
+        self.assertEqual(data["reports"][0]["title"], "Отчёт за сентябрь")
+        self.assertIn("pdf", data["allowed_extensions"])
+
+    def test_a_ministry_upload_lands_in_the_ministry_library(self):
+        response = self._post("documents_api_ministry", {
+            "ministry": "choir", "title": "Отчёт хора", "file": self._pdf(), "notify": "false"})
+        self.assertEqual(response.status_code, 201, response.content)
+        doc = MinistryDocument.objects.get()
+        self.assertEqual(doc.ministry, self.ministry)
+        self.assertEqual(doc.visibility, "members")
+        self.assertIsNone(doc.uploaded_by)
+        self.assertFalse(response.json()["notified"])
+        with doc.file.open("rb") as fh:
+            self.assertEqual(fh.read(), PDF_BYTES)
+        self.assertTrue(doc.file.path.startswith(self._private_tmp))
+
+    def test_the_ministry_notifier_is_called_when_there_is_one(self):
+        import sys
+        import types
+
+        calls = []
+        module = types.ModuleType("ministries.notifications")
+        module.notify_new_document = calls.append
+        with patch.dict(sys.modules, {"ministries.notifications": module}):
+            data = self._post("documents_api_ministry", {
+                "ministry": "choir", "title": "Ноты", "file": self._pdf()}).json()
+        self.assertTrue(data["notified"])
+        self.assertEqual(calls, [MinistryDocument.objects.get()])
+
+    def test_a_dry_run_checks_everything_and_writes_nothing(self):
+        response = self._post("documents_api_ministry", {
+            "ministry": "choir", "title": "Отчёт", "file": self._pdf(), "dry_run": "1"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["would_create"]["title"], "Отчёт")
+        self.assertFalse(MinistryDocument.objects.exists())
+
+    def test_the_same_title_twice_is_a_409(self):
+        self._post("documents_api_ministry", {"ministry": "choir", "title": "Отчёт", "file": self._pdf()})
+        response = self._post("documents_api_ministry", {
+            "ministry": "choir", "title": "отчёт", "file": self._pdf()})
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["existing"]["title"], "Отчёт")
+
+    def test_a_renamed_file_is_refused_by_its_first_bytes(self):
+        response = self._post("documents_api_ministry", {
+            "ministry": "choir", "title": "Отчёт", "file": self._pdf(data=b"MZ not a pdf")})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("does not look like", response.json()["error"])
+        response = self._post("documents_api_ministry", {
+            "ministry": "choir", "title": "Отчёт", "file": self._pdf(name="run.exe")})
+        self.assertEqual(response.status_code, 400)
+
+    @override_settings(DOCUMENTS_API_MAX_UPLOAD_BYTES=10)
+    def test_a_file_too_large_is_a_413(self):
+        response = self._post("documents_api_ministry", {
+            "ministry": "choir", "title": "Отчёт", "file": self._pdf()})
+        self.assertEqual(response.status_code, 413)
+
+    def test_an_unknown_ministry_is_a_404(self):
+        response = self._post("documents_api_ministry", {
+            "ministry": "nobody", "title": "Отчёт", "file": self._pdf()})
+        self.assertEqual(response.status_code, 404)
+
+    def test_a_file_is_attached_to_a_meeting(self):
+        meeting = Meeting.objects.create(title="Заседание", date=date(2026, 10, 11))
+        response = self._post("documents_api_meeting", {
+            "meeting": meeting.pk, "title": "Смета", "file": self._pdf(),
+            "category": "financial"})
+        self.assertEqual(response.status_code, 201)
+        doc = meeting.documents.get()
+        self.assertTrue(doc.council_only)
+        self.assertEqual(doc.category, MeetingDocument.Category.FINANCIAL)
+        self.assertIn(reverse("council:document_download", args=[doc.pk]),
+                      response.json()["document"]["url"])
+
+    def test_a_meeting_is_created_once_per_day(self):
+        day = (timezone.localdate() + timedelta(days=10)).isoformat()
+        response = self.client.post(
+            reverse("council_api:documents_api_meeting_create"),
+            json.dumps({"title": "Заседание", "date": day, "time": "12:00"}),
+            content_type="application/json", **self.auth)
+        self.assertEqual(response.status_code, 201)
+        meeting = Meeting.objects.get()
+        self.assertEqual(meeting.status, Meeting.Status.PLANNED)
+        self.assertEqual(meeting.time, time(12, 0))
+        again = self.client.post(
+            reverse("council_api:documents_api_meeting_create"),
+            json.dumps({"title": "Другое", "date": day}),
+            content_type="application/json", **self.auth)
+        self.assertEqual(again.status_code, 409)
+        self.assertEqual(again.json()["existing"]["id"], meeting.pk)
+
+    def test_a_meeting_in_the_past_or_years_ahead_is_refused(self):
+        url = reverse("council_api:documents_api_meeting_create")
+        for day in (timezone.localdate() - timedelta(days=1),
+                    timezone.localdate() + timedelta(days=3 * 366)):
+            response = self.client.post(url, json.dumps({"title": "З", "date": day.isoformat()}),
+                                        content_type="application/json", **self.auth)
+            self.assertEqual(response.status_code, 400)
+        self.assertFalse(Meeting.objects.exists())
+
+    def test_a_meeting_is_corrected_without_resending_reminders(self):
+        meeting = Meeting.objects.create(title="Заседание", date=timezone.localdate() + timedelta(days=3),
+                                         reminders_sent=[7])
+        new_day = timezone.localdate() + timedelta(days=4)
+        response = self.client.post(
+            reverse("council_api:documents_api_meeting_update", args=[meeting.pk]),
+            json.dumps({"date": new_day.isoformat(), "location": "Трапезная", "time": None}),
+            content_type="application/json", **self.auth)
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(sorted(data["changed"]), ["date", "location"])
+        meeting.refresh_from_db()
+        self.assertEqual(meeting.date, new_day)
+        self.assertEqual(meeting.reminders_sent, [7])
+
+    def test_only_status_date_time_and_location_can_be_corrected(self):
+        meeting = Meeting.objects.create(title="Заседание", date=timezone.localdate())
+        response = self.client.post(
+            reverse("council_api:documents_api_meeting_update", args=[meeting.pk]),
+            json.dumps({"title": "Новое"}), content_type="application/json", **self.auth)
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()["unknown_fields"], ["title"])
+
+    def test_a_report_needs_a_file_or_a_body(self):
+        url_name = "documents_api_report"
+        self.assertEqual(self._post(url_name, {"title": "Пустой"}).status_code, 400)
+        response = self._post(url_name, {"title": "Отчёт казначея", "body": "Строка 1\nСтрока 2",
+                                         "category": "financial", "period": "2026"})
+        self.assertEqual(response.status_code, 201)
+        report = Report.objects.get()
+        self.assertTrue(report.council_only)
+        self.assertTrue(report.is_published)
+        self.assertEqual(report.body, "Строка 1\nСтрока 2")
+        self.assertEqual(self._post(url_name, {"title": "отчёт казначея", "body": "x"}).status_code, 409)
+
+    def test_a_protocol_may_be_text_only_and_linked_to_a_meeting(self):
+        meeting = Meeting.objects.create(title="Заседание", date=date(2026, 9, 13))
+        response = self._post("documents_api_protocol", {
+            "title": "Протокол сентября", "meeting": meeting.pk,
+            "decisions": "Одобрить ремонт.", "council_only": "false"})
+        self.assertEqual(response.status_code, 201)
+        protocol = Protocol.objects.get()
+        self.assertEqual(protocol.meeting, meeting)
+        self.assertFalse(protocol.council_only)
+        self.assertEqual(self._post("documents_api_protocol", {"title": "Пустой"}).status_code, 400)
+        self.assertEqual(self._post("documents_api_protocol", {
+            "title": "Чужой", "meeting": 99999, "body": "x"}).status_code, 404)
+
+
+# ── scheduled commands ────────────────────────────────────────────────────────
+
+@override_settings(SITE_URL="https://parish.example.org")
+class ReminderCommandTests(CouncilTestCase):
+    def setUp(self):
+        self.council = make_user("council", council=True)
+        self.council2 = make_user("council2", council=True)
+        make_user("noaddress", council=True, email="")
+        self.today = timezone.localdate()
+
+    def _run(self, *args):
+        call_command("send_council_reminders", *args, stdout=io.StringIO())
+
+    def test_a_meeting_a_week_away_is_announced_to_the_council_once(self):
+        meeting = Meeting.objects.create(title="Заседание", date=self.today + timedelta(days=7))
+        self._run()
+        self.assertEqual(sorted(m.to[0] for m in mail.outbox),
+                         ["council2@example.org", "council@example.org"])
+        self.assertIn(f"https://parish.example.org/council/meetings/{meeting.pk}/",
+                      mail.outbox[0].body)
+        meeting.refresh_from_db()
+        self.assertEqual(meeting.reminders_sent, [7])
+        self._run()
+        self.assertEqual(len(mail.outbox), 2)
+
+    def test_the_day_before_sends_the_second_reminder(self):
+        Meeting.objects.create(title="Заседание", date=self.today + timedelta(days=1),
+                               reminders_sent=[7])
+        self._run()
+        self.assertEqual(len(mail.outbox), 2)
+
+    def test_cancelled_and_far_meetings_are_left_alone(self):
+        Meeting.objects.create(title="Отменено", date=self.today + timedelta(days=1),
+                               status=Meeting.Status.CANCELLED)
+        Meeting.objects.create(title="Далеко", date=self.today + timedelta(days=20))
+        self._run()
+        self.assertEqual(mail.outbox, [])
+
+    def test_a_task_due_soon_reminds_its_assignee(self):
+        item = ActionItem.objects.create(title="Позвонить подрядчику", assignee=self.council,
+                                         due_date=self.today + timedelta(days=3))
+        ActionItem.objects.create(title="Сделано", assignee=self.council,
+                                  due_date=self.today, status=ActionItem.Status.DONE)
+        self._run()
+        self.assertEqual([m.to for m in mail.outbox], [["council@example.org"]])
+        self.assertIn("Позвонить подрядчику", mail.outbox[0].subject + mail.outbox[0].body)
+        item.refresh_from_db()
+        self.assertEqual(item.reminders_sent, [3])
+
+    def test_a_dry_run_sends_and_records_nothing(self):
+        meeting = Meeting.objects.create(title="Заседание", date=self.today + timedelta(days=7))
+        self._run("--dry-run")
+        self.assertEqual(mail.outbox, [])
+        meeting.refresh_from_db()
+        self.assertEqual(meeting.reminders_sent, [])
+
+
+class CreateCouncilMeetingsTests(CouncilTestCase):
+    def test_second_sundays_are_planned_and_existing_dates_skipped(self):
+        from .management.commands.create_council_meetings import second_sunday
+
+        self.assertEqual(second_sunday(2026, 11), date(2026, 11, 8))
+        first = second_sunday(timezone.localdate().year + 1, 1)
+        Meeting.objects.create(title="Уже есть", date=first)
+        through = date(first.year, 3, 31)
+        call_command("create_council_meetings", "--through", through.isoformat(), stdout=io.StringIO())
+        created = Meeting.objects.exclude(title="Уже есть")
+        self.assertTrue(all(m.date.weekday() == 6 and 8 <= m.date.day <= 14 for m in created))
+        self.assertNotIn(first, [m.date for m in created])
+        self.assertEqual(Meeting.objects.filter(date=first).count(), 1)
+        sample = created.last()
+        self.assertEqual(sample.title, "Заседание приходского совета")
+        self.assertEqual(sample.time, time(12, 0))
+        self.assertIn("Финансовый отчёт", sample.agenda)
+        # Running again changes nothing.
+        before = Meeting.objects.count()
+        call_command("create_council_meetings", "--through", through.isoformat(), stdout=io.StringIO())
+        self.assertEqual(Meeting.objects.count(), before)
+
+
+class ProcessAudioCommandTests(PrivateMediaMixin, CouncilTestCase):
+    def setUp(self):
+        super().setUp()
+        self.meeting = Meeting.objects.create(title="Заседание", date=date(2026, 10, 11))
+
+    def _recording(self, minutes_old=10, **extra):
+        rec = AudioRecording.objects.create(meeting=self.meeting, **extra)
+        AudioRecording.objects.filter(pk=rec.pk).update(
+            created_at=timezone.now() - timedelta(minutes=minutes_old))
+        return rec
+
+    def test_queued_recordings_are_drafted_but_fresh_uploads_wait(self):
+        old = self._recording()
+        fresh = self._recording(minutes_old=0)
+        seen = []
+
+        def fake_process(rec):
+            seen.append((rec.pk, AudioRecording.objects.get(pk=rec.pk).status))
+            return Protocol.objects.create(title="Черновик", meeting=self.meeting)
+
+        with patch("council.management.commands.process_audio.process_recording", fake_process):
+            call_command("process_audio", stdout=io.StringIO())
+        # The row was claimed (marked processing) before the work began.
+        self.assertEqual(seen, [(old.pk, AudioRecording.Status.PROCESSING)])
+        self.assertNotIn(fresh.pk, [pk for pk, _ in seen])
+
+    def test_failed_and_stuck_rows_are_retried_only_when_asked(self):
+        failed = self._recording(status=AudioRecording.Status.FAILED)
+        stuck = self._recording(status=AudioRecording.Status.PROCESSING)
+        process = MagicMock(return_value=Protocol(pk=1))
+        with patch("council.management.commands.process_audio.process_recording", process):
+            call_command("process_audio", stdout=io.StringIO())
+            self.assertEqual(process.call_count, 0)
+            call_command("process_audio", "--retry-failed", "--retry-stuck", stdout=io.StringIO())
+        self.assertEqual(sorted(c.args[0].pk for c in process.call_args_list),
+                         sorted([failed.pk, stuck.pk]))
+
+    def test_an_error_on_one_row_does_not_stop_the_run(self):
+        first = self._recording(minutes_old=20)
+        second = self._recording(minutes_old=10)
+        process = MagicMock(side_effect=[RuntimeError("сбой"), Protocol(pk=1)])
+        out = io.StringIO()
+        with patch("council.management.commands.process_audio.process_recording", process):
+            call_command("process_audio", stdout=out)
+        self.assertEqual([c.args[0].pk for c in process.call_args_list], [first.pk, second.pk])
+        self.assertIn("сбой", out.getvalue())
+
+
+class SyncCouncilAccessTests(CouncilTestCase):
+    def test_groups_are_rebuilt_from_the_requests(self):
+        user = make_user("council", council=True)
+        user.groups.clear()
+        call_command("sync_council_access", stdout=io.StringIO())
+        self.assertTrue(user.groups.filter(name=GROUP_COUNCIL).exists())
+
+
+# ── people: spreadsheet import and ChMeetings ─────────────────────────────────
+
+def people_xlsx(rows):
+    """An in-memory ChMeetings-style export (made-up people only)."""
+    import openpyxl
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.append(["Person Id", "First Name", "Last Name", "Email", "Mobile Phone", "Birthdate", "City"])
+    for row in rows:
+        ws.append(row)
+    buf = io.BytesIO()
+    wb.save(buf)
+    buf.seek(0)
+    buf.name = "people.xlsx"
+    return buf
+
+
+PEOPLE_ROWS = [
+    ["101", "Иван", "Тестов", "ivan@example.org", "555-0101", "1980-05-01", "Тестоград"],
+    ["102", "Мария", "Пробная", "maria@example.org", "", "", ""],
+    ["", "", "", "", "", "", ""],
+    ["101", "Иван", "Тестов", "ivan@example.org", "", "", ""],
+]
+
+
+class PeopleImportTests(CouncilTestCase):
+    def test_the_preview_skips_blanks_duplicates_and_known_addresses(self):
+        from .people_import import preview_people_import
+
+        make_user("known", email="maria@example.org")
+        preview = preview_people_import(people_xlsx(PEOPLE_ROWS))
+        self.assertEqual([p["email"] for p in preview["new_people"]], ["ivan@example.org"])
+        self.assertEqual(preview["skipped"], {"blank": 1, "already_imported": 0,
+                                              "email_exists": 1, "duplicate_in_file": 1})
+
+    def test_a_missing_column_is_reported(self):
+        import openpyxl
+
+        from .people_import import PeopleImportError, preview_people_import
+
+        wb = openpyxl.Workbook()
+        wb.active.append(["First Name", "Email"])
+        buf = io.BytesIO()
+        wb.save(buf)
+        buf.seek(0)
+        with self.assertRaisesMessage(PeopleImportError, "Last Name"):
+            preview_people_import(buf)
+
+    def test_new_accounts_have_no_password_until_one_is_given(self):
+        from .people_import import create_people_from_candidates, preview_people_import
+
+        preview = preview_people_import(people_xlsx(PEOPLE_ROWS))
+        result = create_people_from_candidates(preview["new_people"])
+        self.assertEqual(result["created"], 2)
+        ivan = User.objects.get(email="ivan@example.org")
+        self.assertFalse(ivan.has_usable_password())
+        self.assertEqual(ivan.parish_profile.mobile_phone, "555-0101")
+        self.assertEqual(ivan.parish_profile.birthdate, date(1980, 5, 1))
+        self.assertEqual(ivan.parish_profile.person_id, "101")
+        self.assertFalse(MembershipRequest.objects.filter(user=ivan).exists())
+        # A second run finds them already there.
+        again = create_people_from_candidates(preview["new_people"])
+        self.assertEqual(again["created"], 0)
+        self.assertEqual(again["already_imported"], 2)
+
+    def test_parishioner_access_goes_through_an_approved_request(self):
+        from .people_import import create_people_from_candidates, preview_people_import
+
+        preview = preview_people_import(people_xlsx(PEOPLE_ROWS[:1]))
+        create_people_from_candidates(preview["new_people"], password="Temp-pass-123",
+                                      add_group=GROUP_PARISHIONER)
+        ivan = User.objects.get(email="ivan@example.org")
+        self.assertTrue(ivan.check_password("Temp-pass-123"))
+        req = MembershipRequest.objects.get(user=ivan)
+        self.assertEqual(req.status, MembershipRequest.Status.APPROVED)
+        self.assertFalse(req.is_council_member)
+        self.assertTrue(ivan.groups.filter(name=GROUP_PARISHIONER).exists())
+
+    def test_the_command_reads_a_file_and_honours_dry_run(self):
+        folder = tempfile.mkdtemp(prefix="people-")
+        self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
+        path = Path(folder, "people.xlsx")
+        path.write_bytes(people_xlsx(PEOPLE_ROWS).getvalue())
+        call_command("import_people", str(path), "--dry-run", stdout=io.StringIO())
+        self.assertFalse(ParishProfile.objects.exists())
+        call_command("import_people", str(path), stdout=io.StringIO())
+        self.assertEqual(ParishProfile.objects.count(), 2)
+
+
+class _FakeSession:
+    """Stands in for ``requests.Session``: hands out the queued pages."""
+
+    def __init__(self, *responses):
+        self.responses = list(responses)
+        self.calls = []
+
+    def get(self, url, headers=None, params=None, timeout=None):
+        self.calls.append({"url": url, "headers": headers, "params": params})
+        return self.responses.pop(0)
+
+
+def _page(payload, status=200):
+    response = MagicMock(status_code=status, text=json.dumps(payload))
+    response.json.return_value = payload
+    return response
+
+
+CHM_PEOPLE = [
+    {"Id": 201, "FirstName": "Пётр", "LastName": "Образцов", "Email": "petr@example.org",
+     "Mobile": "555-0201", "Address": {"city": "Тестоград", "zip_code": "00000"}},
+    {"Id": 202, "FirstName": "Ольга", "LastName": "Примерова", "Email": "olga@example.org"},
+]
+
+
+class ChMeetingsTests(CouncilTestCase):
+    def _client(self, *responses, page_size=200):
+        from .chmeetings import ChMeetingsClient
+
+        return ChMeetingsClient(api_key="test-key", base="https://chm.invalid/api/v1",
+                                page_size=page_size, session=_FakeSession(*responses))
+
+    def test_people_are_fetched_with_the_api_key_header(self):
+        client = self._client(_page({"data": CHM_PEOPLE}))
+        people = list(client.fetch_people())
+        self.assertEqual([p["Id"] for p in people], [201, 202])
+        call = client.session.calls[0]
+        self.assertEqual(call["url"], "https://chm.invalid/api/v1/people")
+        self.assertEqual(call["headers"]["ApiKey"], "test-key")
+
+    def test_paging_stops_when_a_page_adds_nothing_new(self):
+        client = self._client(_page(CHM_PEOPLE[:1]), _page(CHM_PEOPLE[:1]), page_size=1)
+        self.assertEqual(len(list(client.fetch_people())), 1)
+        self.assertEqual(len(client.session.calls), 2)
+
+    def test_a_rejected_key_is_a_clear_error(self):
+        from .chmeetings import ChMeetingsError
+
+        client = self._client(_page({}, status=401))
+        with self.assertRaisesMessage(ChMeetingsError, "CHMEETINGS_API_KEY"):
+            list(client.fetch_people())
+
+    @override_settings(CHMEETINGS_API_KEY="")
+    def test_unconfigured_it_refuses_before_any_request(self):
+        from .chmeetings import ChMeetingsClient, ChMeetingsError
+
+        session = _FakeSession()
+        with self.assertRaises(ChMeetingsError):
+            list(ChMeetingsClient(session=session).fetch_people())
+        self.assertEqual(session.calls, [])
+
+    def test_api_records_map_onto_the_profile_fields(self):
+        from .people_import import candidate_from_record
+
+        candidate = candidate_from_record(CHM_PEOPLE[0])
+        self.assertEqual(candidate["person_id"], "201")
+        self.assertEqual(candidate["email"], "petr@example.org")
+        self.assertEqual(candidate["profile"]["mobile_phone"], "555-0201")
+        self.assertEqual(candidate["profile"]["city"], "Тестоград")
+        self.assertEqual(candidate["profile"]["zip_code"], "00000")
+
+    @override_settings(CHMEETINGS_API_KEY="test-key", CHMEETINGS_API_BASE="https://chm.invalid")
+    def test_the_sync_command_creates_parishioners_and_is_idempotent(self):
+        def fetch(self, max_pages=500):
+            yield from CHM_PEOPLE
+
+        with patch("council.chmeetings.ChMeetingsClient.fetch_people", fetch):
+            call_command("sync_chmeetings", "--dry-run", stdout=io.StringIO())
+            self.assertFalse(ParishProfile.objects.exists())
+            call_command("sync_chmeetings", stdout=io.StringIO())
+            self.assertEqual(ParishProfile.objects.count(), 2)
+            petr = User.objects.get(email="petr@example.org")
+            self.assertTrue(petr.groups.filter(name=GROUP_PARISHIONER).exists())
+            self.assertFalse(petr.has_usable_password())
+            call_command("sync_chmeetings", stdout=io.StringIO())
+        self.assertEqual(ParishProfile.objects.count(), 2)
+
+    @override_settings(CHMEETINGS_API_KEY="")
+    def test_the_sync_command_needs_the_key(self):
+        from django.core.management.base import CommandError
+
+        with self.assertRaises(CommandError):
+            call_command("sync_chmeetings", stdout=io.StringIO())
+
+
+# ── admin ─────────────────────────────────────────────────────────────────────
+
+@override_settings(STORAGES={
+    **settings.STORAGES,
+    # The admin's own CSS goes through {% static %}; tests have no manifest.
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+})
+class AdminTests(PrivateMediaMixin, CouncilTestCase):
+    def setUp(self):
+        super().setUp()
+        self.admin = User.objects.create_superuser("root", "root@example.org", None)
+        self.client.force_login(self.admin)
+
+    def test_every_council_model_has_a_russian_admin(self):
+        from django.contrib import admin as django_admin
+
+        for model in (Meeting, Protocol, Report, MeetingDocument, ActionItem, CouncilProject,
+                      GroupMailing, MembershipRequest, AudioRecording, ParishProfile):
+            self.assertIn(model, django_admin.site._registry, model)
+            changelist = reverse(f"admin:council_{model._meta.model_name}_changelist")
+            self.assertEqual(self.client.get(changelist).status_code, 200, changelist)
+            self.assertRegex(str(model._meta.verbose_name_plural), "[а-яА-ЯёЁ]")
+
+    def test_the_people_import_page_previews_then_creates(self):
+        url = reverse("admin:council_parishprofile_import_people")
+        self.assertContains(self.client.get(url), "xlsx")
+        upload = SimpleUploadedFile("people.xlsx", people_xlsx(PEOPLE_ROWS[:2]).getvalue())
+        response = self.client.post(url, {"people_file": upload})
+        self.assertContains(response, "ivan@example.org")
+        self.assertFalse(ParishProfile.objects.exists())
+        # The password is asked on the confirm step and never kept in the session.
+        self.assertNotIn("password", json.dumps(dict(self.client.session)))
+        response = self.client.post(url, {"confirm": "1", "password": ""})
+        self.assertRedirects(response, reverse("admin:council_parishprofile_changelist"))
+        self.assertEqual(ParishProfile.objects.count(), 2)
+
+    def test_the_chmeetings_page_says_when_it_is_not_configured(self):
+        with override_settings(CHMEETINGS_API_KEY=""):
+            response = self.client.get(reverse("admin:council_parishprofile_sync_chmeetings"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "CHMEETINGS_API_KEY")
+
+    def test_approving_from_the_admin_sends_the_letter(self):
+        applicant = make_user("applicant")
+        req = MembershipRequest.objects.create(user=applicant)
+        self.client.post(reverse("admin:council_membershiprequest_changelist"), {
+            "action": "approve_as_parishioner", "_selected_action": [req.pk]})
+        req.refresh_from_db()
+        self.assertEqual(req.status, MembershipRequest.Status.APPROVED)
+        self.assertEqual(mail.outbox[-1].to, ["applicant@example.org"])
+
+    def test_the_recording_action_drafts_minutes(self):
+        meeting = Meeting.objects.create(title="Заседание", date=date(2026, 10, 11))
+        rec = AudioRecording.objects.create(meeting=meeting, transcript="Текст")
+        with patch("council.ai_minutes.process_recording",
+                   return_value=Protocol(pk=1, title="Черновик")) as process:
+            self.client.post(reverse("admin:council_audiorecording_changelist"), {
+                "action": "process_recordings", "_selected_action": [rec.pk]})
+        process.assert_called_once()
