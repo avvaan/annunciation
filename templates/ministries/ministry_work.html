@@ -1,5 +1,5 @@
 {% extends "_portal_shell.html" %}
-{% load i18n ministries_portal %}
+{% load i18n ministries_portal plurals %}
 {% comment %}
 Рабочая страница служения — для тех, кто в нём состоит. Гость видит
 другую: витрину с фотографией и кнопкой «присоединиться». Одна и та же
@@ -22,7 +22,7 @@
     <span class="tag tag--closed">{% include "_icons.html" with icon="lock" %}{% trans "закрытое" %}</span>
   {% endif %}
   {% if is_leader %}<span class="tag tag--soon">{% trans "вы ведёте" %}</span>{% endif %}
-  <span class="phead__count">{% blocktrans count n=member_count %}{{ n }} участник{% plural %}{{ n }} участников{% endblocktrans %}</span>
+  <span class="phead__count">{{ member_count }} {{ member_count|ru_plural:"участник,участника,участников" }}</span>
   <div class="phead__actions">
     {% if is_leader %}<a href="{% url 'ministries:ministry_edit' slug=ministry.slug %}" class="pbtn">{% trans "Страница служения" %}</a>{% endif %}
     {% if membership %}
@@ -82,9 +82,9 @@
       <h2>{% trans "Спонсоры" %}</h2>
       <a href="{% url 'ministries:sponsors' slug=ministry.slug %}" class="link-more">{% trans "Весь список" %}</a>
     </div>
-    <p>{% blocktrans count n=sponsor_count %}В списке {{ n }} спонсор{% plural %}В списке {{ n }} спонсоров{% endblocktrans %}, {% blocktrans with n=sponsor_open_count %}в работе {{ n }}{% endblocktrans %}.</p>
+    <p>{% blocktrans with n=sponsor_count word=sponsor_count|ru_plural:"спонсор,спонсора,спонсоров" %}В списке {{ n }} {{ word }}{% endblocktrans %}, {% blocktrans with n=sponsor_open_count %}в работе {{ n }}{% endblocktrans %}.</p>
     {% if sponsor_follow_ups %}
-      <p class="pnotice">{% blocktrans count n=sponsor_follow_ups|length %}Пора напомнить о себе: {{ n }} спонсор.{% plural %}Пора напомнить о себе: {{ n }} спонсоров.{% endblocktrans %}
+      <p class="pnotice">{% blocktrans with n=sponsor_follow_ups|length word=sponsor_follow_ups|length|ru_plural:"спонсор,спонсора,спонсоров" %}Пора напомнить о себе: {{ n }} {{ word }}.{% endblocktrans %}
         <a href="{% url 'ministries:sponsors' slug=ministry.slug %}?status=follow_up" class="pbtn">{% trans "Показать" %}</a></p>
     {% endif %}
   </section>
@@ -226,7 +226,7 @@
             <span class="prow__sub">{{ t.author|person_name }}</span>
           </a>
           <span class="prow__meta">
-            <span class="prow__who">{% blocktrans count n=t.n_comments %}{{ n }} ответ{% plural %}{{ n }} ответов{% endblocktrans %}</span>
+            <span class="prow__who">{{ t.n_comments }} {{ t.n_comments|ru_plural:"ответ,ответа,ответов" }}</span>
             <span class="prow__date">{{ t.created_at|date:"d.m.Y" }}</span>
           </span>
         </li>

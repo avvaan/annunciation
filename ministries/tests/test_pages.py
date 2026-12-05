@@ -88,6 +88,8 @@ class PortalPagesTests(MinistryTestCase):
                          200)
         self.assertEqual(self.client.get(reverse("ministries:photo", args=[self.photo.pk])).status_code, 200)
         self.assertEqual(g.events.count(), 1)
+        # Russian has three plural forms: 2 участника, not "2 участников".
+        self.assertContains(self.client.get(reverse("ministries:ministry_detail", args=[slug])), "2 участника")
 
     def test_the_special_ministries(self):
         self.client.force_login(self.leader)

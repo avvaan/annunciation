@@ -1,4 +1,4 @@
-{% load i18n ministries_portal %}
+{% load i18n ministries_portal plurals %}
 {% comment %}
 Очередь дежурных трапезы — один и тот же фрагмент на странице служения и на
 открытой странице «Трапеза после Литургии». Разница только в том, сколько
@@ -42,7 +42,7 @@
     <input type="hidden" name="next" value="{{ next_url }}">
     <input type="hidden" name="fill" value="{{ weeks_ahead }}">
     <span><strong>{% trans "В этом круге все уже дежурили." %}</strong>
-      {% blocktrans count n=empty_weeks %}{{ n }} воскресенье ещё пустое.{% plural %}{{ n }} воскресений ещё пустые.{% endblocktrans %}</span>
+      {{ empty_weeks }} {{ empty_weeks|ru_plural:"воскресенье ещё пустое,воскресенья ещё пустые,воскресений ещё пустые" }}.</span>
     <button type="submit" class="pbtn pbtn--primary">{% trans "Начать новый круг и заполнить" %}</button>
   </form>
   {% endif %}
@@ -215,7 +215,7 @@
         {% endif %}
         {% if pool_unavailable %}
           <details class="mfold">
-            <summary>{% blocktrans count n=pool_unavailable|length %}{{ n }} уже стоит или на паузе{% plural %}{{ n }} уже стоят или на паузе{% endblocktrans %}</summary>
+            <summary>{{ pool_unavailable|length }} {{ pool_unavailable|length|ru_plural:"уже стоит или на паузе,уже стоят или на паузе,уже стоят или на паузе" }}</summary>
             <div class="mrota-chips">
               {% for v in pool_unavailable %}
                 <span class="mrota-chip mrota-chip--off" aria-disabled="true">{{ v.display_name }}{% if not v.is_active %} <small>{% trans "пауза" %}</small>{% elif v.scheduled_on %} <small>{{ v.scheduled_on|date:"j.m" }}</small>{% else %} <small>{% trans "отдежурил(а)" %}</small>{% endif %}</span>
@@ -345,7 +345,7 @@
   <section class="mrota-section">
     <details class="mfold"{% if not can_see_contacts %} open{% endif %}>
       <summary><strong>{% trans "Что делают дежурные" %}</strong>
-        <span class="mrota-muted">{% blocktrans count n=people_per_sunday %}В воскресенье после Литургии дежурит {{ n }} человек.{% plural %}В воскресенье после Литургии дежурят {{ n }} человек.{% endblocktrans %}</span></summary>
+        <span class="mrota-muted">{% blocktrans with n=people_per_sunday word=people_per_sunday|ru_plural:"человек дежурит,человека дежурят,человек дежурят" %}В воскресенье после Литургии {{ n }} {{ word }}.{% endblocktrans %}</span></summary>
       <ol class="mlist">{% for duty in duties %}<li>{{ duty }}</li>{% endfor %}</ol>
       <p class="mhelp">{% trans "Постные недели отмечены, с короткой подсказкой, что можно принести. Даты — по старому стилю." %}</p>
     </details>

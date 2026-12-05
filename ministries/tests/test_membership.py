@@ -1,7 +1,9 @@
 """Joining, approving, adding, promoting, removing; the members page; editing."""
 
+from django.conf import settings
 from django.core import mail
 from django.urls import reverse
+from django.utils import translation
 
 from ministries.models import Ministry, MinistryMembership
 
@@ -97,6 +99,9 @@ class MinistryEditTests(MinistryTestCase):
         add_leader(self.ministry, self.leader)
 
     def test_the_leader_edits_the_page_in_russian_even_from_the_english_site(self):
+        # A request under /en/ leaves English active in this thread; put the
+        # site language back so the tests after this one reverse Russian URLs.
+        self.addCleanup(translation.activate, settings.LANGUAGE_CODE)
         self.client.force_login(self.leader)
         response = self.client.post("/en" + reverse("ministries:ministry_edit", args=[self.ministry.slug]), {
             "description": "Помогаем больным.", "announcement": "", "publish_photos": "on"})

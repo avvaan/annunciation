@@ -1,4 +1,4 @@
-{% load i18n ministries_portal %}
+{% load i18n ministries_portal plurals %}
 {% comment %}
 Строка дела служения (поручение совета с указанным служением). Флажок
 слева закрывает дело; метка появляется, только когда со сроком что-то
@@ -29,7 +29,7 @@
     {% if t.is_overdue %}
       <span class="tag tag--overdue">{% trans "просрочено" %}</span>
     {% elif t.is_due_soon %}
-      <span class="tag tag--soon">{% if t.days_left == 0 %}{% trans "сегодня" %}{% else %}{% blocktrans count n=t.days_left %}{{ n }} день{% plural %}{{ n }} дн.{% endblocktrans %}{% endif %}</span>
+      <span class="tag tag--soon">{% if t.days_left == 0 %}{% trans "сегодня" %}{% else %}{{ t.days_left }} {{ t.days_left|ru_plural:"день,дня,дней" }}{% endif %}</span>
     {% endif %}
     {% if show_assignee and t.assignee %}<span class="prow__who">{{ t.assignee|person_name }}</span>{% endif %}
     <span class="prow__date">{% if t.due_date %}{{ t.due_date|date:"d.m.Y" }}{% else %}—{% endif %}</span>

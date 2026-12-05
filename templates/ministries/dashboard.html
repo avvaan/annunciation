@@ -1,5 +1,5 @@
 {% extends "ministries/_portal.html" %}
-{% load i18n ministries_portal %}
+{% load i18n ministries_portal plurals %}
 {% comment %}
 Первая страница портала после входа. Сначала то, ради чего сюда заходят:
 какой сегодня день и что за мной числится. Список всех служений — в
@@ -16,7 +16,7 @@
 
 {% if can_approve and pending_signups %}
   <p class="pnotice">
-    <strong>{% blocktrans count n=pending_signups %}{{ n }} новая регистрация ждёт одобрения.{% plural %}{{ n }} новых регистраций ждут одобрения.{% endblocktrans %}</strong>
+    <strong>{% blocktrans with n=pending_signups word=pending_signups|ru_plural:"новая регистрация ждёт,новые регистрации ждут,новых регистраций ждут" %}{{ n }} {{ word }} одобрения.{% endblocktrans %}</strong>
     <a href="{% url 'ministries:account_approvals' %}" class="pbtn pbtn--primary">{% trans "Рассмотреть" %}</a>
   </p>
 {% endif %}
@@ -83,7 +83,7 @@
           <a class="prow__title" href="{% url 'ministries:ministry_detail' slug=row.ministry.slug %}">{{ row.ministry.name }}
             {% if row.membership and row.membership.status == "pending" %}<span class="prow__sub">{% trans "заявка на рассмотрении" %}</span>{% endif %}</a>
           <span class="prow__meta">
-            {% if row.pending %}<a class="tag tag--soon" href="{% url 'ministries:ministry_members' slug=row.ministry.slug %}">{% blocktrans count n=row.pending %}{{ n }} заявка{% plural %}{{ n }} заявки{% endblocktrans %}</a>{% endif %}
+            {% if row.pending %}<a class="tag tag--soon" href="{% url 'ministries:ministry_members' slug=row.ministry.slug %}">{{ row.pending }} {{ row.pending|ru_plural:"заявка,заявки,заявок" }}</a>{% endif %}
             {% if row.membership.role == "leader" or not row.membership %}<span class="tag">{% trans "ведёте" %}</span>{% endif %}
           </span>
         </li>
@@ -100,7 +100,7 @@
   {% if is_council %}
   <section class="ppanel mcouncil">
     <div class="psection__head"><h2>{% trans "Совет прихода" %}</h2></div>
-    <p>{% blocktrans count n=council_open_tasks %}{{ n }} поручение совета в работе.{% plural %}{{ n }} поручений совета в работе.{% endblocktrans %}</p>
+    <p>{% blocktrans with n=council_open_tasks word=council_open_tasks|ru_plural:"поручение,поручения,поручений" %}{{ n }} {{ word }} совета в работе.{% endblocktrans %}</p>
     <p class="ppanel__actions">
       <a href="{% url 'council:dashboard' %}" class="pbtn pbtn--primary">{% trans "Сводка совета" %}</a>
       <a href="{% url 'council:task_list' %}" class="pbtn">{% trans "Поручения" %}</a>

@@ -4130,3 +4130,2964 @@ msgid "Ничего не ждёт: записки, письма, обращен�
 msgstr ""
 "Nothing is waiting: notes, messages, inquiries and requests are all dealt "
 "with."
+
+#: ministries/account_views.py:89
+#, python-format
+msgid "%(name)s теперь может войти."
+msgstr "%(name)s can now sign in."
+
+#: ministries/account_views.py:100
+msgid "Заявка отклонена, учётная запись удалена."
+msgstr "Request declined; the account has been deleted."
+
+#: ministries/account_views.py:116
+msgid "Профиль сохранён."
+msgstr "Profile saved."
+
+#: ministries/account_views.py:131
+msgid "Настройки уведомлений сохранены."
+msgstr "Notification settings saved."
+
+#: ministries/care_views.py:75
+msgid "Выберите правильную дату."
+msgstr "Choose a valid date."
+
+#: ministries/care_views.py:82
+#, python-format
+msgid "Выходные %(day)s открыты — отметьте, кто был."
+msgstr "The weekend of %(day)s is open: mark who came."
+
+#: ministries/care_views.py:85
+#, python-format
+msgid "Выходные %(day)s уже есть — открываем."
+msgstr "The weekend of %(day)s already exists; opening it."
+
+#: ministries/care_views.py:96
+msgid "Отмечать посещаемость могут участники служения."
+msgstr "Only members of the ministry can take attendance."
+
+#: ministries/care_views.py:109
+#, python-format
+msgid "Сохранено: на этих выходных было %(n)d."
+msgstr "Saved: %(n)d came this weekend."
+
+#: ministries/care_views.py:132
+#, python-format
+msgid "Выходные %(day)s удалены."
+msgstr "The weekend of %(day)s has been deleted."
+
+#: ministries/care_views.py:149
+#, python-format
+msgid "%(name)s — в списке оглашаемых."
+msgstr "%(name)s is now on the catechumen list."
+
+#: ministries/care_views.py:170 ministries/care_views.py:434
+#: ministries/schedule_views.py:352
+#, python-format
+msgid "%(name)s — сохранено."
+msgstr "%(name)s: saved."
+
+#: ministries/care_views.py:182
+msgid "Запись удалена."
+msgstr "Entry deleted."
+
+#: ministries/care_views.py:202
+#, python-format
+msgid "%(name)s уже в списке оглашаемых."
+msgstr "%(name)s is already on the catechumen list."
+
+#: ministries/care_views.py:205
+#, python-format
+msgid "%(name)s принят(а) в оглашаемые."
+msgstr "%(name)s has been received as a catechumen."
+
+#: ministries/care_views.py:306
+msgid "Список спонсоров видят участники служения."
+msgstr "The sponsor list is for members of the ministry."
+
+#: ministries/care_views.py:315
+#, python-format
+msgid "%(name)s — в списке."
+msgstr "%(name)s is on the list."
+
+#: ministries/care_views.py:351 templates/ministries/sponsors.html:17
+msgid "Пора напомнить"
+msgstr "Time to follow up"
+
+#: ministries/care_views.py:381
+msgid "Импортировать спонсоров может руководитель служения."
+msgstr "Only the ministry leader can import sponsors."
+
+#: ministries/care_views.py:388
+msgid "Импортировать нечего — загрузите файл ещё раз."
+msgstr "Nothing to import: upload the file again."
+
+#: ministries/care_views.py:396
+#, python-format
+msgid "Добавлено спонсоров: %(n)d."
+msgstr "Sponsors added: %(n)d."
+
+#: ministries/care_views.py:398
+#, python-format
+msgid "Дополнено уже бывших в списке: %(n)d."
+msgstr "Existing entries filled in: %(n)d."
+
+#: ministries/care_views.py:428
+msgid "Изменить запись может руководитель служения."
+msgstr "Only the ministry leader can edit this entry."
+
+#: ministries/care_views.py:453
+#, python-format
+msgid "%(name)s удалён(а) из списка."
+msgstr "%(name)s has been removed from the list."
+
+#: ministries/care_views.py:483
+#, python-format
+msgid "Разговор с «%(name)s» записан."
+msgstr "Conversation with “%(name)s” logged."
+
+#: ministries/care_views.py:485
+#, python-format
+msgid "Запись не сохранена: %(why)s"
+msgstr "Entry not saved: %(why)s"
+
+#: ministries/forms.py:65
+msgid "Не удалось обработать запрос."
+msgstr "The request could not be processed."
+
+#: ministries/forms.py:74
+msgid "Страница была открыта слишком долго. Обновите её и попробуйте снова."
+msgstr "The page was open too long. Refresh it and try again."
+
+#: ministries/forms.py:77
+msgid "Не удалось проверить форму. Обновите страницу и попробуйте снова."
+msgstr "The form could not be verified. Refresh the page and try again."
+
+#: ministries/forms.py:105
+msgid "Учётная запись с таким e-mail уже есть. Попробуйте войти."
+msgstr "An account with this e-mail already exists. Try signing in."
+
+#: ministries/forms.py:133
+msgid ""
+"Ваша учётная запись ещё ждёт одобрения. Мы напишем вам, как только её "
+"одобрят."
+msgstr ""
+"Your account is still awaiting approval. We will write to you as soon as it "
+"is approved."
+
+#: ministries/forms.py:143
+msgid "Связь с приходом"
+msgstr "Connection to the parish"
+
+#: ministries/forms.py:144
+msgid "Например: прихожанин с 2015 года, пою в хоре."
+msgstr "For example: parishioner since 2015, I sing in the choir."
+
+#: ministries/forms.py:160
+msgid "Этот e-mail уже указан в другой учётной записи."
+msgstr "This e-mail is already used by another account."
+
+#: ministries/forms.py:169
+msgid "Письма служений"
+msgstr "Ministry e-mails"
+
+#: ministries/forms.py:251 ministries/forms.py:262
+msgid "Вложения"
+msgstr "Attachments"
+
+#: ministries/forms.py:252
+msgid "Можно несколько файлов, до 25 МБ каждый."
+msgstr "You can add several files, up to 25 MB each."
+
+#: ministries/forms.py:299 ministries/forms.py:301
+msgid "…или имя текстом"
+msgstr "…or a name as text"
+
+#: ministries/forms.py:313
+msgid "Дежурные 1–2"
+msgstr "On duty 1–2"
+
+#: ministries/forms.py:314
+msgid "Дежурные 3–4"
+msgstr "On duty 3–4"
+
+#: ministries/forms.py:326
+msgid "Дата (суббота)"
+msgstr "Date (Saturday)"
+
+#: ministries/forms.py:331 templates/ministries/_schedule_section.html:38
+#: templates/ministries/schedule_form.html:19
+msgid "Катехизатор"
+msgstr "Catechist"
+
+#: ministries/forms.py:331
+msgid "Тема занятия"
+msgstr "Class topic"
+
+#: ministries/forms.py:338
+msgid "Выберите катехизатора"
+msgstr "Choose a catechist"
+
+#: ministries/forms.py:350
+msgid "Выберите субботу"
+msgstr "Choose a Saturday"
+
+#: ministries/forms.py:355
+msgid "— занято"
+msgstr "(taken)"
+
+#: ministries/forms.py:363
+msgid "Выберите субботу из списка."
+msgstr "Choose a Saturday from the list."
+
+#: ministries/forms.py:365
+msgid "Занятия проходят по субботам."
+msgstr "Classes are held on Saturdays."
+
+#: ministries/forms.py:367
+msgid "Эта суббота уже занята — выберите другую."
+msgstr "This Saturday is already taken: choose another."
+
+#: ministries/forms.py:379
+msgid "Объявление"
+msgstr "Announcement"
+
+#: ministries/forms.py:379
+msgid "Закрытое служение"
+msgstr "Closed ministry"
+
+#: ministries/forms.py:380
+msgid "Делиться фотографиями в галерее сайта"
+msgstr "Share photos in the parish gallery"
+
+#: ministries/forms.py:383
+msgid ""
+"Открытые фотографии служения попадают в его альбом в фотогалерее сайта. "
+"Закрытое служение не публикует ничего."
+msgstr ""
+"The ministry's open photos go into its album in the parish photo gallery. A "
+"closed ministry publishes nothing."
+
+#: ministries/forms.py:389
+msgid "Короткое объявление вверху страницы (необязательно)"
+msgstr "A short announcement at the top of the page (optional)"
+
+#: ministries/forms.py:410 ministries/forms.py:471
+msgid "Срок"
+msgstr "Due"
+
+#: ministries/forms.py:424
+msgid "Файл слишком большой (не больше 50 МБ)."
+msgstr "The file is too large (50 MB at most)."
+
+#: ministries/forms.py:432
+msgid "Раздел"
+msgstr "Section"
+
+#: ministries/forms.py:432 ministries/forms.py:442
+msgid "Файл"
+msgstr "File"
+
+#: ministries/forms.py:433 ministries/forms.py:442
+msgid "Кому видно"
+msgstr "Visible to"
+
+#: ministries/forms.py:434
+msgid "Коротко (необязательно)"
+msgstr "Summary (optional)"
+
+#: ministries/forms.py:441
+msgid "Период"
+msgstr "Period"
+
+#: ministries/forms.py:449
+msgid "Человек"
+msgstr "Person"
+
+#: ministries/forms.py:451
+msgid "Роль"
+msgstr "Role"
+
+#: ministries/forms.py:466
+msgid "Кому"
+msgstr "Assign to"
+
+#: ministries/forms.py:471
+msgid "Дело"
+msgstr "Task"
+
+#: ministries/forms.py:472
+msgid "Проект (необязательно)"
+msgstr "Project (optional)"
+
+#: ministries/forms.py:492
+msgid "Учётная запись (необязательно)"
+msgstr "Account (optional)"
+
+#: ministries/forms.py:492
+msgid "С кем / пожелания"
+msgstr "Paired with / preferences"
+
+#: ministries/forms.py:493 templates/ministries/_coffee_rota.html:99
+msgid "В очереди"
+msgstr "In the queue"
+
+#: ministries/forms.py:493
+msgid "Порядок в очереди"
+msgstr "Place in the queue"
+
+#: ministries/forms.py:495 ministries/forms.py:549
+msgid "Имя и фамилия"
+msgstr "Full name"
+
+#: ministries/forms.py:497 ministries/forms.py:551
+msgid "E-mail (необязательно)"
+msgstr "E-mail (optional)"
+
+#: ministries/forms.py:498
+msgid "Вместе с… / предпочитает… (необязательно)"
+msgstr "Together with… / prefers… (optional)"
+
+#: ministries/forms.py:518
+msgid "Укажите имя или выберите учётную запись добровольца."
+msgstr "Enter a name or choose the volunteer's account."
+
+#: ministries/forms.py:520
+msgid "Укажите имя."
+msgstr "Enter a name."
+
+#: ministries/forms.py:527
+#, python-format
+msgid "%(name)s уже есть в списке добровольцев."
+msgstr "%(name)s is already on the volunteer list."
+
+#: ministries/forms.py:537 templates/ministries/_coffee_rota.html:302
+msgid "Постная седмица"
+msgstr "Fasting week"
+
+#: ministries/forms.py:538 templates/ministries/_coffee_rota.html:304
+msgid "Что можно принести"
+msgstr "What to bring"
+
+#: ministries/forms.py:538 templates/ministries/_coffee_rota.html:305
+msgid "Заголовок (англ.)"
+msgstr "Heading (English)"
+
+#: ministries/forms.py:539 templates/ministries/_coffee_rota.html:306
+msgid "Что можно принести (англ.)"
+msgstr "What to bring (English)"
+
+#: ministries/forms.py:548 ministries/forms.py:564
+msgid "Оглашаемый с"
+msgstr "Catechumen since"
+
+#: ministries/forms.py:548 ministries/forms.py:565
+#: templates/ministries/sponsors.html:66
+msgid "Заметки"
+msgstr "Notes"
+
+#: ministries/forms.py:557
+msgid "Наставник"
+msgstr "Mentor"
+
+#: ministries/forms.py:558
+msgid "Не назначен"
+msgstr "Not assigned"
+
+#: ministries/forms.py:559
+msgid "Крещён(а)"
+msgstr "Baptized"
+
+#: ministries/forms.py:565
+msgid "Дата Крещения"
+msgstr "Date of Baptism"
+
+#: ministries/forms.py:591
+msgid ""
+"Можно выбрать сразу несколько. JPEG, PNG, GIF или WebP, до 25 МБ каждая."
+msgstr ""
+"You can choose several at once. JPEG, PNG, GIF or WebP, up to 25 MB each."
+
+#: ministries/forms.py:594
+msgid "Одна на все фотографии, загружаемые сейчас."
+msgstr "One caption for all the photos being uploaded now."
+
+#: ministries/forms.py:595
+msgid "Показывать гостям на странице служения"
+msgstr "Show to guests on the ministry page"
+
+#: ministries/forms.py:610
+#, python-format
+msgid "«%(name)s» больше 25 МБ."
+msgstr "“%(name)s” is larger than 25 MB."
+
+#: ministries/forms.py:628
+msgid "Кто ведёт"
+msgstr "Lead"
+
+#: ministries/forms.py:628
+msgid "Пока никто"
+msgstr "No one yet"
+
+#: ministries/forms.py:667
+msgid "Кто связывался"
+msgstr "Contacted by"
+
+#: ministries/forms.py:667
+msgid "— другой человек —"
+msgstr "(someone else)"
+
+#: ministries/forms.py:669
+msgid "Что теперь"
+msgstr "What now"
+
+#: ministries/forms.py:670
+msgid "Вернуться к разговору"
+msgstr "Follow up on"
+
+#: ministries/forms.py:693
+msgid "Напишите, чем закончился разговор, — в этом смысл записи."
+msgstr "Write how the conversation ended: that is the point of the entry."
+
+#: ministries/forms.py:700
+msgid "Укажите, кто связывался: выберите из списка или впишите имя."
+msgstr "Say who made contact: choose from the list or type a name."
+
+#: ministries/forms.py:705
+msgid "Файл CSV"
+msgstr "CSV file"
+
+#: ministries/forms.py:712
+msgid ""
+"Файл больше 5 МБ — вряд ли это список спонсоров. Сохраните в CSV только "
+"нужный лист."
+msgstr ""
+"The file is larger than 5 MB, so it is unlikely to be a sponsor list. Save "
+"only the sheet you need as CSV."
+
+#: ministries/forms.py:715
+msgid ""
+"Сначала сохраните таблицу как CSV: в Excel или Numbers — «Сохранить как» → "
+"CSV. Файл .xlsx здесь не читается."
+msgstr ""
+"First save the spreadsheet as CSV: in Excel or Numbers, “Save As” → CSV. An "
+".xlsx file cannot be read here."
+
+#: ministries/manage_views.py:86
+#, python-format
+msgid "Событие «%(title)s» добавлено."
+msgstr "Event “%(title)s” added."
+
+#: ministries/manage_views.py:90
+msgid "Служение закрытое: событие увидят только участники."
+msgstr "This is a closed ministry: only members will see the event."
+
+#: ministries/manage_views.py:91
+msgid "Событие появится в списке событий на сайте и на странице служения."
+msgstr ""
+"The event will appear in the events list on the website and on the ministry "
+"page."
+
+#: ministries/manage_views.py:92
+msgid "Новое событие"
+msgstr "New event"
+
+#: ministries/manage_views.py:106
+msgid "Событие сохранено."
+msgstr "Event saved."
+
+#: ministries/manage_views.py:110
+msgid "Изменить событие"
+msgstr "Edit event"
+
+#: ministries/manage_views.py:119
+msgid "Событие удалено."
+msgstr "Event deleted."
+
+#: ministries/manage_views.py:175
+#, python-format
+msgid "%(name)s добавлен(а) как со-руководитель."
+msgstr "%(name)s has been added as a co-leader."
+
+#: ministries/manage_views.py:176
+#, python-format
+msgid "%(name)s добавлен(а) в служение."
+msgstr "%(name)s has been added to the ministry."
+
+#: ministries/manage_views.py:196
+#, python-format
+msgid "%(name)s больше не в служении."
+msgstr "%(name)s is no longer in the ministry."
+
+#: ministries/manage_views.py:208
+#, python-format
+msgid "%(name)s теперь со-руководитель."
+msgstr "%(name)s is now a co-leader."
+
+#: ministries/manage_views.py:219
+#, python-format
+msgid "%(name)s снова участник."
+msgstr "%(name)s is a member again."
+
+#: ministries/manage_views.py:234
+msgid "Страница служения обновлена."
+msgstr "Ministry page updated."
+
+#: ministries/manage_views.py:238 templates/ministries/ministry_work.html:27
+msgid "Страница служения"
+msgstr "Ministry page"
+
+#: ministries/manage_views.py:239
+msgid "Описание и фотографию видят гости; объявление — все, вверху страницы."
+msgstr ""
+"Guests see the description and the photo; everyone sees the announcement at "
+"the top of the page."
+
+#: ministries/manage_views.py:256
+#, python-format
+msgid "Проект «%(title)s» добавлен."
+msgstr "Project “%(title)s” added."
+
+#: ministries/manage_views.py:260
+msgid "Новый проект"
+msgstr "New project"
+
+#: ministries/manage_views.py:270
+msgid "Проект удалён."
+msgstr "Project deleted."
+
+#: ministries/manage_views.py:289
+#, python-format
+msgid "«%(title)s» загружен."
+msgstr "“%(title)s” uploaded."
+
+#: ministries/manage_views.py:293
+msgid "Новый документ"
+msgstr "New document"
+
+#: ministries/manage_views.py:294
+msgid "Файлы хранятся закрыто и выдаются только тем, кому видны."
+msgstr ""
+"Files are stored privately and given only to those allowed to see them."
+
+#: ministries/manage_views.py:306
+#, python-format
+msgid "«%(title)s» удалён."
+msgstr "“%(title)s” deleted."
+
+#: ministries/manage_views.py:323
+#, python-format
+msgid "Отчёт «%(title)s» опубликован."
+msgstr "Report “%(title)s” published."
+
+#: ministries/manage_views.py:328
+msgid "Опубликовать"
+msgstr "Publish"
+
+#: ministries/manage_views.py:353
+#, python-format
+msgid "Отчёт «%(title)s» удалён."
+msgstr "Report “%(title)s” deleted."
+
+#: ministries/manage_views.py:369
+msgid "Тема удалена."
+msgstr "Topic deleted."
+
+#: ministries/manage_views.py:384
+msgid "Ответ удалён."
+msgstr "Reply deleted."
+
+#: ministries/manage_views.py:405
+msgid "Вступите в служение, чтобы оставить заявку."
+msgstr "Join the ministry to make a request."
+
+#: ministries/manage_views.py:415
+msgid "Заявка передана руководителям служения."
+msgstr "The request has been passed to the ministry leaders."
+
+#: ministries/manage_views.py:429
+msgid "Заявка удалена."
+msgstr "Request deleted."
+
+#: ministries/manage_views.py:447
+#, python-format
+msgid "Дело «%(title)s» поручено."
+msgstr "Task “%(title)s” assigned."
+
+#: ministries/manage_views.py:451
+msgid "Новое дело"
+msgstr "New task"
+
+#: ministries/manage_views.py:452
+msgid "Дело появится у исполнителя в «Моих делах», ему придёт письмо."
+msgstr ""
+"The task will appear under the assignee's “My tasks”, and they will get an "
+"e-mail."
+
+#: ministries/manage_views.py:453 templates/ministries/ministry_work.html:97
+msgid "Поручить"
+msgstr "Assign"
+
+#: ministries/manage_views.py:486
+msgid "Дело удалено."
+msgstr "Task deleted."
+
+#: ministries/manage_views.py:500
+msgid "Вступите в служение, чтобы добавлять фотографии."
+msgstr "Join the ministry to add photos."
+
+#: ministries/manage_views.py:505
+#, python-format
+msgid "Добавлено фотографий: %(n)d."
+msgstr "Photos added: %(n)d."
+
+#: ministries/manage_views.py:547
+msgid "Фотографию теперь видят гости."
+msgstr "Guests can now see this photo."
+
+#: ministries/manage_views.py:548
+msgid "Фотографию теперь видят только участники."
+msgstr "Only members can now see this photo."
+
+#: ministries/manage_views.py:561
+msgid "Фотография удалена."
+msgstr "Photo deleted."
+
+#: ministries/models.py:520
+msgid "Все уведомления служений, в которых я состою"
+msgstr "All notifications from the ministries I belong to"
+
+#: ministries/models.py:521
+msgid "Только обсуждения, в которых я участвую"
+msgstr "Only discussions I take part in"
+
+#: ministries/models.py:522
+msgid "Не присылать уведомления служений"
+msgstr "No ministry notifications"
+
+#: ministries/models.py:555
+msgid "Обязанность"
+msgstr "Duty"
+
+#: ministries/models.py:556
+msgid "Пункт памятки"
+msgstr "Checklist item"
+
+#: ministries/models.py:628
+msgid "Без имени"
+msgstr "No name"
+
+#: ministries/models.py:847
+msgid "Новое обращение"
+msgstr "New inquiry"
+
+#: ministries/models.py:849
+msgid "Принят(а) в оглашаемые"
+msgstr "Received as a catechumen"
+
+#: ministries/models.py:923
+msgid "Связались — ждём ответа"
+msgstr "Contacted, awaiting a reply"
+
+#: ministries/models.py:924
+msgid "Идёт разговор"
+msgstr "In talks"
+
+#: ministries/models.py:925
+msgid "Обещали"
+msgstr "Committed"
+
+#: ministries/models.py:926 templates/ministries/sponsors.html:16
+#: templates/ministries/sponsors.html:62
+msgid "Получено"
+msgstr "Received"
+
+#: ministries/models.py:927
+msgid "Отказ"
+msgstr "Declined"
+
+#: ministries/models.py:928
+msgid "Нет ответа"
+msgstr "No response"
+
+#: ministries/models.py:941
+msgid "Бизнес / магазин"
+msgstr "Business / shop"
+
+#: ministries/models.py:942
+msgid "Ресторан / еда"
+msgstr "Restaurant / food"
+
+#: ministries/models.py:943
+msgid "Профессиональные услуги"
+msgstr "Professional services"
+
+#: ministries/models.py:944
+msgid "СМИ / печать"
+msgstr "Media / print"
+
+#: ministries/models.py:945
+msgid "Прихожанин / частное лицо"
+msgstr "Parishioner / individual"
+
+#: ministries/models.py:946
+msgid "Церковная или общественная организация"
+msgstr "Church or community organization"
+
+#: ministries/models.py:958
+msgid "Пока не решено"
+msgstr "Undecided"
+
+#: ministries/models.py:959
+msgid "Генеральный спонсор"
+msgstr "Title sponsor"
+
+#: ministries/models.py:960
+msgid "Золотой"
+msgstr "Gold"
+
+#: ministries/models.py:961
+msgid "Серебряный"
+msgstr "Silver"
+
+#: ministries/models.py:962
+msgid "Бронзовый"
+msgstr "Bronze"
+
+#: ministries/models.py:963
+msgid "Натурой (товары или услуги)"
+msgstr "In kind (goods or services)"
+
+#: ministries/models.py:964
+msgid "Только реклама в программке"
+msgstr "Program advertisement only"
+
+#: ministries/models.py:1053
+msgid "Звонок"
+msgstr "Phone call"
+
+#: ministries/models.py:1055
+msgid "Лично"
+msgstr "In person"
+
+#: ministries/models.py:1056
+msgid "Письмо"
+msgstr "E-mail"
+
+#: ministries/models.py:1057
+msgid "Сообщение / соцсети"
+msgstr "Message / social media"
+
+#: ministries/models.py:1091 ministries/notify.py:82
+msgid "Кто-то"
+msgstr "Someone"
+
+#: ministries/notify.py:88
+#, python-brace-format
+msgid ""
+"Во Христе,\n"
+"{parish}"
+msgstr ""
+"In Christ,\n"
+"{parish}"
+
+#: ministries/notify.py:88
+msgid "Во Христе"
+msgstr "In Christ"
+
+#: ministries/notify.py:158
+#, python-brace-format
+msgid ""
+"{who} просит принять его (её) в служение «{ministry}».\n"
+"\n"
+"E-mail: {email}\n"
+"Сообщение: {note}\n"
+"\n"
+"Принять или отклонить заявку можно здесь:\n"
+"{url}\n"
+msgstr ""
+"{who} asks to join the ministry “{ministry}”.\n"
+"\n"
+"E-mail: {email}\n"
+"Message: {note}\n"
+"\n"
+"You can accept or decline the request here:\n"
+"{url}\n"
+
+#: ministries/notify.py:163
+#, python-brace-format
+msgid "Заявка в служение — {ministry}"
+msgstr "Request to join — {ministry}"
+
+#: ministries/notify.py:172
+#, python-brace-format
+msgid ""
+"{who} начал(а) обсуждение «{title}» в служении «{ministry}».\n"
+"\n"
+"{body}\n"
+"\n"
+"Читать и отвечать:\n"
+"{url}\n"
+msgstr ""
+"{who} started the discussion “{title}” in the ministry “{ministry}”.\n"
+"\n"
+"{body}\n"
+"\n"
+"Read and reply:\n"
+"{url}\n"
+
+#: ministries/notify.py:176
+#, python-brace-format
+msgid "Новая тема — {ministry}"
+msgstr "New topic — {ministry}"
+
+#: ministries/notify.py:190
+#, python-brace-format
+msgid ""
+"{who} ответил(а) в обсуждении «{title}» ({ministry}).\n"
+"\n"
+"{body}\n"
+"\n"
+"Читать и отвечать:\n"
+"{url}\n"
+msgstr ""
+"{who} replied in the discussion “{title}” ({ministry}).\n"
+"\n"
+"{body}\n"
+"\n"
+"Read and reply:\n"
+"{url}\n"
+
+#: ministries/notify.py:195
+#, python-brace-format
+msgid "Новый ответ — {title}"
+msgstr "New reply — {title}"
+
+#: ministries/notify.py:205
+#, python-brace-format
+msgid ""
+"{who} теперь в служении «{ministry}».\n"
+"\n"
+"Страница служения:\n"
+"{url}\n"
+msgstr ""
+"{who} has joined the ministry “{ministry}”.\n"
+"\n"
+"Ministry page:\n"
+"{url}\n"
+
+#: ministries/notify.py:207
+#, python-brace-format
+msgid "Новый участник — {ministry}"
+msgstr "New member — {ministry}"
+
+#: ministries/notify.py:216
+#, python-brace-format
+msgid ""
+"В служении «{ministry}» новый документ: «{title}».\n"
+"\n"
+"Посмотреть:\n"
+"{url}\n"
+msgstr ""
+"A new document in the ministry “{ministry}”: “{title}”.\n"
+"\n"
+"View it:\n"
+"{url}\n"
+
+#: ministries/notify.py:219
+#, python-brace-format
+msgid "Новый документ — {ministry}"
+msgstr "New document — {ministry}"
+
+#: ministries/notify.py:230
+#, python-brace-format
+msgid ""
+"В служении «{ministry}» опубликован отчёт: «{title}».\n"
+"\n"
+"Читать:\n"
+"{url}\n"
+msgstr ""
+"A report has been published in the ministry “{ministry}”: “{title}”.\n"
+"\n"
+"Read it:\n"
+"{url}\n"
+
+#: ministries/notify.py:233
+#, python-brace-format
+msgid "Новый отчёт — {ministry}"
+msgstr "New report — {ministry}"
+
+#: ministries/notify.py:244
+#, python-brace-format
+msgid ""
+"{who} просит докупить для служения «{ministry}»:\n"
+"\n"
+"Что: {item}\n"
+"Подробности: {note}\n"
+"\n"
+"Страница служения:\n"
+"{url}\n"
+msgstr ""
+"{who} asks for a purchase for the ministry “{ministry}”:\n"
+"\n"
+"What: {item}\n"
+"Details: {note}\n"
+"\n"
+"Ministry page:\n"
+"{url}\n"
+
+#: ministries/notify.py:248
+#, python-brace-format
+msgid "Нужно купить — {ministry}"
+msgstr "Needs buying — {ministry}"
+
+#: ministries/notify.py:259
+#, python-brace-format
+msgid ""
+"Здравствуйте, {name}!\n"
+"\n"
+"Вы приняты в служение «{ministry}». Обсуждения, график и документы — здесь:\n"
+"{url}\n"
+"\n"
+"{signature}"
+msgstr ""
+"Dear {name},\n"
+"\n"
+"You have been accepted into the ministry “{ministry}”. Discussions, the schedule and documents are here:\n"
+"{url}\n"
+"\n"
+"{signature}"
+
+#: ministries/notify.py:263
+#, python-brace-format
+msgid "Добро пожаловать в служение «{ministry}»"
+msgstr "Welcome to the ministry “{ministry}”"
+
+#: ministries/notify.py:277
+#, python-brace-format
+msgid ""
+"Здравствуйте, {name}!\n"
+"\n"
+"Вас просят быть наставником оглашаемого: {catechumen}. Свяжитесь, пожалуйста, с ним (с ней) и сопровождайте в подготовке к Крещению.\n"
+"\n"
+"Оглашаемый с: {since}\n"
+"Заметки: {note}\n"
+"\n"
+"{url}\n"
+"\n"
+"{signature}"
+msgstr ""
+"Dear {name},\n"
+"\n"
+"You are asked to be the mentor of a catechumen: {catechumen}. Please get in touch with them and accompany them in their preparation for Baptism.\n"
+"\n"
+"Catechumen since: {since}\n"
+"Notes: {note}\n"
+"\n"
+"{url}\n"
+"\n"
+"{signature}"
+
+#: ministries/notify.py:285
+#, python-brace-format
+msgid "Вы назначены наставником — {name}"
+msgstr "You have been made a mentor — {name}"
+
+#: ministries/notify.py:289
+#, python-brace-format
+msgid ""
+"Здравствуйте, {name}!\n"
+"\n"
+"Вашим наставником в подготовке к Крещению назначен(а) {mentor}. Он (она) скоро с вами свяжется.\n"
+"\n"
+"{signature}"
+msgstr ""
+"Dear {name},\n"
+"\n"
+"{mentor} has been appointed as your mentor in preparing for Baptism. They will be in touch with you soon.\n"
+"\n"
+"{signature}"
+
+#: ministries/notify.py:293
+msgid "Вам назначен наставник"
+msgstr "A mentor has been appointed for you"
+
+#: ministries/notify.py:307
+#, python-brace-format
+msgid ""
+"Новая учётная запись ждёт одобрения, прежде чем сможет войти.\n"
+"\n"
+"Имя: {name}\n"
+"E-mail: {email}\n"
+"\n"
+"Одобрить или отклонить:\n"
+"{url}\n"
+msgstr ""
+"A new account is waiting for approval before it can sign in.\n"
+"\n"
+"Name: {name}\n"
+"E-mail: {email}\n"
+"\n"
+"Approve or decline:\n"
+"{url}\n"
+
+#: ministries/notify.py:310
+msgid "Новая регистрация ждёт одобрения"
+msgstr "A new sign-up is waiting for approval"
+
+#: ministries/notify.py:319
+#, python-brace-format
+msgid ""
+"Здравствуйте, {name}!\n"
+"\n"
+"Ваша учётная запись одобрена. Теперь можно войти и присоединиться к служениям прихода:\n"
+"{url}\n"
+"\n"
+"{signature}"
+msgstr ""
+"Dear {name},\n"
+"\n"
+"Your account has been approved. You can now sign in and join the parish ministries:\n"
+"{url}\n"
+"\n"
+"{signature}"
+
+#: ministries/notify.py:323
+msgid "Ваша учётная запись одобрена"
+msgstr "Your account has been approved"
+
+#: ministries/notify.py:331
+#, python-brace-format
+msgid "служение «{ministry}»"
+msgstr "the ministry “{ministry}”"
+
+#: ministries/notify.py:332
+msgid "совет прихода"
+msgstr "the parish council"
+
+#: ministries/notify.py:335
+#, python-brace-format
+msgid ""
+"Здравствуйте, {name}!\n"
+"\n"
+"{by} поручил(а) вам дело ({where}).\n"
+"\n"
+"Дело: {title}\n"
+"Срок: {due}\n"
+"Подробности: {details}\n"
+"\n"
+"Ваши дела:\n"
+"{url}\n"
+"\n"
+"{signature}"
+msgstr ""
+"Dear {name},\n"
+"\n"
+"{by} has given you a task ({where}).\n"
+"\n"
+"Task: {title}\n"
+"Due: {due}\n"
+"Details: {details}\n"
+"\n"
+"Your tasks:\n"
+"{url}\n"
+"\n"
+"{signature}"
+
+#: ministries/notify.py:345
+#, python-brace-format
+msgid "Новое поручение — {title}"
+msgstr "New task — {title}"
+
+#: ministries/notify.py:409
+msgid "и"
+msgstr "and"
+
+#: ministries/notify.py:411
+#, python-brace-format
+msgid "{name} (нет e-mail — передайте лично)"
+msgstr "{name} (no e-mail: please tell them in person)"
+
+#: ministries/notify.py:418
+#, python-brace-format
+msgid "Дорогие {names}!"
+msgstr "Dear {names},"
+
+#: ministries/notify.py:419
+msgid "Дорогие друзья!"
+msgstr "Dear friends,"
+
+#: ministries/notify.py:421
+#, python-brace-format
+msgid ""
+"Напоминаем: в это воскресенье, {when}, вы дежурите на трапезе после Божественной литургии. Спасибо, что служите приходской семье!\n"
+"\n"
+"{fasting}В это воскресенье дежурят:\n"
+"{team}\n"
+"\n"
+"Письмо получили все дежурные сразу. Нажмите «Ответить всем» и договоритесь, кто что принесёт, — так блюда не повторятся. Ответ на это письмо получат все, кому оно отправлено.\n"
+"\n"
+"Что нужно сделать:\n"
+"{duties}\n"
+"\n"
+"Если не можете прийти, договоритесь о замене и сообщите лидеру служения.\n"
+"\n"
+"График трапезы:\n"
+"{url}\n"
+"\n"
+"{signature}"
+msgstr ""
+"A reminder: this Sunday, {when}, you are on duty for the meal after the Divine Liturgy. Thank you for serving the parish family!\n"
+"\n"
+"{fasting}On duty this Sunday:\n"
+"{team}\n"
+"\n"
+"Everyone on duty received this e-mail together. Press “Reply all” and agree who will bring what, so the dishes are not repeated. A reply to this e-mail reaches everyone it was sent to.\n"
+"\n"
+"What needs doing:\n"
+"{duties}\n"
+"\n"
+"If you cannot come, arrange a replacement and let the ministry leader know.\n"
+"\n"
+"Meal schedule:\n"
+"{url}\n"
+"\n"
+"{signature}"
+
+#: ministries/notify.py:477
+#, python-brace-format
+msgid "Напоминание: дежурство на трапезе в воскресенье, {date}"
+msgstr "Reminder: meal duty on Sunday, {date}"
+
+#: ministries/pdf.py:80
+msgid "График трапезы"
+msgstr "Meal schedule"
+
+#: ministries/pdf.py:93
+#, python-brace-format
+msgid "{ministry}: график дежурств"
+msgstr "{ministry}: duty schedule"
+
+#: ministries/pdf.py:110 templates/ministries/coffee_hour_sheet.html:68
+msgid "Дежурят"
+msgstr "On duty"
+
+#: ministries/schedule_views.py:191
+msgid "Запись добавлена в график."
+msgstr "Entry added to the schedule."
+
+#: ministries/schedule_views.py:219
+msgid "Запись в графике изменена."
+msgstr "Schedule entry changed."
+
+#: ministries/schedule_views.py:235
+msgid "Запись удалена из графика."
+msgstr "Entry removed from the schedule."
+
+#: ministries/schedule_views.py:244
+msgid "Автоматическое заполнение есть только у трапезы."
+msgstr "Automatic filling is only available for the meal ministry."
+
+#: ministries/schedule_views.py:256
+#, python-format
+msgid ""
+"Заполнено воскресений: %(n)d. На этом круг закончился — все уже дежурили. "
+"Чтобы заполнять дальше, начните новый круг."
+msgstr ""
+"Sundays filled: %(n)d. That completes the cycle: everyone has served. To fill"
+" further, start a new cycle."
+
+#: ministries/schedule_views.py:260
+#, python-format
+msgid "Заполнено воскресений: %(n)d. Уже расписанные воскресенья не тронуты."
+msgstr ""
+"Sundays filled: %(n)d. Sundays already scheduled were left as they were."
+
+#: ministries/schedule_views.py:262
+msgid "Сначала добавьте добровольцев — в очереди никого нет."
+msgstr "Add volunteers first: there is no one in the queue."
+
+#: ministries/schedule_views.py:265
+msgid ""
+"В этом круге все уже дежурили, назначать некого. Нажмите «Начать новый круг и"
+" заполнить»."
+msgstr ""
+"Everyone has already served in this cycle, so there is no one to assign. "
+"Press “Start a new cycle and fill”."
+
+#: ministries/schedule_views.py:268
+msgid "Все воскресенья в этом промежутке уже расписаны."
+msgstr "Every Sunday in this period is already scheduled."
+
+#: ministries/schedule_views.py:280
+#, python-format
+msgid "Предстоящих записей удалено: %(n)d."
+msgstr "Upcoming entries deleted: %(n)d."
+
+#: ministries/schedule_views.py:293
+msgid "Ни у кого из дежурных этого воскресенья нет e-mail."
+msgstr "No one on duty this Sunday has an e-mail address."
+
+#: ministries/schedule_views.py:297
+#, python-format
+msgid ""
+"Напоминание ушло одним письмом (адресатов: %(n)d) — дежурные могут ответить "
+"друг другу."
+msgstr ""
+"The reminder went out as one e-mail (recipients: %(n)d), so those on duty can"
+" reply to each other."
+
+#: ministries/schedule_views.py:330
+#, python-format
+msgid "%(name)s в списке добровольцев."
+msgstr "%(name)s is on the volunteer list."
+
+#: ministries/schedule_views.py:373
+#, python-format
+msgid "%(name)s больше нет в списке добровольцев."
+msgstr "%(name)s is no longer on the volunteer list."
+
+#: ministries/schedule_views.py:388
+#, python-format
+msgid "%(name)s снова ждёт своей очереди в этом круге."
+msgstr "%(name)s is waiting for their turn in this cycle again."
+
+#: ministries/schedule_views.py:392
+#, python-format
+msgid "%(name)s отмечен(а): в этом круге уже дежурил(а)."
+msgstr "%(name)s marked as having served in this cycle."
+
+#: ministries/schedule_views.py:423
+#, python-format
+msgid "%(name)s дежурит %(day)s."
+msgstr "%(name)s is on duty on %(day)s."
+
+#: ministries/schedule_views.py:436
+#, python-format
+msgid "%(name)s снят(а) с дежурства %(day)s."
+msgstr "%(name)s taken off duty on %(day)s."
+
+#: ministries/schedule_views.py:466
+#, python-format
+msgid "%(day)s — снова по церковному календарю."
+msgstr "%(day)s: back to the Church calendar."
+
+#: ministries/schedule_views.py:472
+#, python-format
+msgid "%(day)s — без изменений, по календарю."
+msgstr "%(day)s: no change, as the calendar says."
+
+#: ministries/schedule_views.py:479
+#, python-format
+msgid "Пометка о посте на %(day)s сохранена."
+msgstr "Fasting note for %(day)s saved."
+
+#: ministries/schedule_views.py:518
+msgid "Дату начала круга прочитать не удалось — она не изменена."
+msgstr "The cycle start date could not be read; it has not been changed."
+
+#: ministries/schedule_views.py:520
+msgid ""
+"Теперь каждый дежурит один раз за круг: отдежуривший ждёт следующего круга."
+msgstr ""
+"Now everyone serves once per cycle: whoever has served waits for the next "
+"cycle."
+
+#: ministries/schedule_views.py:521
+msgid "Очередь снова идёт по кругу без перерывов."
+msgstr "The queue goes round again without breaks."
+
+#: ministries/schedule_views.py:541
+#, python-format
+msgid ""
+"Начат новый круг, заполнено пустых воскресений: %(n)d. Расписанные "
+"воскресенья не тронуты."
+msgstr ""
+"A new cycle has started; empty Sundays filled: %(n)d. Scheduled Sundays were "
+"left as they were."
+
+#: ministries/schedule_views.py:543
+msgid ""
+"Начат новый круг — все добровольцы снова свободны. Пустых воскресений не "
+"осталось."
+msgstr ""
+"A new cycle has started: all volunteers are free again. No empty Sundays are "
+"left."
+
+#: ministries/schedule_views.py:546
+msgid ""
+"Начат новый круг — все добровольцы снова свободны. Расписанные воскресенья не"
+" изменились."
+msgstr ""
+"A new cycle has started: all volunteers are free again. Scheduled Sundays "
+"have not changed."
+
+#: ministries/sponsor_import.py:234
+msgid ""
+"Файл не читается как текст. Сохраните его как CSV (UTF-8) и попробуйте снова."
+msgstr "The file cannot be read as text. Save it as CSV (UTF-8) and try again."
+
+#: ministries/sponsor_import.py:375 ministries/sponsor_import.py:381
+msgid "Файл пустой."
+msgstr "The file is empty."
+
+#: ministries/sponsor_import.py:386
+#, python-brace-format
+msgid ""
+"Не найден столбец с названиями. В первой строке нужен заголовок, который "
+"знает импорт, — «Название» или «Sponsor». Прочитано: {headings}"
+msgstr ""
+"No column of names was found. The first row needs a heading the import knows,"
+" “Название” or “Sponsor”. Read: {headings}"
+
+#: ministries/sponsor_import.py:395
+msgid "файл длиннее, чем можно загрузить за один раз"
+msgstr "the file is longer than can be uploaded at once"
+
+#: ministries/sponsor_import.py:401
+msgid "в строке нет названия"
+msgstr "the row has no name"
+
+#: ministries/views.py:256
+msgid "Вы уже участвуете в этом служении."
+msgstr "You are already a member of this ministry."
+
+#: ministries/views.py:264
+msgid "Заявка отправлена, лидер служения её рассмотрит."
+msgstr "Request sent; the ministry leader will consider it."
+
+#: ministries/views.py:266
+msgid "Заявка уже отправлена и ждёт решения."
+msgstr "Your request has already been sent and is awaiting a decision."
+
+#: ministries/views.py:276
+msgid "Вы вышли из служения."
+msgstr "You have left the ministry."
+
+#: ministries/views.py:291
+#, python-format
+msgid "%(name)s принят(а) в служение."
+msgstr "%(name)s has been accepted into the ministry."
+
+#: ministries/views.py:320
+msgid "Напишите ответ или приложите файл."
+msgstr "Write a reply or attach a file."
+
+#: ministries/views.py:341
+#, python-format
+msgid "«%(item)s» — куплено."
+msgstr "“%(item)s”: bought."
+
+#: ministries/views_common.py:43
+msgid "Не удалось сохранить — проверьте форму."
+msgstr "Could not save: check the form."
+
+#: ministries/views_common.py:65
+#, python-format
+msgid "«%(name)s» не загружен — больше 25 МБ."
+msgstr "“%(name)s” was not uploaded: it is larger than 25 MB."
+
+#: templates/ministries/_attendance_section.html:9
+#: templates/ministries/_sections.html:13
+#: templates/ministries/service_attendance.html:3
+msgid "Посещаемость"
+msgstr "Attendance"
+
+#: templates/ministries/_attendance_section.html:13
+#, python-format
+msgid "Не были %(n)s %(word)s подряд и больше — стоит позвонить:"
+msgstr "Not seen for %(n)s %(word)s in a row or more: worth a call:"
+
+#: templates/ministries/_attendance_section.html:16
+#, python-format
+msgid "пропущено %(n)s, последний раз %(day)s"
+msgstr "%(n)s missed, last seen %(day)s"
+
+#: templates/ministries/_attendance_section.html:25
+msgid "Пометка"
+msgstr "Note"
+
+#: templates/ministries/_attendance_section.html:25
+msgid "например, праздник"
+msgstr "for example, a feast day"
+
+#: templates/ministries/_attendance_section.html:26
+msgid "Открыть отметки"
+msgstr "Open the register"
+
+#: templates/ministries/_attendance_section.html:36
+msgid "Удалить отметки за эти выходные?"
+msgstr "Delete the register for this weekend?"
+
+#: templates/ministries/_attendance_section.html:37
+#: templates/ministries/_schedule_section.html:24
+#: templates/ministries/_task_row.html:38
+#: templates/ministries/ministry_work.html:123
+#: templates/ministries/ministry_work.html:153
+#: templates/ministries/ministry_work.html:193
+#: templates/ministries/report_detail.html:10
+#: templates/ministries/sponsor_form.html:8
+#: templates/ministries/topic_detail.html:50
+msgid "Удалить"
+msgstr "Delete"
+
+#: templates/ministries/_attendance_section.html:43
+msgid "Отметок пока нет."
+msgstr "No registers yet."
+
+#: templates/ministries/_attendance_section.html:44
+msgid "Откройте выходные и отметьте, кто был на службах."
+msgstr "Open a weekend and mark who was at the services."
+
+#: templates/ministries/_catechumens.html:10
+msgid "Обращения о Крещении"
+msgstr "Inquiries about Baptism"
+
+#: templates/ministries/_catechumens.html:27
+msgid "Принять в оглашаемые"
+msgstr "Receive as a catechumen"
+
+#: templates/ministries/_catechumens.html:29
+msgid "В архив"
+msgstr "Archive"
+
+#: templates/ministries/_catechumens.html:38
+#: templates/ministries/_sections.html:12
+msgid "Оглашаемые"
+msgstr "Catechumens"
+
+#: templates/ministries/_catechumens.html:45
+#, python-format
+msgid "оглашаемый с %(since)s"
+msgstr "catechumen since %(since)s"
+
+#: templates/ministries/_catechumens.html:45
+#: templates/ministries/_catechumens.html:81
+msgid "наставник"
+msgstr "mentor"
+
+#: templates/ministries/_catechumens.html:50
+#: templates/ministries/_catechumens.html:86
+#: templates/ministries/_schedule_section.html:22
+msgid "Изменить"
+msgstr "Edit"
+
+#: templates/ministries/_catechumens.html:55
+msgid "Удалить запись?"
+msgstr "Delete the entry?"
+
+#: templates/ministries/_catechumens.html:56
+msgid "Удалить запись"
+msgstr "Delete entry"
+
+#: templates/ministries/_catechumens.html:63
+msgid "Оглашаемых пока нет."
+msgstr "No catechumens yet."
+
+#: templates/ministries/_catechumens.html:64
+msgid "Добавьте человека, когда над ним прочитана молитва оглашения."
+msgstr ""
+"Add a person once the prayers for making a catechumen have been read over "
+"them."
+
+#: templates/ministries/_catechumens.html:68
+msgid "Добавить оглашаемого"
+msgstr "Add a catechumen"
+
+#: templates/ministries/_catechumens.html:77
+msgid "Крещены"
+msgstr "Baptized"
+
+#: templates/ministries/_coffee_rota.html:26
+msgid "Ваше дежурство"
+msgstr "Your duty"
+
+#: templates/ministries/_coffee_rota.html:28
+#: templates/ministries/_coffee_rota.html:237
+msgid "В это воскресенье"
+msgstr "This Sunday"
+
+#: templates/ministries/_coffee_rota.html:28
+#: templates/ministries/_coffee_rota.html:238
+msgid "В следующее воскресенье"
+msgstr "Next Sunday"
+
+#: templates/ministries/_coffee_rota.html:33
+msgid "Ещё:"
+msgstr "Also:"
+
+#: templates/ministries/_coffee_rota.html:40
+msgid ""
+"Начать новый круг и заполнить пустые воскресенья? Все снова станут свободны; "
+"уже расписанные воскресенья не изменятся."
+msgstr ""
+"Start a new cycle and fill the empty Sundays? Everyone becomes free again; "
+"Sundays already scheduled will not change."
+
+#: templates/ministries/_coffee_rota.html:44
+msgid "В этом круге все уже дежурили."
+msgstr "Everyone has served in this cycle."
+
+#: templates/ministries/_coffee_rota.html:46
+msgid "Начать новый круг и заполнить"
+msgstr "Start a new cycle and fill"
+
+#: templates/ministries/_coffee_rota.html:54
+msgid "Добровольцы трапезы"
+msgstr "Meal volunteers"
+
+#: templates/ministries/_coffee_rota.html:56
+#, python-format
+msgid "в очереди %(active)s из %(total)s"
+msgstr "%(active)s of %(total)s in the queue"
+
+#: templates/ministries/_coffee_rota.html:57
+#, python-format
+msgid "в этом круге отдежурили %(served)s из %(size)s"
+msgstr "%(served)s of %(size)s have served in this cycle"
+
+#: templates/ministries/_coffee_rota.html:57
+#, python-format
+msgid "круг начат %(day)s"
+msgstr "cycle started %(day)s"
+
+#: templates/ministries/_coffee_rota.html:63
+msgid "Добавить добровольца"
+msgstr "Add a volunteer"
+
+#: templates/ministries/_coffee_rota.html:68
+msgid ""
+"Учётная запись не обязательна — в очередь можно поставить и того, кто никогда"
+" не входит в портал."
+msgstr ""
+"An account is not required: you can put someone in the queue who never signs "
+"in to the portal."
+
+#: templates/ministries/_coffee_rota.html:74
+msgid "Настройки очереди и как это работает"
+msgstr "Queue settings and how it works"
+
+#: templates/ministries/_coffee_rota.html:78
+msgid "Каждый дежурит один раз за круг"
+msgstr "Everyone serves once per cycle"
+
+#: templates/ministries/_coffee_rota.html:79
+msgid "Человек в воскресенье"
+msgstr "People per Sunday"
+
+#: templates/ministries/_coffee_rota.html:81
+msgid "Круг начат"
+msgstr "Cycle started"
+
+#: templates/ministries/_coffee_rota.html:85
+msgid ""
+"Отдежуривший ждёт, пока вы не начнёте следующий круг. Сам по себе новый круг "
+"не начинается."
+msgstr ""
+"Whoever has served waits until you start the next cycle. A new cycle does not"
+" start by itself."
+
+#: templates/ministries/_coffee_rota.html:87
+msgid "Добавьте добровольца — достаточно имени и телефона."
+msgstr "Add a volunteer: a name and a phone number are enough."
+
+#: templates/ministries/_coffee_rota.html:88
+msgid ""
+"Поставьте его на воскресенье: перетащите имя на неделю или выберите в поле "
+"«Добавить» под неделей."
+msgstr ""
+"Put them on a Sunday: drag the name onto a week or choose it in the “Add” "
+"field under the week."
+
+#: templates/ministries/_coffee_rota.html:89
+msgid ""
+"Остальное можно заполнить автоматически — очередь двигается по кругу и не "
+"трогает воскресенья, расписанные вручную."
+msgstr ""
+"The rest can be filled automatically: the queue goes round and does not touch"
+" Sundays scheduled by hand."
+
+#: templates/ministries/_coffee_rota.html:90
+msgid "Распечатайте памятку на неделю и отдайте дежурным."
+msgstr "Print the week's handout and give it to those on duty."
+
+#: templates/ministries/_coffee_rota.html:105
+msgid ""
+"У другого добровольца то же имя, e-mail или телефон. Если это один человек, "
+"удалите одну строку."
+msgstr ""
+"Another volunteer has the same name, e-mail or phone. If it is the same "
+"person, delete one row."
+
+#: templates/ministries/_coffee_rota.html:105
+msgid "возможно, дубль"
+msgstr "possible duplicate"
+
+#: templates/ministries/_coffee_rota.html:110
+#: templates/ministries/_coffee_rota.html:221
+msgid "пауза"
+msgstr "paused"
+
+#: templates/ministries/_coffee_rota.html:112
+#: templates/ministries/_coffee_rota.html:221
+msgid "отдежурил(а)"
+msgstr "has served"
+
+#: templates/ministries/_coffee_rota.html:113
+msgid "ждёт"
+msgstr "waiting"
+
+#: templates/ministries/_coffee_rota.html:117
+msgid "отменить"
+msgstr "undo"
+
+#: templates/ministries/_coffee_rota.html:118
+msgid "отметить: дежурил(а)"
+msgstr "mark as served"
+
+#: templates/ministries/_coffee_rota.html:123
+msgid "закрыть"
+msgstr "close"
+
+#: templates/ministries/_coffee_rota.html:124
+#: templates/ministries/_events_section.html:21
+msgid "изменить"
+msgstr "edit"
+
+#: templates/ministries/_coffee_rota.html:138
+#, python-format
+msgid "Удалить %(name)s из списка? Его будущие воскресенья освободятся."
+msgstr "Remove %(name)s from the list? Their future Sundays will be freed."
+
+#: templates/ministries/_coffee_rota.html:140
+msgid "удалить из списка"
+msgstr "remove from the list"
+
+#: templates/ministries/_coffee_rota.html:149
+msgid "Добровольцев пока нет."
+msgstr "No volunteers yet."
+
+#: templates/ministries/_coffee_rota.html:157
+msgid "Ближайшие воскресенья"
+msgstr "Coming Sundays"
+
+#: templates/ministries/_coffee_rota.html:159
+#: templates/ministries/coffee_hour.html:19
+msgid "Печать — одна страница"
+msgstr "Print: one page"
+
+#: templates/ministries/_coffee_rota.html:160
+msgid "Памятки на 4 воскресенья"
+msgstr "Handouts for 4 Sundays"
+
+#: templates/ministries/_coffee_rota.html:167
+msgid "Найти имя"
+msgstr "Find a name"
+
+#: templates/ministries/_coffee_rota.html:168
+msgid "Начните вводить имя…"
+msgstr "Start typing a name…"
+
+#: templates/ministries/_coffee_rota.html:169
+msgid "Этого имени нет в ближайших воскресеньях."
+msgstr "This name is not on any of the coming Sundays."
+
+#: templates/ministries/_coffee_rota.html:169
+msgid "Дежурит:"
+msgstr "On duty:"
+
+#: templates/ministries/_coffee_rota.html:175
+msgid "Заполнить или очистить воскресенья"
+msgstr "Fill or clear Sundays"
+
+#: templates/ministries/_coffee_rota.html:178
+msgid "Заполнить пустые воскресенья по очереди? Уже расписанные не изменятся."
+msgstr ""
+"Fill the empty Sundays from the queue? Those already scheduled will not "
+"change."
+
+#: templates/ministries/_coffee_rota.html:180
+msgid "Недель"
+msgstr "Weeks"
+
+#: templates/ministries/_coffee_rota.html:181
+msgid "Заполнить по очереди"
+msgstr "Fill from the queue"
+
+#: templates/ministries/_coffee_rota.html:184
+msgid "Удалить все предстоящие воскресенья? Прошедшие останутся."
+msgstr "Delete all upcoming Sundays? Past ones will stay."
+
+#: templates/ministries/_coffee_rota.html:186
+msgid "Очистить предстоящие"
+msgstr "Clear upcoming"
+
+#: templates/ministries/_coffee_rota.html:189
+msgid ""
+"«Заполнить» трогает только пустые воскресенья. «Очистить» удаляет весь план "
+"вперёд, и вернуть его нельзя."
+msgstr ""
+"“Fill” touches only empty Sundays. “Clear” deletes the whole plan ahead, and "
+"it cannot be brought back."
+
+#: templates/ministries/_coffee_rota.html:190
+msgid ""
+"В этом круге все уже дежурили — пока не начат новый круг, заполнять некем."
+msgstr ""
+"Everyone has served in this cycle: until a new cycle starts there is no one "
+"to fill with."
+
+#: templates/ministries/_coffee_rota.html:197
+msgid "Свободные добровольцы"
+msgstr "Free volunteers"
+
+#: templates/ministries/_coffee_rota.html:198
+msgid "Перетащите имя на воскресенье или выберите его под неделей."
+msgstr "Drag a name onto a Sunday or choose it under the week."
+
+#: templates/ministries/_coffee_rota.html:201
+msgid ""
+"Начать новый круг? Все снова станут свободны. Расписанные воскресенья не "
+"изменятся."
+msgstr ""
+"Start a new cycle? Everyone becomes free again. Scheduled Sundays will not "
+"change."
+
+#: templates/ministries/_coffee_rota.html:203
+msgid "В этом круге отдежурили все."
+msgstr "Everyone has served in this cycle."
+
+#: templates/ministries/_coffee_rota.html:203
+#, python-format
+msgid "ещё ждут очереди в этом круге: %(left)s"
+msgstr "still waiting their turn in this cycle: %(left)s"
+
+#: templates/ministries/_coffee_rota.html:204
+msgid "Начать новый круг"
+msgstr "Start a new cycle"
+
+#: templates/ministries/_coffee_rota.html:212
+msgid "Сейчас ставить некого."
+msgstr "There is no one to assign right now."
+
+#: templates/ministries/_coffee_rota.html:214
+msgid "Сначала добавьте добровольцев в список выше."
+msgstr "First add volunteers to the list above."
+
+#: templates/ministries/_coffee_rota.html:248
+msgid "вы"
+msgstr "you"
+
+#: templates/ministries/_coffee_rota.html:254
+#, python-format
+msgid "Снять %(name)s с этого воскресенья"
+msgstr "Take %(name)s off this Sunday"
+
+#: templates/ministries/_coffee_rota.html:260
+msgid "Пока никто не записан"
+msgstr "No one signed up yet"
+
+#: templates/ministries/_coffee_rota.html:270
+msgid "Добавить…"
+msgstr "Add…"
+
+#: templates/ministries/_coffee_rota.html:273
+msgid "Уже дежурили в этом круге"
+msgstr "Already served in this cycle"
+
+#: templates/ministries/_coffee_rota.html:284
+msgid "Памятка"
+msgstr "Handout"
+
+#: templates/ministries/_coffee_rota.html:287
+msgid ""
+"Отправить одно напоминание всем дежурным этого воскресенья? Они получат одно "
+"письмо и смогут ответить друг другу."
+msgstr ""
+"Send one reminder to everyone on duty this Sunday? They will get one e-mail "
+"and can reply to each other."
+
+#: templates/ministries/_coffee_rota.html:289
+msgid "Напомнить дежурным"
+msgstr "Remind those on duty"
+
+#: templates/ministries/_coffee_rota.html:297
+msgid "Ещё — пост (изменено вручную), очистить неделю"
+msgstr "More: fasting (set by hand), clear the week"
+
+#: templates/ministries/_coffee_rota.html:297
+msgid "Ещё — пост, очистить неделю"
+msgstr "More: fasting, clear the week"
+
+#: templates/ministries/_coffee_rota.html:308
+msgid "Сохранить пометку"
+msgstr "Save note"
+
+#: templates/ministries/_coffee_rota.html:309
+msgid "вернуть по календарю"
+msgstr "back to the calendar"
+
+#: templates/ministries/_coffee_rota.html:314
+msgid "Очистить эту неделю полностью?"
+msgstr "Clear this week completely?"
+
+#: templates/ministries/_coffee_rota.html:316
+msgid "очистить неделю"
+msgstr "clear the week"
+
+#: templates/ministries/_coffee_rota.html:324
+#: templates/ministries/coffee_hour.html:33
+msgid "График трапезы пока не опубликован."
+msgstr "The meal schedule has not been published yet."
+
+#: templates/ministries/_coffee_rota.html:328
+msgid "Пока не расписаны:"
+msgstr "Not scheduled yet:"
+
+#: templates/ministries/_coffee_rota.html:336
+msgid "Прошедшие воскресенья"
+msgstr "Past Sundays"
+
+#: templates/ministries/_coffee_rota.html:338
+msgid "Дежурили"
+msgstr "Served"
+
+#: templates/ministries/_coffee_rota.html:347
+#: templates/ministries/coffee_hour_sheet.html:92
+msgid "Что делают дежурные"
+msgstr "What those on duty do"
+
+#: templates/ministries/_coffee_rota.html:348
+#, python-format
+msgid "В воскресенье после Литургии %(n)s %(word)s."
+msgstr "On Sunday after the Liturgy %(n)s %(word)s."
+
+#: templates/ministries/_coffee_rota.html:350
+msgid ""
+"Постные недели отмечены, с короткой подсказкой, что можно принести. Даты — по"
+" старому стилю."
+msgstr ""
+"Fasting weeks are marked, with a short hint about what to bring. Dates follow"
+" the Old Calendar."
+
+#: templates/ministries/_events_section.html:9
+msgid "События служения"
+msgstr "Ministry events"
+
+#: templates/ministries/_events_section.html:10
+msgid "Добавить событие"
+msgstr "Add an event"
+
+#: templates/ministries/_events_section.html:19
+msgid "не на сайте"
+msgstr "not on the website"
+
+#: templates/ministries/_events_section.html:22
+msgid "Удалить событие?"
+msgstr "Delete the event?"
+
+#: templates/ministries/_events_section.html:23
+#: templates/ministries/_sponsor_contacts.html:14
+#: templates/ministries/gallery.html:45
+msgid "удалить"
+msgstr "delete"
+
+#: templates/ministries/_events_section.html:29
+msgid ""
+"Ближайших событий нет. Добавленное событие появится и в общем списке событий "
+"на сайте."
+msgstr ""
+"No upcoming events. An event you add also appears in the parish events list "
+"on the website."
+
+#: templates/ministries/_portal.html:13
+msgid "Портал служений"
+msgstr "Ministries portal"
+
+#: templates/ministries/_portal_nav.html:4
+#: templates/ministries/_sections.html:9 templates/ministries/dashboard.html:8
+#: templates/ministries/topic_detail.html:7
+msgid "Мой портал"
+msgstr "My portal"
+
+#: templates/ministries/_portal_nav.html:12
+#: templates/ministries/account_approvals.html:3
+msgid "Регистрации"
+msgstr "Sign-ups"
+
+#: templates/ministries/_portal_nav.html:14
+#: templates/ministries/_profile_tabs.html:4
+#: templates/ministries/profile.html:3 templates/ministries/profile.html:4
+msgid "Профиль"
+msgstr "Profile"
+
+#: templates/ministries/_profile_tabs.html:3
+msgid "Настройки"
+msgstr "Settings"
+
+#: templates/ministries/_profile_tabs.html:5
+#: templates/ministries/notification_settings.html:3
+#: templates/ministries/notification_settings.html:4
+msgid "Уведомления"
+msgstr "Notifications"
+
+#: templates/ministries/_schedule_section.html:9
+msgid "Занятия"
+msgstr "Classes"
+
+#: templates/ministries/_schedule_section.html:23
+msgid "Удалить запись из графика?"
+msgstr "Delete the schedule entry?"
+
+#: templates/ministries/_schedule_section.html:31
+msgid "Здесь расписывают субботние занятия: кто ведёт и какая тема."
+msgstr "Saturday classes are scheduled here: who leads and what the topic is."
+
+#: templates/ministries/_schedule_section.html:36
+#: templates/ministries/schedule_form.html:17
+msgid "Уже пройдено"
+msgstr "Already covered"
+
+#: templates/ministries/_schedule_section.html:36
+msgid "Ранее"
+msgstr "Earlier"
+
+#: templates/ministries/_schedule_section.html:38
+#: templates/ministries/schedule_form.html:19
+msgid "Тема"
+msgstr "Topic"
+
+#: templates/ministries/_schedule_section.html:38
+msgid "Кто"
+msgstr "Who"
+
+#: templates/ministries/_sections.html:18
+#: templates/ministries/ministry_work.html:82
+#: templates/ministries/sponsors.html:3 templates/ministries/sponsors.html:4
+msgid "Спонсоры"
+msgstr "Sponsors"
+
+#: templates/ministries/_sponsor_contacts.html:10
+msgid "Дальше:"
+msgstr "Next:"
+
+#: templates/ministries/_sponsor_contacts.html:12
+msgid "Удалить запись о разговоре?"
+msgstr "Delete the conversation entry?"
+
+#: templates/ministries/_task_row.html:24
+msgid "поручение совета"
+msgstr "council task"
+
+#: templates/ministries/_task_row.html:37
+msgid "Удалить это дело?"
+msgstr "Delete this task?"
+
+#: templates/ministries/account_approvals.html:4
+msgid "Новые регистрации"
+msgstr "New sign-ups"
+
+#: templates/ministries/account_approvals.html:6
+msgid ""
+"Пока заявку не одобрят, человек не может войти. После одобрения ему придёт "
+"письмо."
+msgstr ""
+"Until the request is approved, the person cannot sign in. Once approved, they"
+" will get an e-mail."
+
+#: templates/ministries/account_approvals.html:18
+msgid "Одобрить"
+msgstr "Approve"
+
+#: templates/ministries/account_approvals.html:21
+msgid "Отклонить заявку и удалить учётную запись?"
+msgstr "Decline the request and delete the account?"
+
+#: templates/ministries/account_approvals.html:28
+msgid ""
+"Когда кто-то зарегистрируется, заявка появится здесь, а в приход придёт "
+"письмо."
+msgstr ""
+"When someone signs up, the request will appear here and the parish will get "
+"an e-mail."
+
+#: templates/ministries/account_approvals.html:35
+msgid "Недавно одобрены"
+msgstr "Recently approved"
+
+#: templates/ministries/account_pending.html:9
+msgid "Спасибо! Заявка отправлена"
+msgstr "Thank you! Your request has been sent"
+
+#: templates/ministries/account_pending.html:10
+msgid ""
+"Учётная запись создана и ждёт одобрения. Как только её одобрят, мы напишем "
+"вам на указанный e-mail — после этого можно будет войти."
+msgstr ""
+"Your account has been created and is awaiting approval. As soon as it is "
+"approved we will write to the e-mail you gave, and then you can sign in."
+
+#: templates/ministries/account_pending.html:15
+msgid ""
+"Обычно это занимает день-два. Если письмо не пришло, проверьте папку «Спам» "
+"или напишите в приход."
+msgstr ""
+"This usually takes a day or two. If no e-mail arrives, check your spam folder"
+" or write to the parish."
+
+#: templates/ministries/account_pending.html:16
+msgid "Посмотреть служения прихода"
+msgstr "See the parish ministries"
+
+#: templates/ministries/coffee_handout.html:10
+#: templates/ministries/coffee_handout.html:11
+msgid "Памятка дежурным"
+msgstr "Handout for those on duty"
+
+#: templates/ministries/coffee_handout.html:13
+#: templates/ministries/coffee_hour_sheet.html:51
+msgid "Печать"
+msgstr "Print"
+
+#: templates/ministries/coffee_handout.html:14
+#: templates/ministries/service_attendance.html:36
+msgid "К служению"
+msgstr "Back to the ministry"
+
+#: templates/ministries/coffee_handout.html:21
+#: templates/ministries/coffee_hour.html:9
+#: templates/ministries/coffee_hour.html:15
+#: templates/ministries/coffee_hour_sheet.html:61
+msgid "Трапеза после Литургии"
+msgstr "Meal after the Liturgy"
+
+#: templates/ministries/coffee_handout.html:32
+msgid "Дежурят в это воскресенье"
+msgstr "On duty this Sunday"
+
+#: templates/ministries/coffee_handout.html:38
+msgid "пока не назначено"
+msgstr "not assigned yet"
+
+#: templates/ministries/coffee_handout.html:45
+msgid "Обязанности"
+msgstr "Duties"
+
+#: templates/ministries/coffee_handout.html:58
+msgid "Отметить в этот день"
+msgstr "Note for this day"
+
+#: templates/ministries/coffee_handout.html:64
+msgid ""
+"Не можете прийти в своё воскресенье? Договоритесь о замене и сообщите "
+"руководителю служения."
+msgstr ""
+"Cannot come on your Sunday? Arrange a replacement and let the ministry leader"
+" know."
+
+#: templates/ministries/coffee_handout.html:70
+msgid "Печатать нечего."
+msgstr "Nothing to print."
+
+#: templates/ministries/coffee_hour.html:16
+msgid ""
+"После воскресной Литургии приход остаётся за общим столом. Здесь — кто "
+"дежурит в ближайшие воскресенья и что нужно сделать."
+msgstr ""
+"After the Sunday Liturgy the parish stays together at a shared table. Here "
+"you can see who is on duty in the coming Sundays and what needs doing."
+
+#: templates/ministries/coffee_hour_sheet.html:9
+msgid "Трапеза"
+msgstr "Meal"
+
+#: templates/ministries/coffee_hour_sheet.html:31
+msgid "К графику"
+msgstr "Back to the schedule"
+
+#: templates/ministries/coffee_hour_sheet.html:32
+msgid "Воскресений"
+msgstr "Sundays"
+
+#: templates/ministries/coffee_hour_sheet.html:37
+msgid "Начиная с"
+msgstr "Starting from"
+
+#: templates/ministries/coffee_hour_sheet.html:43
+msgid "Телефоны"
+msgstr "Phone numbers"
+
+#: templates/ministries/coffee_hour_sheet.html:45
+msgid "показывать"
+msgstr "show"
+
+#: templates/ministries/coffee_hour_sheet.html:46
+msgid "скрыть"
+msgstr "hide"
+
+#: templates/ministries/coffee_hour_sheet.html:50
+#: templates/ministries/ministry_work.html:88
+msgid "Показать"
+msgstr "Show"
+
+#: templates/ministries/coffee_hour_sheet.html:52
+msgid "Один лист Letter или A4. Что видно ниже, то и напечатается."
+msgstr "One Letter or A4 sheet. What you see below is what will print."
+
+#: templates/ministries/coffee_hour_sheet.html:52
+msgid "Вешаете в зале? Сначала скройте телефоны."
+msgstr "Putting it up in the hall? Hide the phone numbers first."
+
+#: templates/ministries/coffee_hour_sheet.html:69
+msgid "Пост · что принести"
+msgstr "Fasting · what to bring"
+
+#: templates/ministries/coffee_hour_sheet.html:76
+msgid "Пока не назначено"
+msgstr "Not assigned yet"
+
+#: templates/ministries/coffee_hour_sheet.html:103
+msgid "Не можете прийти в своё воскресенье?"
+msgstr "Cannot come on your Sunday?"
+
+#: templates/ministries/coffee_hour_sheet.html:103
+msgid "Договоритесь о замене и сообщите"
+msgstr "Arrange a replacement and let"
+
+#: templates/ministries/coffee_hour_sheet.html:104
+msgid "руководителю служения"
+msgstr "the ministry leader know"
+
+#: templates/ministries/coffee_hour_sheet.html:108
+msgid "Всегда актуально"
+msgstr "Always up to date"
+
+#: templates/ministries/coffee_hour_sheet.html:109
+msgid "Напечатано"
+msgstr "Printed"
+
+#: templates/ministries/coffee_person.html:5
+#, python-format
+msgid "Доброволец служения «%(name)s»"
+msgstr "Volunteer of the ministry “%(name)s”"
+
+#: templates/ministries/coffee_person.html:10
+msgid "телефон"
+msgstr "phone"
+
+#: templates/ministries/coffee_person.html:13
+msgid "Контактов не указано."
+msgstr "No contact details given."
+
+#: templates/ministries/coffee_person.html:17
+msgid "К графику трапезы"
+msgstr "Back to the meal schedule"
+
+#: templates/ministries/dashboard.html:9
+#, python-format
+msgid "Здравствуйте, %(name)s"
+msgstr "Hello, %(name)s"
+
+#: templates/ministries/dashboard.html:19
+#, python-format
+msgid "%(n)s %(word)s одобрения."
+msgstr "%(n)s %(word)s for approval."
+
+#: templates/ministries/dashboard.html:34
+msgid "Богослужений не назначено."
+msgstr "No services scheduled."
+
+#: templates/ministries/dashboard.html:38
+msgid "Ближайшие богослужения ещё не опубликованы."
+msgstr "The coming services have not been published yet."
+
+#: templates/ministries/dashboard.html:50
+msgid "Мои дела"
+msgstr "My tasks"
+
+#: templates/ministries/dashboard.html:55
+msgid "За вами ничего не числится."
+msgstr "You have nothing assigned."
+
+#: templates/ministries/dashboard.html:56
+msgid "Дела, которые поручат руководители служений или совет, появятся здесь."
+msgstr ""
+"Tasks given to you by ministry leaders or the council will appear here."
+
+#: templates/ministries/dashboard.html:61
+msgid "Мои дежурства"
+msgstr "My duties"
+
+#: templates/ministries/dashboard.html:84
+msgid "заявка на рассмотрении"
+msgstr "request under review"
+
+#: templates/ministries/dashboard.html:87
+msgid "ведёте"
+msgstr "you lead"
+
+#: templates/ministries/dashboard.html:91
+msgid "Вы пока не участвуете ни в одном служении."
+msgstr "You are not in any ministry yet."
+
+#: templates/ministries/dashboard.html:92
+msgid "Выберите служение и подайте заявку — руководитель её рассмотрит."
+msgstr "Choose a ministry and send a request: the leader will consider it."
+
+#: templates/ministries/dashboard.html:93
+msgid "Выбрать служение"
+msgstr "Choose a ministry"
+
+#: templates/ministries/dashboard.html:103
+#, python-format
+msgid "%(n)s %(word)s совета в работе."
+msgstr "%(n)s council %(word)s in progress."
+
+#: templates/ministries/dashboard.html:105
+msgid "Сводка совета"
+msgstr "Council summary"
+
+#: templates/ministries/dashboard.html:113
+msgid "Дни рождения"
+msgstr "Birthdays"
+
+#: templates/ministries/dashboard.html:114
+#, python-format
+msgid "неделя с %(day)s"
+msgstr "week of %(day)s"
+
+#: templates/ministries/dashboard.html:123
+msgid "На этой неделе дней рождения нет — или даты ещё не внесены."
+msgstr "No birthdays this week, or the dates have not been entered yet."
+
+#: templates/ministries/dashboard.html:129
+msgid "Новое в служениях"
+msgstr "New in the ministries"
+
+#: templates/ministries/dashboard.html:138
+msgid "Пока ничего нового."
+msgstr "Nothing new yet."
+
+#: templates/ministries/email/password_reset.txt:3
+#, python-format
+msgid ""
+"Кто-то (надеемся, вы) попросил новый пароль для портала служений — "
+"%(parish_name)s."
+msgstr ""
+"Someone (we hope it was you) asked for a new password for the ministries "
+"portal of %(parish_name)s."
+
+#: templates/ministries/email/password_reset.txt:5
+msgid "Чтобы задать новый пароль, откройте ссылку:"
+msgstr "To set a new password, open this link:"
+
+#: templates/ministries/email/password_reset.txt:8
+msgid "Ваш логин:"
+msgstr "Your username:"
+
+#: templates/ministries/email/password_reset.txt:10
+msgid ""
+"Если вы не просили новый пароль, просто не обращайте внимания на это письмо —"
+" старый пароль продолжит работать."
+msgstr ""
+"If you did not ask for a new password, simply ignore this e-mail: your old "
+"password will keep working."
+
+#: templates/ministries/email/password_reset_subject.txt:1
+#, python-format
+msgid "Восстановление пароля — %(parish_name)s"
+msgstr "Password reset — %(parish_name)s"
+
+#: templates/ministries/gallery.html:4
+msgid "Фотографии служения"
+msgstr "Ministry photos"
+
+#: templates/ministries/gallery.html:9
+msgid "Служение закрытое: фотографии видят только участники."
+msgstr "This is a closed ministry: only members see the photos."
+
+#: templates/ministries/gallery.html:10
+msgid ""
+"Открытые фотографии видят гости на странице служения и в фотогалерее сайта."
+msgstr ""
+"Guests see open photos on the ministry page and in the parish photo gallery."
+
+#: templates/ministries/gallery.html:11
+msgid ""
+"Открытые фотографии видят гости на странице служения. В фотогалерею сайта "
+"служение их не отправляет."
+msgstr ""
+"Guests see open photos on the ministry page. The ministry does not send them "
+"to the parish photo gallery."
+
+#: templates/ministries/gallery.html:13
+#: templates/ministries/ministry_public.html:102
+msgid "Альбом в фотогалерее"
+msgstr "Album in the photo gallery"
+
+#: templates/ministries/gallery.html:19
+msgid "Загрузить фотографии"
+msgstr "Upload photos"
+
+#: templates/ministries/gallery.html:38
+msgid "только участникам"
+msgstr "members only"
+
+#: templates/ministries/gallery.html:42
+msgid "скрыть от гостей"
+msgstr "hide from guests"
+
+#: templates/ministries/gallery.html:42
+msgid "показать гостям"
+msgstr "show to guests"
+
+#: templates/ministries/gallery.html:44
+msgid "Удалить фотографию?"
+msgstr "Delete the photo?"
+
+#: templates/ministries/gallery.html:57
+msgid "Снимки со спевок, праздников и трапез выкладывают сами участники."
+msgstr "Members themselves post pictures from rehearsals, feasts and meals."
+
+#: templates/ministries/login.html:24
+msgid "Забыли пароль?"
+msgstr "Forgot your password?"
+
+#: templates/ministries/login.html:27
+msgid "Ещё нет учётной записи?"
+msgstr "No account yet?"
+
+#: templates/ministries/members.html:33
+msgid "Состав служения"
+msgstr "Ministry members"
+
+#: templates/ministries/members.html:40
+msgid "руководитель"
+msgstr "leader"
+
+#: templates/ministries/members.html:43
+msgid "сделать участником"
+msgstr "make a member"
+
+#: templates/ministries/members.html:45
+msgid "сделать со-руководителем"
+msgstr "make a co-leader"
+
+#: templates/ministries/members.html:48
+msgid "Убрать из служения?"
+msgstr "Remove from the ministry?"
+
+#: templates/ministries/members.html:48
+msgid "убрать"
+msgstr "remove"
+
+#: templates/ministries/members.html:53
+msgid "В служении пока никого нет."
+msgstr "There is no one in the ministry yet."
+
+#: templates/ministries/members.html:60
+msgid "Добавить участника"
+msgstr "Add a member"
+
+#: templates/ministries/members.html:61
+msgid ""
+"Человек уже должен быть зарегистрирован в портале. Он сразу станет участником"
+" и получит письмо."
+msgstr ""
+"The person must already be registered in the portal. They will become a "
+"member at once and get an e-mail."
+
+#: templates/ministries/ministry_public.html:49
+msgid "Ближайшие события"
+msgstr "Upcoming events"
+
+#: templates/ministries/ministry_public.html:58
+msgid "Все события прихода"
+msgstr "All parish events"
+
+#: templates/ministries/ministry_public.html:65
+msgid "Полный график трапезы после Литургии"
+msgstr "Full meal schedule after the Liturgy"
+
+#: templates/ministries/ministry_public.html:80
+msgid "Материалы"
+msgstr "Materials"
+
+#: templates/ministries/ministry_public.html:101
+msgid "Все фотографии служения"
+msgstr "All ministry photos"
+
+#: templates/ministries/ministry_work.html:30
+msgid "Выйти из служения?"
+msgstr "Leave the ministry?"
+
+#: templates/ministries/ministry_work.html:83
+msgid "Весь список"
+msgstr "Full list"
+
+#: templates/ministries/ministry_work.html:85
+#, python-format
+msgid "В списке %(n)s %(word)s"
+msgstr "%(n)s %(word)s on the list"
+
+#: templates/ministries/ministry_work.html:85
+#, python-format
+msgid "в работе %(n)s"
+msgstr "%(n)s in progress"
+
+#: templates/ministries/ministry_work.html:87
+#, python-format
+msgid "Пора напомнить о себе: %(n)s %(word)s."
+msgstr "Time to follow up: %(n)s %(word)s."
+
+#: templates/ministries/ministry_work.html:96
+msgid "Дела служения"
+msgstr "Ministry tasks"
+
+#: templates/ministries/ministry_work.html:96
+msgid "Мои дела в служении"
+msgstr "My tasks in the ministry"
+
+#: templates/ministries/ministry_work.html:101
+msgid "Открытых дел нет."
+msgstr "No open tasks."
+
+#: templates/ministries/ministry_work.html:102
+msgid ""
+"Поручите дело участнику — оно появится у него в портале, ему придёт письмо."
+msgstr ""
+"Give a member a task: it will appear in their portal and they will get an "
+"e-mail."
+
+#: templates/ministries/ministry_work.html:122
+msgid "Удалить проект?"
+msgstr "Delete the project?"
+
+#: templates/ministries/ministry_work.html:160
+msgid "Кончились свечи или нужна утварь — впишите сюда, руководитель увидит."
+msgstr ""
+"Out of candles or need supplies? Write it here and the leader will see it."
+
+#: templates/ministries/ministry_work.html:178
+msgid "Документ"
+msgstr "Document"
+
+#: templates/ministries/ministry_work.html:179
+msgid "Отчёт"
+msgstr "Report"
+
+#: templates/ministries/ministry_work.html:189
+#: templates/ministries/ministry_work.html:205
+msgid "руководителям"
+msgstr "leaders"
+
+#: templates/ministries/ministry_work.html:189
+msgid "всем"
+msgstr "everyone"
+
+#: templates/ministries/ministry_work.html:192
+msgid "Удалить документ?"
+msgstr "Delete the document?"
+
+#: templates/ministries/ministry_work.html:212
+msgid "Ноты, инструкции и отчёты выкладывает руководитель служения."
+msgstr "The ministry leader posts sheet music, instructions and reports."
+
+#: templates/ministries/ministry_work.html:251
+#, python-format
+msgid "Альбом: %(n)s фото"
+msgstr "Album: %(n)s photos"
+
+#: templates/ministries/ministry_work.html:253
+msgid "Открытые фотографии видны и в фотогалерее сайта:"
+msgstr "Open photos can also be seen in the parish photo gallery:"
+
+#: templates/ministries/notification_settings.html:5
+msgid ""
+"Письма о новых темах, ответах, участниках, документах и отчётах в служениях."
+msgstr ""
+"E-mails about new topics, replies, members, documents and reports in the "
+"ministries."
+
+#: templates/ministries/notification_settings.html:11
+msgid ""
+"Письма о вашей заявке, о поручениях и напоминания о дежурстве приходят "
+"всегда."
+msgstr ""
+"E-mails about your request, your tasks and duty reminders always arrive."
+
+#: templates/ministries/password_change.html:3
+#: templates/ministries/password_change.html:4
+msgid "Смена пароля"
+msgstr "Change password"
+
+#: templates/ministries/password_change.html:10
+msgid "Сменить пароль"
+msgstr "Change password"
+
+#: templates/ministries/password_change_done.html:3
+#: templates/ministries/password_change_done.html:4
+#: templates/ministries/password_reset_complete.html:3
+#: templates/ministries/password_reset_complete.html:8
+msgid "Пароль изменён"
+msgstr "Password changed"
+
+#: templates/ministries/password_change_done.html:6
+msgid "Новый пароль сохранён. В следующий раз входите с ним."
+msgstr "Your new password has been saved. Use it next time you sign in."
+
+#: templates/ministries/password_change_done.html:7
+msgid "В мой портал"
+msgstr "To my portal"
+
+#: templates/ministries/password_reset.html:3
+#: templates/ministries/password_reset.html:9
+msgid "Восстановление пароля"
+msgstr "Password reset"
+
+#: templates/ministries/password_reset.html:10
+msgid ""
+"Укажите e-mail, с которым вы регистрировались, — пришлём ссылку для нового "
+"пароля."
+msgstr ""
+"Enter the e-mail you registered with and we will send a link to set a new "
+"password."
+
+#: templates/ministries/password_reset.html:18
+msgid "Прислать ссылку"
+msgstr "Send the link"
+
+#: templates/ministries/password_reset.html:20
+msgid "Вернуться ко входу"
+msgstr "Back to sign in"
+
+#: templates/ministries/password_reset_complete.html:9
+msgid "Теперь можно войти с новым паролем."
+msgstr "You can now sign in with your new password."
+
+#: templates/ministries/password_reset_confirm.html:3
+#: templates/ministries/password_reset_confirm.html:9
+msgid "Новый пароль"
+msgstr "New password"
+
+#: templates/ministries/password_reset_confirm.html:18
+msgid "Сохранить пароль"
+msgstr "Save password"
+
+#: templates/ministries/password_reset_confirm.html:21
+msgid "Ссылка устарела или уже была использована. Запросите новую."
+msgstr "The link has expired or has already been used. Request a new one."
+
+#: templates/ministries/password_reset_confirm.html:22
+msgid "Запросить ссылку"
+msgstr "Request a link"
+
+#: templates/ministries/password_reset_done.html:3
+msgid "Письмо отправлено"
+msgstr "E-mail sent"
+
+#: templates/ministries/password_reset_done.html:9
+msgid "Проверьте почту"
+msgstr "Check your e-mail"
+
+#: templates/ministries/password_reset_done.html:10
+msgid ""
+"Если такой e-mail есть в портале, на него ушло письмо со ссылкой для нового "
+"пароля."
+msgstr ""
+"If this e-mail is in the portal, a message with a link to set a new password "
+"has been sent to it."
+
+#: templates/ministries/password_reset_done.html:15
+msgid ""
+"Письмо не пришло за несколько минут? Проверьте папку «Спам» и правильность "
+"адреса."
+msgstr ""
+"No e-mail after a few minutes? Check your spam folder and that the address is"
+" correct."
+
+#: templates/ministries/password_reset_done.html:16
+msgid "Ко входу"
+msgstr "To sign in"
+
+#: templates/ministries/profile.html:5
+msgid ""
+"Телефон видят только участники ваших служений — например, в графике трапезы."
+msgstr ""
+"Only members of your ministries see your phone number, for example in the "
+"meal schedule."
+
+#: templates/ministries/profile.html:11
+msgid "Логин:"
+msgstr "Username:"
+
+#: templates/ministries/report_detail.html:7
+msgid "Файл отчёта"
+msgstr "Report file"
+
+#: templates/ministries/report_detail.html:9
+msgid "Удалить отчёт?"
+msgstr "Delete the report?"
+
+#: templates/ministries/report_detail.html:16
+msgid "Текста нет — отчёт во вложенном файле."
+msgstr "No text: the report is in the attached file."
+
+#: templates/ministries/report_detail.html:18
+msgid "Ко всем файлам служения"
+msgstr "To all the ministry's files"
+
+#: templates/ministries/schedule_form.html:3
+#: templates/ministries/schedule_form.html:4
+#: templates/ministries/sponsors.html:68
+msgid "Изменить запись"
+msgstr "Edit entry"
+
+#: templates/ministries/schedule_form.html:3
+#: templates/ministries/schedule_form.html:4
+msgid "Новая запись в графике"
+msgstr "New schedule entry"
+
+#: templates/ministries/schedule_form.html:4
+msgid "Новое занятие"
+msgstr "New class"
+
+#: templates/ministries/schedule_form.html:5
+msgid "занятия по субботам; занятые субботы выбрать нельзя"
+msgstr "classes are on Saturdays; Saturdays already taken cannot be chosen"
+
+#: templates/ministries/service_attendance.html:4
+msgid "Кто был на службах"
+msgstr "Who was at the services"
+
+#: templates/ministries/service_attendance.html:6
+#: templates/ministries/service_attendance.html:29
+msgid "воскресенье"
+msgstr "Sunday"
+
+#: templates/ministries/service_attendance.html:9
+msgid "Удалить эти выходные вместе с отметками?"
+msgstr "Delete this weekend together with its register?"
+
+#: templates/ministries/service_attendance.html:10
+msgid "Удалить выходные"
+msgstr "Delete weekend"
+
+#: templates/ministries/service_attendance.html:19
+#: templates/ministries/service_attendance.html:20
+msgid "Найти по имени"
+msgstr "Find by name"
+
+#: templates/ministries/service_attendance.html:23
+msgid "Прихожанин"
+msgstr "Parishioner"
+
+#: templates/ministries/service_attendance.html:28
+msgid "суббота"
+msgstr "Saturday"
+
+#: templates/ministries/service_attendance.html:35
+msgid "Сохранить отметки"
+msgstr "Save register"
+
+#: templates/ministries/service_attendance.html:52
+#: templates/ministries/sponsors.html:81
+msgid "Список пуст."
+msgstr "The list is empty."
+
+#: templates/ministries/service_attendance.html:53
+msgid ""
+"Сюда попадают прихожане с учётной записью в портале: члены совета, прихожане "
+"и участники служений."
+msgstr ""
+"This lists parishioners with an account in the portal: council members, "
+"parishioners and ministry members."
+
+#: templates/ministries/signup.html:11
+msgid ""
+"Заявку рассмотрит настоятель, член приходского совета или руководитель "
+"служения. Когда учётную запись одобрят, вам придёт письмо."
+msgstr ""
+"Your request will be considered by the rector, a member of the parish council"
+" or a ministry leader. Once the account is approved, you will get an e-mail."
+
+#: templates/ministries/signup.html:23
+msgid "Уже зарегистрированы?"
+msgstr "Already registered?"
+
+#: templates/ministries/sponsor_form.html:5
+msgid "запись о спонсоре"
+msgstr "sponsor entry"
+
+#: templates/ministries/sponsor_form.html:7
+msgid "Удалить спонсора вместе с журналом разговоров?"
+msgstr "Delete the sponsor together with the conversation log?"
+
+#: templates/ministries/sponsor_form.html:22
+#: templates/ministries/sponsors.html:70
+msgid "Разговоры"
+msgstr "Conversations"
+
+#: templates/ministries/sponsor_form.html:24
+msgid "С этим спонсором ещё не говорили."
+msgstr "No one has spoken with this sponsor yet."
+
+#: templates/ministries/sponsors.html:7
+msgid "Скачать CSV"
+msgstr "Download CSV"
+
+#: templates/ministries/sponsors.html:8
+msgid "Загрузить список"
+msgstr "Upload a list"
+
+#: templates/ministries/sponsors.html:10
+msgid ""
+"Кого просим о помощи, сколько обещали и получили, кто с кем говорил и чем "
+"закончилось."
+msgstr ""
+"Whom we ask for help, how much was committed and received, who spoke with "
+"whom and how it ended."
+
+#: templates/ministries/sponsors.html:14 templates/ministries/sponsors.html:61
+msgid "Просим"
+msgstr "Requested"
+
+#: templates/ministries/sponsors.html:15
+msgid "Обещано"
+msgstr "Committed"
+
+#: templates/ministries/sponsors.html:18
+msgid "Ещё не звонили"
+msgstr "Not called yet"
+
+#: templates/ministries/sponsors.html:28
+#: templates/ministries/sponsors_import.html:20
+msgid "Список"
+msgstr "List"
+
+#: templates/ministries/sponsors.html:30
+msgid "все"
+msgstr "all"
+
+#: templates/ministries/sponsors.html:36
+msgid "Поиск"
+msgstr "Search"
+
+#: templates/ministries/sponsors.html:37
+msgid "Имя, контакт, заметка"
+msgstr "Name, contact, note"
+
+#: templates/ministries/sponsors.html:38
+msgid "Найти"
+msgstr "Find"
+
+#: templates/ministries/sponsors.html:47
+msgid "ведёт"
+msgstr "lead"
+
+#: templates/ministries/sponsors.html:50
+msgid "напомнить"
+msgstr "follow up"
+
+#: templates/ministries/sponsors.html:58
+msgid "Сайт"
+msgstr "Website"
+
+#: templates/ministries/sponsors.html:60
+msgid "Уровень"
+msgstr "Level"
+
+#: templates/ministries/sponsors.html:63
+msgid "Вещами"
+msgstr "In kind"
+
+#: templates/ministries/sponsors.html:64
+msgid "Что получает"
+msgstr "What they receive"
+
+#: templates/ministries/sponsors.html:65
+msgid "уже помогал"
+msgstr "has helped before"
+
+#: templates/ministries/sponsors.html:75
+msgid "Записать разговор"
+msgstr "Log a conversation"
+
+#: templates/ministries/sponsors.html:81
+msgid "Под этот отбор никто не подходит."
+msgstr "No one matches this filter."
+
+#: templates/ministries/sponsors.html:81
+msgid "Добавьте первого спонсора ниже или загрузите таблицу CSV."
+msgstr "Add the first sponsor below or upload a CSV spreadsheet."
+
+#: templates/ministries/sponsors.html:87
+msgid "Добавить спонсора"
+msgstr "Add a sponsor"
+
+#: templates/ministries/sponsors_import.html:3
+msgid "Загрузить спонсоров"
+msgstr "Upload sponsors"
+
+#: templates/ministries/sponsors_import.html:4
+msgid "Загрузить список спонсоров"
+msgstr "Upload a sponsor list"
+
+#: templates/ministries/sponsors_import.html:5
+msgid ""
+"Сначала файл читается и показывается таблицей — в список ничего не попадёт, "
+"пока вы не подтвердите."
+msgstr ""
+"The file is read first and shown as a table: nothing goes onto the list until"
+" you confirm."
+
+#: templates/ministries/sponsors_import.html:9
+msgid "Что прочитано"
+msgstr "What was read"
+
+#: templates/ministries/sponsors_import.html:10
+#, python-format
+msgid ""
+"Строк со спонсорами: %(total)s. Новых: %(new)s. Уже в списке: %(already)s."
+msgstr ""
+"Rows with sponsors: %(total)s. New: %(new)s. Already on the list: "
+"%(already)s."
+
+#: templates/ministries/sponsors_import.html:11
+#, python-format
+msgid "Повторов внутри файла (будут пропущены): %(n)s."
+msgstr "Repeats within the file (will be skipped): %(n)s."
+
+#: templates/ministries/sponsors_import.html:12
+msgid "Распознаны столбцы:"
+msgstr "Columns recognized:"
+
+#: templates/ministries/sponsors_import.html:14
+#, python-format
+msgid "Пропущено строк: %(n)s"
+msgstr "Rows skipped: %(n)s"
+
+#: templates/ministries/sponsors_import.html:15
+msgid "строка"
+msgstr "row"
+
+#: templates/ministries/sponsors_import.html:20
+msgid "Спонсор"
+msgstr "Sponsor"
+
+#: templates/ministries/sponsors_import.html:20
+msgid "Контакт"
+msgstr "Contact"
+
+#: templates/ministries/sponsors_import.html:29
+#, python-format
+msgid "Дополнить пустые поля у тех, кто уже в списке (%(n)s)"
+msgstr "Fill in empty fields for those already on the list (%(n)s)"
+
+#: templates/ministries/sponsors_import.html:32
+msgid "Подтвердить загрузку"
+msgstr "Confirm upload"
+
+#: templates/ministries/sponsors_import.html:33
+msgid "Другой файл"
+msgstr "Another file"
+
+#: templates/ministries/sponsors_import.html:43
+msgid "Прочитать файл"
+msgstr "Read the file"
+
+#: templates/ministries/sponsors_import.html:48
+msgid "Какие столбцы читаются"
+msgstr "Which columns are read"
+
+#: templates/ministries/sponsors_import.html:49
+msgid ""
+"Первая строка — заголовки. Подойдёт таблица, сохранённая из Excel или Google "
+"Таблиц как CSV; сдвинутые столбцы и разделы внутри листа исправляются при "
+"чтении."
+msgstr ""
+"The first row holds the headings. A spreadsheet saved from Excel or Google "
+"Sheets as CSV will do; shifted columns and sections within the sheet are "
+"fixed while reading."
+
+#: templates/ministries/topic_detail.html:20
+msgid "Удалить тему вместе с ответами?"
+msgstr "Delete the topic together with its replies?"
+
+#: templates/ministries/topic_detail.html:21
+msgid "Удалить тему"
+msgstr "Delete topic"
+
+#: templates/ministries/topic_detail.html:49
+msgid "Удалить ответ?"
+msgstr "Delete the reply?"
+
+#. Through |ru_plural (core/plurals.py); kept by hand.
+#: templates/ministries/dashboard.html
+msgid "новая регистрация ждёт"
+msgid_plural "новых регистраций ждут"
+msgstr[0] "new sign-up is waiting"
+msgstr[1] "new sign-ups are waiting"
+
+#. Through |ru_plural (core/plurals.py); kept by hand.
+#: templates/ministries/dashboard.html
+msgid "заявка"
+msgid_plural "заявок"
+msgstr[0] "request"
+msgstr[1] "requests"
+
+#. Through |ru_plural (core/plurals.py); kept by hand.
+#: templates/ministries/dashboard.html
+msgid "поручение"
+msgid_plural "поручений"
+msgstr[0] "task"
+msgstr[1] "tasks"
+
+#. Through |ru_plural (core/plurals.py); kept by hand.
+#: templates/ministries/_coffee_rota.html
+msgid "воскресенье ещё пустое"
+msgid_plural "воскресений ещё пустые"
+msgstr[0] "Sunday is still empty"
+msgstr[1] "Sundays are still empty"
+
+#. Through |ru_plural (core/plurals.py); kept by hand.
+#: templates/ministries/_coffee_rota.html
+msgid "уже стоит или на паузе"
+msgid_plural "уже стоят или на паузе"
+msgstr[0] "already scheduled or paused"
+msgstr[1] "already scheduled or paused"
+
+#. Through |ru_plural (core/plurals.py); kept by hand.
+#: templates/ministries/_coffee_rota.html
+msgid "человек дежурит"
+msgid_plural "человек дежурят"
+msgstr[0] "person is on duty"
+msgstr[1] "people are on duty"
+
+#. Through |ru_plural (core/plurals.py); kept by hand.
+#: templates/ministries/_attendance_section.html
+msgid "выходные"
+msgid_plural "выходных"
+msgstr[0] "weekend"
+msgstr[1] "weekends"
+
+#. Through |ru_plural (core/plurals.py); kept by hand.
+#: templates/ministries/ministry_work.html
+msgid "участник"
+msgid_plural "участников"
+msgstr[0] "member"
+msgstr[1] "members"
+
+#. Through |ru_plural (core/plurals.py); kept by hand.
+#: templates/ministries/ministry_work.html
+msgid "спонсор"
+msgid_plural "спонсоров"
+msgstr[0] "sponsor"
+msgstr[1] "sponsors"
+
+#. Through |ru_plural (core/plurals.py); kept by hand.
+#: templates/ministries/ministry_work.html
+msgid "ответ"
+msgid_plural "ответов"
+msgstr[0] "reply"
+msgstr[1] "replies"

@@ -1,4 +1,4 @@
-{% load i18n ministries_portal %}
+{% load i18n ministries_portal plurals %}
 {% comment %}
 Посещаемость: отметки по выходным (суббота — всенощная, воскресенье —
 Литургия) и список тех, кого давно не было, — чтобы позвонить, а не
@@ -10,10 +10,10 @@
   </div>
   {% if followup_needed %}
     <div class="pnotice">
-      <strong>{% blocktrans count n=followup_threshold %}Не были {{ n }} выходные подряд и больше — стоит позвонить:{% plural %}Не были {{ n }} выходных подряд и больше — стоит позвонить:{% endblocktrans %}</strong>
+      <strong>{% blocktrans with n=followup_threshold word=followup_threshold|ru_plural:"выходные,выходных,выходных" %}Не были {{ n }} {{ word }} подряд и больше — стоит позвонить:{% endblocktrans %}</strong>
       <ul class="mlist">
         {% for s in followup_needed %}
-          <li>{{ s.user|person_name }} — {% blocktrans with day=s.last_present|date:"d.m.Y" count n=s.miss_streak %}пропущено {{ n }}, последний раз {{ day }}{% plural %}пропущено {{ n }}, последний раз {{ day }}{% endblocktrans %}</li>
+          <li>{{ s.user|person_name }} — {% blocktrans with day=s.last_present|date:"d.m.Y" n=s.miss_streak %}пропущено {{ n }}, последний раз {{ day }}{% endblocktrans %}</li>
         {% endfor %}
       </ul>
     </div>
