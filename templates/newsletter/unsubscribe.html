@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Отписка от рассылки" %} — {{ block.super }}{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    <h1>{% trans "Отписка от рассылки" %}</h1>
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell">
+    <div style="max-width:36rem">
+      {% if done %}
+        <p>{% blocktrans with email=subscriber.email %}Адрес {{ email }} больше не получит писем рассылки.{% endblocktrans %}</p>
+        <p class="meta">{% trans "Передумали? Подпишитесь снова — понадобится только подтвердить адрес." %}</p>
+        <p style="margin-top:var(--sp-4)"><a href="{% url 'newsletter:subscribe' %}" class="link-more">{% trans "Подписаться снова" %}</a></p>
+      {% elif not subscriber.is_active %}
+        <p>{% blocktrans with email=subscriber.email %}Адрес {{ email }} уже не получает писем рассылки.{% endblocktrans %}</p>
+        <p style="margin-top:var(--sp-4)"><a href="{% url 'newsletter:subscribe' %}" class="link-more">{% trans "Подписаться снова" %}</a></p>
+      {% else %}
+        <p>{% blocktrans with email=subscriber.email %}Отписать адрес {{ email }} от рассылки прихода?{% endblocktrans %}</p>
+        <form method="post">
+          {% csrf_token %}
+          <button type="submit">{% trans "Отписаться" %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}

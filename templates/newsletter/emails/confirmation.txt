@@ -1,0 +1,10 @@
+{% load i18n %}{% autoescape off %}{% trans "Здравствуйте!" %}
+
+{% blocktrans with parish=site.parish_name %}Ваш адрес указали при подписке на новости прихода «{{ parish }}». Чтобы подтвердить подписку, откройте ссылку:{% endblocktrans %}
+
+{{ confirm_url }}
+
+{% trans "Если вы не подписывались, ничего делать не нужно: без подтверждения мы не пришлём ни одного письма." %}
+
+{{ site.parish_name }}
+{% endautoescape %}
