@@ -1,0 +1,137 @@
+{% load i18n plurals %}
+{% comment %}
+  The visits panel at the top of the admin's first page. `v` is
+  visits.stats.summary(), handed over by core.admin_site.visits_panel().
+  Ported from St Nina's admin/_site_visits.html.
+
+  Across the top, four fixed periods (today, yesterday, 7 and 30 days). The
+  range row under them scopes everything below it — the chart, its table and
+  the lists — so the numbers below always agree with each other.
+
+  The chart is plain HTML, one column per day, each as tall as its share of
+  the scale. Hovering or tapping a column shows its numbers; the same numbers
+  are in the table folded under the chart, and the sentence before the plot
+  is what a screen reader is given instead of the columns.
+
+  Plural forms go through |ru_plural (core/plurals.py): Russian has three.
+  Numbers that end up inside an attribute (the bar height, the range) are
+  formatted by hand — Django would print a Russian "50,00", which CSS cannot
+  read.
+{% endcomment %}
+<section class="an-dash an-visits" aria-labelledby="an-visits-title">
+  <div class="an-dash-head">
+    <h2 id="an-visits-title">{% translate "Посещения сайта" %}</h2>
+    {% if not v.empty %}<span class="an-dash-note">{% blocktranslate with since=v.since|date:"j E Y" %}Считаем с {{ since }}.{% endblocktranslate %}</span>{% endif %}
+  </div>
+
+  {% if v.empty %}
+    <p class="an-dash-clear">{% translate "Пока ничего не подсчитано. С этой минуты здесь будет каждая страница открытого сайта — без поисковиков и других роботов и без тех, кто вошёл в эту админку." %}</p>
+  {% else %}
+
+  <ul class="an-vtiles">
+    {% for t in v.tiles %}
+      <li class="an-vtile">
+        <span class="an-vtile-label">{{ t.label }}</span>
+        <b class="an-vtile-value">{{ t.value }}</b>
+        <span class="an-vtile-unit">{% if t.unit == "visitor" %}{{ t.value|ru_plural:"посетитель,посетителя,посетителей" }}{% else %}{{ t.value|ru_plural:"визит,визита,визитов" }}{% endif %} · {{ t.views }} {{ t.views|ru_plural:"просмотр,просмотра,просмотров" }}</span>
+        {% if t.delta %}
+          <span class="an-vtile-delta">{% if t.delta.same %}{% translate "столько же, сколько" %}{% elif t.delta.up %}{% blocktranslate with pct=t.delta.pct %}на {{ pct }}% больше, чем{% endblocktranslate %}{% else %}{% blocktranslate with pct=t.delta.pct %}на {{ pct }}% меньше, чем{% endblocktranslate %}{% endif %} {{ t.against }}</span>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+
+  <nav class="an-vrange" aria-label="{% translate "Сколько дней показано ниже" %}">
+    <span>{% translate "Ниже — последние" %}</span>
+    {% for n in v.ranges %}
+      <a href="?visits={{ n|stringformat:"d" }}"{% if n == v.range %} aria-current="true"{% endif %}>{{ n }} {{ n|ru_plural:"день,дня,дней" }}</a>
+    {% endfor %}
+  </nav>
+
+  <figure class="an-vchart">
+    <figcaption>{% translate "Посетители по дням" %}{% if v.partial %} — {% blocktranslate with since=v.since|date:"j E" %}считаем с {{ since }}{% endblocktranslate %}{% endif %}</figcaption>
+    <p class="an-vsr">{% blocktranslate with days=v.range visits=v.range_visits visits_word=v.range_visits|ru_plural:"визит,визита,визитов" days_word=v.range|ru_plural:"день,дня,дней" %}За последние {{ days }} {{ days_word }} — {{ visits }} {{ visits_word }}.{% endblocktranslate %}{% if v.peak %} {% blocktranslate with day=v.peak.day|date:"l, j E" visitors=v.peak.visitors visitors_word=v.peak.visitors|ru_plural:"посетитель,посетителя,посетителей" %}Больше всего было {{ day }}: {{ visitors }} {{ visitors_word }}.{% endblocktranslate %}{% endif %} {% translate "В таблице под графиком — каждый день." %}</p>
+    <div class="an-vplot" aria-hidden="true">
+      {% for tick in v.ticks %}
+        <span class="an-vtick" style="bottom: {% if forloop.first %}100{% else %}50{% endif %}%"><i>{{ tick }}</i></span>
+      {% endfor %}
+      <ol class="an-vbars{% if v.range > 31 %} is-dense{% endif %}">
+        {% for d in v.days %}
+          <li class="{% if d.is_today %}is-today{% endif %}{% if not d.counted %} is-uncounted{% endif %}{% if d.tip %} tip-{{ d.tip }}{% endif %}{% if d.edge %} x-{{ d.edge }}{% endif %}" style="--h: {{ d.height }}%" tabindex="-1">
+            <span class="an-vbar"></span>
+            {% if d.marked %}<span class="an-vval">{{ d.visitors }}</span>{% endif %}
+            {% if d.label == "weekday" %}<span class="an-vx">{{ d.day|date:"D j" }}</span>{% elif d.label == "day" %}<span class="an-vx">{{ d.day|date:"j b" }}</span>{% elif d.label == "month" %}<span class="an-vx">{{ d.day|date:"b"|capfirst }}</span>{% endif %}
+            <span class="an-vtip">{% if d.counted %}<b>{{ d.visitors }} {{ d.visitors|ru_plural:"посетитель,посетителя,посетителей" }}</b> · {{ d.views }} {{ d.views|ru_plural:"просмотр,просмотра,просмотров" }}{% else %}{% translate "Ещё не считали" %}{% endif %}<br>{{ d.day|date:"l, j E" }}{% if d.is_today %}, {% translate "пока" %}{% endif %}</span>
+          </li>
+        {% endfor %}
+      </ol>
+    </div>
+    <details class="an-vtable">
+      <summary>{% translate "То же по дням" %}</summary>
+      <table>
+        <thead><tr><th scope="col">{% translate "День" %}</th><th scope="col" class="num">{% translate "Посетители" %}</th><th scope="col" class="num">{% translate "Просмотры" %}</th></tr></thead>
+        <tbody>
+          {% for d in v.days reversed %}{% if d.counted %}
+            <tr><th scope="row">{{ d.day|date:"D, j b" }}{% if d.is_today %} ({% translate "пока" %}){% endif %}</th><td class="num">{{ d.visitors }}</td><td class="num">{{ d.views }}</td></tr>
+          {% endif %}{% endfor %}
+        </tbody>
+      </table>
+    </details>
+  </figure>
+
+  <div class="an-vlists">
+    <div class="module an-vpages">
+      <table>
+        <caption>{% translate "Самые читаемые страницы" %}</caption>
+        <thead><tr><th scope="col">{% translate "Страница" %}</th><th scope="col" class="num">{% translate "Посетители" %}</th><th scope="col" class="num">{% translate "Просмотры" %}</th></tr></thead>
+        <tbody>
+          {% for p in v.pages %}
+            <tr>
+              <th scope="row">{% if p.href %}<a href="{{ p.href }}" target="_blank" rel="noopener">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}<small>{{ p.path }}</small></th>
+              <td class="num">{{ p.visitors }}</td>
+              <td class="num">{{ p.views }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3">{% translate "За эти дни страниц не читали." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="module an-vsources">
+      <table>
+        <caption>{% translate "Откуда пришли" %}</caption>
+        <thead><tr><th scope="col">{% translate "Откуда" %}</th><th scope="col" class="num">{% translate "Визиты" %}</th><th scope="col" class="num">{% translate "Доля" %}</th></tr></thead>
+        <tbody>
+          {% for s in v.sources %}
+            <tr{% if s.direct %} class="is-direct"{% endif %}><th scope="row">{{ s.name }}</th><td class="num">{{ s.visits }}</td><td class="num">{{ s.share }}%</td></tr>
+          {% empty %}
+            <tr><td colspan="3">{% translate "За эти дни визитов не было." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="an-vstack">
+      <div class="module">
+        <table>
+          <caption>{% translate "Язык прочитанных страниц" %}</caption>
+          <tbody>
+            {% for row in v.langs %}<tr><th scope="row">{{ row.name }}</th><td class="num">{{ row.share }}%</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="module">
+        <table>
+          <caption>{% translate "Устройство" %}</caption>
+          <tbody>
+            {% for row in v.devices %}<tr><th scope="row">{{ row.name }}</th><td class="num">{{ row.share }}%</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <p class="an-vnote">{% blocktranslate with keep=v.keep_days keep_word=v.keep_days|ru_plural:"день,дня,дней" %}Визит — это один человек за один день: кто читал в субботу и снова в воскресенье, засчитан дважды, потому что никого не отслеживают изо дня в день. Ни cookie, ни сторонних сервисов: каждую страницу считает сам сайт, когда её отдаёт. Поисковики, превью ссылок и другие роботы не считаются, как и все, кто вошёл в эту админку. Подробные записи хранятся {{ keep }} {{ keep_word }}.{% endblocktranslate %}</p>
+  {% endif %}
+</section>

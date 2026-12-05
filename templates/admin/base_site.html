@@ -1,0 +1,70 @@
+{% extends "admin/base.html" %}
+{% load i18n static %}
+
+{% comment %}
+  The parish admin, in the parish's own colours (static/css/admin.css): the
+  deep-blue band of the public site across the top, cream and white grounds,
+  Lora for headings and numerals, Inter for everything one reads and fills
+  in. This file is the one place that stylesheet is linked, so every admin
+  page — lists, forms, the login, and any page an app adds — reaches it.
+
+  The stylesheet is linked inside {% block extrastyle %}, after Django's
+  base.css and dark_mode.css and before the per-page sheets (forms.css,
+  changelists.css). The cascade notes at the top of admin.css depend on that.
+
+  {% static %} and not a plain /static/ path: the site's storage is
+  ManifestStaticFilesStorage, so the URL carries a hash of the file and a
+  deploy that changes the sheet is never answered by yesterday's copy in the
+  browser cache (the trap St Nina hit twice and solved with a tag of its own).
+
+  The header and the tab title are the parish names from SiteSettings
+  (core.admin_site.ParishAdminSite.each_context).
+{% endcomment %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title }}{% endblock %}
+
+{% block extrastyle %}{{ block.super }}
+  <link rel="preload" as="font" type="font/woff2" href="{% static 'fonts/lora-700-normal-cyrillic.woff2' %}" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="{% static 'fonts/inter-400-normal-cyrillic.woff2' %}" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+{% endblock %}
+
+{% block extrahead %}{{ block.super }}
+  <link rel="icon" type="image/svg+xml" href="{% static 'images/favicon.svg' %}">
+  <meta name="theme-color" content="#15375f">
+{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+  <a href="{% url 'admin:index' %}">{{ site_header }}</a>
+  <span class="an-admin-sub">{% translate "Управление сайтом" %}</span>
+</div>
+{% if user.is_anonymous %}
+  {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% comment %}
+  The stock links, then the site's own RU/EN switch: the admin speaks the
+  language that switch has chosen, and Russian when nothing has been chosen
+  (core.admin_site.admin_language). Without it here the only way back to a
+  Russian admin would be through the public site.
+{% endcomment %}
+{% block userlinks %}
+  {% if site_url %}<a href="{{ site_url }}">{% translate 'View site' %}</a> /{% endif %}
+  {% if user.has_usable_password %}<a href="{% url 'admin:password_change' %}">{% translate 'Change password' %}</a> /{% endif %}
+  <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+    {% csrf_token %}
+    <button type="submit">{% translate 'Log out' %}</button>
+  </form>
+  {% get_current_language as CURRENT_LANGUAGE %}
+  <form class="an-lang" method="post" action="{% url 'set_language' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit" name="language" value="ru" lang="ru"{% if CURRENT_LANGUAGE == "ru" %} aria-current="true"{% endif %}>RU</button>
+    <button type="submit" name="language" value="en" lang="en"{% if CURRENT_LANGUAGE == "en" %} aria-current="true"{% endif %}>EN</button>
+  </form>
+  {% include "admin/color_theme_toggle.html" %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
