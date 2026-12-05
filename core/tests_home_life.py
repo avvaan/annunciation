@@ -75,3 +75,25 @@ class ChatWidgetTests(TestCase):
             html = self.client.get("/").content.decode()
         self.assertIn('id="pchat"', html)
         self.assertIn("/static/js/chat.js", html)
+
+
+class ShopLinkTests(TestCase):
+    """The footer links the church store only when it has something to sell."""
+
+    def setUp(self):
+        translation.activate("ru")
+        self.addCleanup(translation.activate, "ru")
+
+    def test_hidden_while_the_store_is_empty(self):
+        self.assertNotIn('href="/shop/"', self.client.get("/").content.decode())
+
+    def test_shown_with_an_active_product_and_hidden_when_closed(self):
+        from shop.models import ShopSettings
+        from shop.tests.utils import make_product
+
+        make_product()
+        self.assertIn('href="/shop/"', self.client.get("/").content.decode())
+        config = ShopSettings.get_solo()
+        config.is_open = False
+        config.save()
+        self.assertNotIn('href="/shop/"', self.client.get("/").content.decode())

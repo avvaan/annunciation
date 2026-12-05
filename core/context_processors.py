@@ -1,5 +1,23 @@
+from django.utils.functional import SimpleLazyObject
+
 from .models import SiteSettings
 
 
+def _shop_in_menu():
+    """The footer links the church store only when it is open and has
+    something to show: an empty store is worse than no link. Lazy, so the
+    query runs only on pages that render the footer."""
+    try:
+        from shop.models import Product, ShopSettings
+
+        return bool(ShopSettings.get_solo().is_open
+                    and Product.objects.filter(is_active=True).exists())
+    except Exception:  # before migrate, or the app missing
+        return False
+
+
 def site_settings(request):
-    return {"site_settings": SiteSettings.get_solo()}
+    return {
+        "site_settings": SiteSettings.get_solo(),
+        "shop_in_menu": SimpleLazyObject(_shop_in_menu),
+    }

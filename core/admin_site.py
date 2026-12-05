@@ -98,6 +98,9 @@ CARDS = [
               "новичков ждут приветствия"))
         for label in ("commemorations", "requests")
     ],
+    Card("shop", "Order", {"status": "paid"}, "status__exact=paid",
+         ("заказ из лавки ждёт выдачи", "заказа из лавки ждут выдачи",
+          "заказов из лавки ждут выдачи")),
     Card("council", "MembershipRequest", {"status": "pending"}, "status__exact=pending",
          ("заявка в портал совета ждёт решения", "заявки в портал совета ждут решения",
           "заявок в портал совета ждут решения")),
