@@ -236,6 +236,12 @@ class ReminderCommandTests(CoffeeBase):
         self.client.post(reverse("ministries:schedule_remind", args=[self.entry.pk]))
         self.assertEqual(len(mail.outbox), 1)
 
+    def test_the_site_scheduler_runs_it_daily(self):
+        from core.scheduler import JOBS
+
+        job = next(j for j in JOBS if j.command == ("send_coffee_hour_reminders",))
+        self.assertEqual(job.cron.split()[2:], ["*", "*", "*"])
+
 
 @override_settings(COFFEE_HOUR_API_TOKEN_SHA256=TOKEN_SHA)
 class CoffeeApiTests(CoffeeBase):
