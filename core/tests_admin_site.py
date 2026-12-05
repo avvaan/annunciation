@@ -81,7 +81,8 @@ class ParishAdminSiteTests(TestCase):
         names = {app["app_label"]: str(app["name"]) for app in index.context["app_list"]}
         for label, name in (("core", "Сайт и приход"), ("services", "Богослужения"),
                             ("publications", "Издания"), ("building", "Строительство храма"),
-                            ("school", "Школа"), ("history", "История")):
+                            ("school", "Школа"), ("history", "История"),
+                            ("visits", "Посещения сайта")):
             with self.subTest(app=label):
                 self.assertEqual(names[label], name)
 
