@@ -8,3 +8,6 @@ gunicorn==26.0.0
 psycopg==3.3.4
 psycopg-binary==3.3.4
 whitenoise==6.12.0
+# ── chat ── the parish chat bot (Claude) and its church-calendar feed
+anthropic==2.17.0
+requests==2.34.2

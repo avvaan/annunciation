@@ -20,6 +20,9 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("ckeditor5/", include("django_ckeditor_5.urls")),
     path("i18n/", include("django.conf.urls.i18n")),
+    # ── chat ── the chat widget's two endpoints: one URL for both languages
+    # (the widget sends the page language), so outside i18n_patterns.
+    path("chat/", include("chat.urls")),
     # Uploaded public files (clergy photos, publication PDFs, gallery
     # pictures). django.conf.urls.static.static() serves them only with
     # DEBUG on, so with DJANGO_DEBUG=0 every one of them was a 404. The site

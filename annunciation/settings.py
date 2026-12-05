@@ -57,6 +57,8 @@ INSTALLED_APPS = [
     "ministries",
     "council",
     "commemorations",
+    # ── chat ── the parish chat bot
+    "chat",
 ]
 
 MIDDLEWARE = [
@@ -85,6 +87,8 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "django.template.context_processors.i18n",
                 "core.context_processors.site_settings",
+                # ── chat ── whether to show the floating chat (chat/_widget.html)
+                "chat.context_processors.chat_bot",
             ],
         },
     },
@@ -209,3 +213,23 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 OFFICE_EMAIL = os.environ.get("OFFICE_EMAIL", "")
 # The site's own address, for links in emails and absolute URLs.
 SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
+
+
+# ── chat ── the parish chat bot (app `chat`) ──────────────────────────────────
+# The floating chat on the public pages answers through Claude. Without
+# ANTHROPIC_API_KEY the chat is simply not shown. The office switches it off,
+# adds facts and reads the conversations in the admin (Чат-помощник).
+ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+CHAT_BOT_MODEL = os.environ.get("CHAT_BOT_MODEL", "") or "claude-sonnet-5-5"
+# low | medium | high — how hard the model thinks before answering. A chat
+# answer is short, so "low" keeps it quick and cheap; blank sends no effort.
+CHAT_BOT_EFFORT = os.environ.get("CHAT_BOT_EFFORT", "low")
+# orthocal.info's Julian feed gives the saints and readings of the day (best
+# effort, cached). Blank switches it off; the calendar then comes from the
+# parish schedule and the offline computation only.
+CHAT_ORTHOCAL_URL = os.environ.get(
+    "CHAT_ORTHOCAL_URL", "https://orthocal.info/api/julian/{year}/{month}/{day}/"
+)
+# The parish's patronal feast in church (old-style) dates: the Annunciation,
+# 25 March, kept on 7 April of the civil calendar.
+PARISH_PATRONAL_FEAST = (3, 25)
