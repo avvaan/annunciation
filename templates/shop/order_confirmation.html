@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Спасибо за заказ" %} — {% trans "Церковная лавка" %} — {{ block.super }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/shop.css">
+<meta name="robots" content="noindex">{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    <p class="eyebrow shop-crumb"><a href="{% url 'shop:index' %}">{% trans "Церковная лавка" %}</a></p>
+    <h1>{% trans "Спасибо за заказ" %}</h1>
+    <p>{% blocktrans with number=order.order_number email=order.email %}Заказ {{ number }} оплачен. Подтверждение отправлено на {{ email }}.{% endblocktrans %}</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell">
+    <div class="form-split">
+      <div>
+        <h2>{% trans "Как получить заказ" %}</h2>
+        {% if order.fulfillment_method == "delivery" %}
+          <p>{% trans "Мы доставим заказ по указанному адресу:" %}</p>
+          <p class="meta">{{ order.delivery_address|linebreaksbr }}</p>
+        {% else %}
+          <p>{% trans "Заказ можно будет забрать в храме. Мы напишем, когда он будет готов." %}</p>
+          {% if shop.pickup_details %}<p class="meta">{{ shop.pickup_details|linebreaksbr }}</p>{% endif %}
+        {% endif %}
+        <p>{% trans "Если что-то не так, просто ответьте на письмо с подтверждением." %}</p>
+        <p><a href="{% url 'shop:index' %}" class="link-more">{% trans "Вернуться в лавку" %}{% include "_icons.html" with icon="arrow" %}</a></p>
+      </div>
+
+      <aside class="form-split__side">
+        <div class="side-card">
+          <h2>{% blocktrans with number=order.order_number %}Заказ {{ number }}{% endblocktrans %}</h2>
+          <ul class="shop-lines">
+            {% for item in order.items.all %}
+            <li><span>{{ item.quantity }} × {% if item.product %}{{ item.product.name }}{% else %}{{ item.product_name }}{% endif %}</span><span class="shop-price">${{ item.line_total }}</span></li>
+            {% endfor %}
+          </ul>
+          <dl class="shop-sums">
+            <div><dt>{% trans "Товары" %}</dt><dd>${{ order.subtotal }}</dd></div>
+            {% if order.delivery_fee %}<div><dt>{% trans "Доставка" %}</dt><dd>${{ order.delivery_fee }}</dd></div>{% endif %}
+            <div class="shop-sums__total"><dt>{% trans "Итого" %}</dt><dd>${{ order.total }}</dd></div>
+          </dl>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

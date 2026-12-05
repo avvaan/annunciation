@@ -2328,6 +2328,720 @@ msgstr "Calendar as PDF"
 msgid "Двунадесятый праздник"
 msgstr "Great Feast"
 
+#: payments/attempts.py:90
+msgid "С этой сети сделано слишком много попыток оплаты. Пожалуйста, попробуйте снова примерно через час или пожертвуйте лично в храме."
+msgstr "Too many payment attempts have been made from this network. Please try again in about an hour, or give in person at church."
+
+#: payments/square.py:107
+msgid "Платёж отклонён."
+msgstr "The payment was declined."
+
+#: payments/square.py:122
+msgid "Не удалось начать регулярное пожертвование."
+msgstr "Could not start the recurring gift."
+
+#: payments/square.py:137
+msgid "Не удалось сохранить карту для регулярного пожертвования."
+msgstr "Could not save the card for the recurring gift."
+
+#: payments/square.py:166
+msgid "Не удалось оформить регулярное пожертвование."
+msgstr "Could not set up the recurring gift."
+
+#: payments/models.py:34
+msgid "Пожертвование на приход"
+msgstr "Gift to the parish"
+
+#: payments/models.py:35
+msgid "Пожертвование с записками"
+msgstr "Offering with commemoration names"
+
+#: payments/models.py:36
+msgid "Просфора"
+msgstr "Prosphora"
+
+#: payments/models.py:37
+msgid "Сорокоуст — поминовение на 40 литургиях"
+msgstr "Sorokoust: commemoration at 40 Liturgies"
+
+#: payments/models.py:44
+msgid "Разовое"
+msgstr "One-time"
+
+#: payments/models.py:45
+msgid "Регулярное"
+msgstr "Recurring"
+
+#: payments/models.py:274 payments/models.py:52
+msgid "Еженедельно"
+msgstr "Weekly"
+
+#: payments/models.py:275 payments/models.py:53
+msgid "Ежемесячно"
+msgstr "Monthly"
+
+#: payments/models.py:276 payments/models.py:54
+msgid "Ежегодно"
+msgstr "Yearly"
+
+#: payments/forms.py:50 payments/models.py:326 templates/payments/donate_online.html:25
+msgid "Как часто"
+msgstr "How often"
+
+#: payments/forms.py:51 payments/models.py:334 templates/payments/pledge_thanks.html:31
+msgid "Как будете жертвовать"
+msgstr "How you will give"
+
+#: payments/forms.py:52 payments/models.py:338 templates/payments/pledge_thanks.html:33
+msgid "С какого числа"
+msgstr "Starting on"
+
+#: payments/models.py:49
+msgid "Заказ в лавке"
+msgstr "Church store order"
+
+#: payments/models.py:281
+msgid "Чек"
+msgstr "Check"
+
+#: payments/models.py:282
+msgid "Карта / Apple Pay / Google Pay"
+msgstr "Card / Apple Pay / Google Pay"
+
+#: payments/models.py:285
+msgid "Наличные"
+msgstr "Cash"
+
+#: payments/models.py:288
+msgid "Онлайн, регулярно"
+msgstr "Online, recurring"
+
+#: payments/models.py:289
+msgid "Автоплатёж из банка"
+msgstr "Bank auto-pay"
+
+#: payments/models.py:296
+msgid "Форма на сайте"
+msgstr "Website form"
+
+#: payments/models.py:297
+msgid "Бумажная карточка"
+msgstr "Paper card"
+
+#: payments/models.py:303
+msgid "Приходские праздники и ярмарки"
+msgstr "Parish feasts and fairs"
+
+#: payments/models.py:304
+msgid "Воскресная школа"
+msgstr "Sunday school"
+
+#: payments/models.py:305
+msgid "Трапеза после службы"
+msgstr "Coffee hour"
+
+#: payments/models.py:306
+msgid "Хор"
+msgstr "Choir"
+
+#: payments/models.py:307
+msgid "Уборка храма"
+msgstr "Cleaning the church"
+
+#: payments/models.py:308
+msgid "Строительство и ремонт"
+msgstr "Building and repairs"
+
+#: payments/forms.py:32
+msgid "Я молитвенно принимаю это обещание как духовный труд и добровольный дар Богу и приходу. Это не юридическое обязательство: если обстоятельства изменятся, достаточно сообщить в приход."
+msgstr "I prayerfully make this pledge as a spiritual labour and a free-will gift to God and the parish. It is not a legal obligation: if my circumstances change, I need only tell the parish."
+
+#: payments/forms.py:53
+msgid "Примечание или просьба о молитве"
+msgstr "Note or prayer request"
+
+#: payments/forms.py:56
+msgid "Оставьте пустым, если начинаете сразу."
+msgstr "Leave blank if you are starting right away."
+
+#: payments/forms.py:35
+msgid "Отметьте, пожалуйста, что принимаете обещание."
+msgstr "Please tick the box to make your pledge."
+
+#: payments/forms.py:82
+msgid "Сумма — не меньше $1."
+msgstr "The amount must be at least $1."
+
+#: payments/forms.py:87 payments/forms.py:95 payments/forms.py:97
+msgid "Не удалось принять обещание."
+msgstr "Your pledge could not be accepted."
+
+#: payments/views.py:78
+msgid "Метод не поддерживается."
+msgstr "Method not allowed."
+
+#: payments/views.py:81
+msgid "Онлайн-пожертвования картой пока не настроены."
+msgstr "Online card giving is not set up yet."
+
+#: payments/views.py:86 payments/views.py:88
+msgid "Неверный запрос."
+msgstr "Invalid request."
+
+#: payments/views.py:100
+msgid "Нет платёжного токена."
+msgstr "The payment token is missing."
+
+#: payments/views.py:106
+msgid "Пожертвования за поминовение — только разовые."
+msgstr "Commemoration offerings can only be one-time gifts."
+
+#: payments/views.py:119
+msgid "Такой вариант регулярного пожертвования недоступен."
+msgstr "This recurring option is not available."
+
+#: payments/views.py:121 templates/payments/donate_online.html:97
+msgid "Для регулярного пожертвования укажите e-mail."
+msgstr "Please enter your e-mail for a recurring gift."
+
+#: payments/views.py:136 payments/views.py:170
+msgid "Не удалось связаться с платёжной системой. Попробуйте ещё раз."
+msgstr "Could not reach the payment system. Please try again."
+
+#: payments/cancel.py:97
+msgid "Онлайн-пожертвования не настроены."
+msgstr "Online giving is not set up."
+
+#: payments/cancel.py:119
+msgid "Платёжная система отказала в отмене."
+msgstr "The payment system refused to cancel."
+
+#: payments/cancel.py:103
+msgid "Не удалось связаться с платёжной системой."
+msgstr "Could not reach the payment system."
+
+#: payments/purposes.py:88
+#, python-format
+msgid "Пожалуйста, укажите сумму не менее $%(min)s."
+msgstr "Please enter an amount of at least $%(min)s."
+
+#: payments/purposes.py:129
+msgid "Слишком большая сумма для онлайн-пожертвования."
+msgstr "This amount is too large for an online gift."
+
+#: payments/purposes.py:136 payments/purposes.py:233
+msgid "Это пожертвование сейчас нельзя сделать онлайн."
+msgstr "This offering cannot be made online at the moment."
+
+#: payments/purposes.py:201
+msgid "Впишите хотя бы одно имя, прежде чем делать это пожертвование."
+msgstr "Please write at least one name before making this offering."
+
+#: payments/purposes.py:141
+#, python-format
+msgid "Пожертвование за просфору — %(prices)s."
+msgstr "The prosphora offering is %(prices)s."
+
+#: payments/purposes.py:208
+#, python-format
+msgid "Не больше %(limit)d имён в одном списке."
+msgstr "No more than %(limit)d names in one list."
+
+#: payments/purposes.py:211
+#, python-format
+msgid "Каждое имя — короче %(limit)d знаков."
+msgstr "Each name must be shorter than %(limit)d characters."
+
+#: payments/purposes.py:140
+#, python-format
+msgid "Пожертвование за сорокоуст — %(prices)s."
+msgstr "The Sorokoust offering is %(prices)s."
+
+#: payments/purposes.py:206
+#, python-format
+msgid "В каждом списке сорокоуста — не больше %(limit)d имён."
+msgstr "No more than %(limit)d names in each Sorokoust list."
+
+#: payments/purposes.py:221
+msgid "Проверьте адрес электронной почты."
+msgstr "Please check the e-mail address."
+
+#: templates/payments/_online_giving.html:4
+msgid "Онлайн картой"
+msgstr "Online by card"
+
+#: templates/payments/_online_giving.html:5
+msgid "Разовое или регулярное пожертвование картой, через Apple Pay или Google Pay — без регистрации."
+msgstr "A one-time or recurring gift by card, Apple Pay or Google Pay, with no account needed."
+
+#: templates/payments/_online_giving.html:6 templates/payments/donate_online.html:11 templates/payments/donate_online.html:3
+msgid "Пожертвовать онлайн"
+msgstr "Give online"
+
+#: templates/payments/_online_giving.html:11 templates/payments/donate_online.html:88
+msgid "Обещание на год"
+msgstr "Yearly pledge"
+
+#: templates/payments/_online_giving.html:12
+msgid "Сообщите приходу, сколько вы намерены жертвовать в течение года, — это помогает честно планировать расходы."
+msgstr "Let the parish know how much you intend to give over the year; it helps us plan our spending honestly."
+
+#: templates/payments/_online_giving.html:13
+msgid "Заполнить обещание"
+msgstr "Make a pledge"
+
+#: templates/payments/donation_cancel.html:3
+msgid "Остановить регулярное пожертвование"
+msgstr "Stop a recurring gift"
+
+#: templates/payments/donation_cancel.html:18
+msgid "Ссылка не работает"
+msgstr "This link does not work"
+
+#: templates/payments/donation_cancel.html:20
+msgid "Регулярное пожертвование остановлено"
+msgstr "Your recurring gift has been stopped"
+
+#: templates/payments/donation_cancel.html:20
+msgid "Это пожертвование уже остановлено"
+msgstr "This gift has already been stopped"
+
+#: templates/payments/donation_cancel.html:22
+msgid "Остановить регулярное пожертвование?"
+msgstr "Stop your recurring gift?"
+
+#: templates/payments/donation_cancel.html:32
+msgid "Возможно, ссылка скопировалась не целиком. Откройте её ещё раз из письма или напишите в приход — мы остановим пожертвование сами."
+msgstr "The link may not have been copied in full. Open it again from the e-mail, or write to the parish and we will stop the gift ourselves."
+
+#: templates/payments/donation_cancel.html:38
+msgid "Написать в приход"
+msgstr "Write to the parish"
+
+#: templates/payments/donation_cancel.html:43
+#, python-format
+msgid "Пожертвование $%(amount)s больше списываться не будет."
+msgstr "Your gift of $%(amount)s will no longer be charged."
+
+#: templates/payments/donation_cancel.html:47
+#, python-format
+msgid "Уже оплаченный период длится до %(date)s."
+msgstr "The period already paid for runs until %(date)s."
+
+#: templates/payments/donation_cancel.html:53
+msgid "Благодарим вас за всё, что вы пожертвовали. Спаси Господи!"
+msgstr "Thank you for everything you have given. May God save you!"
+
+#: templates/payments/donation_cancel.html:56 templates/payments/pledge_thanks.html:49
+msgid "На главную"
+msgstr "Home page"
+
+#: templates/payments/donation_cancel.html:57
+msgid "Пожертвовать снова"
+msgstr "Give again"
+
+#: templates/payments/donation_cancel.html:63
+#, python-format
+msgid "$%(amount)s каждую неделю"
+msgstr "$%(amount)s every week"
+
+#: templates/payments/donation_cancel.html:65
+#, python-format
+msgid "$%(amount)s каждый месяц"
+msgstr "$%(amount)s every month"
+
+#: templates/payments/donation_cancel.html:67
+#, python-format
+msgid "$%(amount)s каждый год"
+msgstr "$%(amount)s every year"
+
+#: templates/payments/donation_cancel.html:69
+#, python-format
+msgid "с %(date)s"
+msgstr "since %(date)s"
+
+#: templates/payments/donation_cancel.html:72
+msgid "Больше ничего списано не будет. Уже оплаченный период не возвращается."
+msgstr "Nothing more will be charged. The period already paid for is not refunded."
+
+#: templates/payments/donation_cancel.html:75
+msgid "Сейчас остановить пожертвование не удалось:"
+msgstr "The gift could not be stopped just now:"
+
+#: templates/payments/donation_cancel.html:76
+msgid "Попробуйте ещё раз через несколько минут или напишите в приход."
+msgstr "Please try again in a few minutes, or write to the parish."
+
+#: templates/payments/donation_cancel.html:82
+msgid "Да, остановить пожертвование"
+msgstr "Yes, stop my gift"
+
+#: templates/payments/donation_cancel.html:83
+msgid "Нет, продолжать"
+msgstr "No, keep giving"
+
+#: templates/payments/pledge_thanks.html:17 templates/payments/pledge_thanks.html:3
+msgid "Обещание принято"
+msgstr "Pledge received"
+
+#: templates/payments/pledge_thanks.html:18
+#, python-format
+msgid "Спасибо, %(name)s!"
+msgstr "Thank you, %(name)s!"
+
+#: templates/payments/pledge_thanks.html:19
+msgid "Да благословит Господь ваше усердие."
+msgstr "May the Lord bless your zeal."
+
+#: templates/payments/pledge_thanks.html:27
+#, python-format
+msgid "Ваше обещание на %(year)s год"
+msgstr "Your pledge for %(year)s"
+
+#: templates/payments/donate_online.html:36 templates/payments/pledge_thanks.html:29
+msgid "Сумма"
+msgstr "Amount"
+
+#: templates/payments/pledge.html:77 templates/payments/pledge_thanks.html:36
+msgid "Сумма обещания нигде на сайте не публикуется."
+msgstr "The amount of your pledge is never published anywhere on the site."
+
+#: templates/payments/pledge_thanks.html:41
+msgid "Приход получил ваше обещание. Если что-то нужно будет уточнить, с вами свяжутся."
+msgstr "The parish has received your pledge. If anything needs clarifying, someone will be in touch."
+
+#: templates/payments/pledge_thanks.html:42
+msgid "Удобнее всего жертвовать регулярно — переводом или чеком; как часто, решаете вы."
+msgstr "It is easiest to give regularly, by transfer or by check; how often is up to you."
+
+#: templates/payments/pledge_thanks.html:43
+#, python-format
+msgid "Можно также <a href=\"%(online_url)s\">настроить регулярное пожертвование онлайн</a>."
+msgstr "You can also <a href=\"%(online_url)s\">set up a recurring gift online</a>."
+
+#: templates/payments/pledge_thanks.html:44
+msgid "Если обстоятельства изменятся — ничего страшного, просто сообщите в приход."
+msgstr "If your circumstances change, that is quite all right: just let the parish know."
+
+#: templates/payments/donate_online.html:10
+msgid "Картой, Apple Pay или Google Pay"
+msgstr "By card, Apple Pay or Google Pay"
+
+#: templates/payments/donate_online.html:12
+msgid "Безопасно и без регистрации — меньше минуты."
+msgstr "Secure, no account needed, and it takes less than a minute."
+
+#: templates/payments/donate_online.html:27
+msgid "Разово"
+msgstr "One-time"
+
+#: templates/payments/donate_online.html:44
+msgid "Сумма в долларах"
+msgstr "Amount in dollars"
+
+#: templates/payments/donate_online.html:50
+#, python-format
+msgid "Не меньше $%(min)s."
+msgstr "At least $%(min)s."
+
+#: templates/payments/donate_online.html:54
+msgid "Ваш e-mail"
+msgstr "Your e-mail"
+
+#: templates/payments/donate_online.html:56
+msgid "Для квитанции и ссылки, по которой пожертвование можно остановить в любой момент."
+msgstr "For your receipt and a link to stop the gift at any time."
+
+#: templates/payments/donate_online.html:72
+msgid "Платёж проводит Square. Номер вашей карты на сервер прихода не попадает."
+msgstr "Payments are processed by Square. Your card number never reaches the parish's server."
+
+#: templates/payments/donate_online.html:78
+msgid "Регулярное пожертвование"
+msgstr "Recurring gift"
+
+#: templates/payments/donate_online.html:79
+msgid "Square будет списывать выбранную сумму автоматически и каждый раз присылать квитанцию."
+msgstr "Square will charge the amount you chose automatically and send you a receipt each time."
+
+#: templates/payments/donate_online.html:80
+msgid "Вместе с подтверждением придёт письмо со ссылкой: по ней пожертвование можно остановить в любой момент, без звонков и объяснений."
+msgstr "Along with the confirmation you will receive an e-mail with a link that stops the gift at any time, with no calls or explanations needed."
+
+#: templates/payments/donate_online.html:84
+msgid "Другие способы"
+msgstr "Other ways"
+
+#: templates/payments/donate_online.html:85
+msgid "Можно пожертвовать и иначе — чеком, переводом или лично в храме."
+msgstr "You can also give by check, by transfer or in person at church."
+
+#: templates/payments/donate_online.html:86
+msgid "Все способы пожертвования"
+msgstr "All ways to give"
+
+#: templates/payments/donate_online.html:96
+msgid "Не удалось загрузить форму оплаты. Воспользуйтесь другими способами пожертвования."
+msgstr "The payment form could not be loaded. Please use one of the other ways to give."
+
+#: templates/payments/donate_online.html:100
+msgid "Не удалось провести пожертвование. Попробуйте ещё раз."
+msgstr "The gift could not be processed. Please try again."
+
+#: templates/payments/donate_online.html:101
+msgid "Платёж отменён."
+msgstr "The payment was cancelled."
+
+#: templates/payments/donate_online.html:102
+msgid "Обработка…"
+msgstr "Processing…"
+
+#: templates/payments/donate_online.html:104
+msgid "в неделю"
+msgstr "a week"
+
+#: templates/payments/donate_online.html:105
+msgid "в месяц"
+msgstr "a month"
+
+#: templates/payments/donate_online.html:106
+msgid "в год"
+msgstr "a year"
+
+#: templates/payments/donate_online.html:107
+msgid "Спасибо за ваше пожертвование"
+msgstr "Thank you for your gift"
+
+#: templates/payments/donate_online.html:108
+msgid "Спасибо! Регулярное пожертвование оформлено"
+msgstr "Thank you! Your recurring gift is set up"
+
+#: templates/payments/donate_online.html:110
+msgid "Square будет списывать сумму автоматически и присылать квитанцию. Мы отправили вам письмо со ссылкой, по которой пожертвование можно остановить в любой момент. Спаси Господи!"
+msgstr "Square will charge the amount automatically and send you a receipt. We have e-mailed you a link that stops the gift at any time. May God save you!"
+
+#: templates/payments/donate_online.html:111
+msgid "Пожертвование прихода"
+msgstr "Gift to the parish"
+
+#: templates/payments/pledge.html:11 templates/payments/pledge.html:3
+#, python-format
+msgid "Обещание на %(year)s год"
+msgstr "Pledge for %(year)s"
+
+#: templates/payments/pledge.html:10
+msgid "Время · дарования · достояние"
+msgstr "Time · talent · treasure"
+
+#: templates/payments/pledge.html:12
+msgid "«Где сокровище ваше, там будет и сердце ваше» (Мф. 6:21)."
+msgstr "“For where your treasure is, there will your heart be also” (Matt. 6:21)."
+
+#: templates/payments/pledge.html:20
+msgid "Сейчас обещания через сайт не принимаются. Чтобы сообщить о своём обещании, напишите или позвоните в приход."
+msgstr "Pledges are not being taken through the website at the moment. To tell us about your pledge, please write to or call the parish."
+
+#: templates/payments/pledge.html:38
+msgid "Не удалось принять обещание. Попробуйте отправить форму ещё раз."
+msgstr "Your pledge could not be accepted. Please try sending the form again."
+
+#: templates/payments/pledge.html:54
+msgid "Обещание"
+msgstr "Pledge"
+
+#: templates/payments/pledge.html:59
+msgid "По преданию десятина — десятая часть дохода. Начните с того, что посильно сейчас."
+msgstr "By tradition a tithe is a tenth of one's income. Start with what you can manage now."
+
+#: templates/payments/pledge.html:76
+msgid "Отправить обещание"
+msgstr "Send my pledge"
+
+#: templates/payments/pledge.html:82
+msgid "Что такое обещание"
+msgstr "What a pledge is"
+
+#: templates/payments/pledge.html:83
+msgid "Православное попечение о храме — не только деньги: это приношение Богу своего времени, своих дарований и части своего достояния."
+msgstr "Orthodox stewardship of the church is not only money: it is offering God our time, our talents and a part of our treasure."
+
+#: templates/payments/pledge.html:84
+msgid "Обещание помогает приходу заранее знать, на что он может рассчитывать в будущем году, и честно планировать расходы."
+msgstr "A pledge lets the parish know in advance what it can count on in the coming year and plan its spending honestly."
+
+#: templates/payments/pledge.html:86
+msgid "Пожертвовать сейчас"
+msgstr "Give now"
+
+#: templates/payments/pledge.html:87
+msgid "Способы пожертвования"
+msgstr "Ways to give"
+#: chat/views.py
+#, python-format
+msgid ""
+"Простите, сейчас не получилось ответить. Свяжитесь, пожалуйста, с приходом: "
+"%(contact)s — мы с радостью поможем."
+msgstr ""
+"Sorry — I could not answer just now. Please contact the parish: %(contact)s —"
+" we will be glad to help."
+
+#: chat/views.py
+#, python-format
+msgid ""
+"Сегодня вы задали много вопросов — спасибо за интерес! Дальше вам ответит "
+"человек: %(contact)s."
+msgstr ""
+"You have asked a lot of questions today — thank you for your interest! From "
+"here a person will answer you: %(contact)s."
+
+#: chat/views.py
+#, python-format
+msgid "Чат сейчас недоступен. Свяжитесь, пожалуйста, с приходом: %(contact)s."
+msgstr ""
+"The chat is unavailable at the moment. Please contact the parish: "
+"%(contact)s."
+
+#: chat/views.py
+msgid "Сейчас фотографии через чат не принимаются."
+msgstr "Photos cannot be sent through the chat at the moment."
+
+#: chat/views.py
+msgid ""
+"Спасибо — на сегодня это все фотографии, которые принимает чат. Остальные "
+"можно прислать завтра."
+msgstr ""
+"Thank you — that is as many photos as the chat takes in a day. You can send "
+"the rest tomorrow."
+
+#: chat/views.py
+msgid "Напишите, пожалуйста, сообщение."
+msgstr "Please type a message."
+
+#: chat/views.py
+msgid ""
+"Простите, не получилось принять фотографию. Попробуйте ещё раз чуть позже."
+msgstr ""
+"Sorry — I could not take that photo just now. Please try again a little "
+"later."
+
+#: chat/photos.py
+msgid "Фотография слишком большая — пришлите, пожалуйста, файл меньше 5 МБ."
+msgstr "That photo is too large — please send one under 5 MB."
+
+#: chat/photos.py
+msgid "Пришлите, пожалуйста, фотографию в формате JPEG, PNG, GIF или WebP."
+msgstr "Please send a photo as a JPEG, PNG, GIF or WebP file."
+
+#: chat/photos.py
+msgid "Спасибо — ваша фотография уже в галерее прихода."
+msgstr "Thank you — your photo is in the parish gallery now."
+
+#: chat/photos.py
+msgid "(фотография)"
+msgstr "(a photo)"
+
+#: chat/photos.py
+msgid ""
+"Спасибо! Фотография передана в приход: её посмотрят, прежде чем поместить в "
+"галерею."
+msgstr ""
+"Thank you! Your photo has gone to the parish office, and someone will look at"
+" it before it goes into the gallery."
+
+#: chat/photos.py
+msgid ""
+"Спасибо, что прислали, но эту фотографию мы не можем поместить в галерею "
+"прихода."
+msgstr ""
+"Thank you for sending it, but this is not a photo we can put in the parish "
+"gallery."
+
+#: chat/photos.py
+msgid ""
+"Не получилось сохранить фотографию. Пожалуйста, попробуйте позже или пришлите"
+" её в приход по почте."
+msgstr ""
+"The photo could not be saved. Please try again later, or send it to the "
+"parish by e-mail."
+
+#: templates/chat/_widget.html
+msgid "Отправляю фотографию…"
+msgstr "Sending your photo…"
+
+#: templates/chat/_widget.html
+msgid "Задать вопрос"
+msgstr "Ask a question"
+
+#: templates/chat/_widget.html
+msgid "Закрыть чат"
+msgstr "Close the chat"
+
+#: templates/chat/_widget.html
+msgid "Помощник прихода"
+msgstr "Parish helper"
+
+#: templates/chat/_widget.html
+msgid ""
+"Автоматический помощник: отвечает по тому, что написано на сайте прихода."
+msgstr "An automated helper: it answers from what the parish website says."
+
+#: templates/chat/_widget.html
+msgid "Сообщения чата"
+msgstr "Chat messages"
+
+#: templates/chat/_widget.html
+msgid ""
+"Здравствуйте! Спросите о расписании богослужений, о первом приходе в храм, о "
+"требах и записках — или о чём-то ещё в жизни прихода. Пишите на любом языке: "
+"отвечу на нём же."
+msgstr ""
+"Welcome! Ask about the service times, your first visit to the church, trebas "
+"and commemoration notes — or anything else about parish life. Write in any "
+"language and I will answer in the same one."
+
+#: templates/chat/_widget.html
+msgid ""
+"Можно прислать и фотографию из жизни прихода — кнопкой «Фото». Она попадёт в "
+"фотогалерею."
+msgstr ""
+"You can send a photo of parish life too — use the “Photo” button, and it goes"
+" into our photo gallery."
+
+#: templates/chat/_widget.html
+msgid "Когда службы?"
+msgstr "When are the services?"
+
+#: templates/chat/_widget.html
+msgid "Как подать записку?"
+msgstr "How do I submit names for commemoration?"
+
+#: templates/chat/_widget.html
+msgid "Я впервые в православном храме"
+msgstr "I have never been to an Orthodox church"
+
+#: templates/chat/_widget.html
+msgid "Как вас найти?"
+msgstr "How do I find you?"
+
+#: templates/chat/_widget.html
+msgid "Фотография, которую вы отправите"
+msgstr "The photo you are about to send"
+
+#: templates/chat/_widget.html
+msgid "Убрать фотографию"
+msgstr "Remove the photo"
+
+#: templates/chat/_widget.html
+msgid "Выбрать фотографию для галереи прихода"
+msgstr "Choose a photo for the parish gallery"
+
+#: templates/chat/_widget.html
+msgid "Ваше сообщение"
+msgstr "Your message"
+
+#: templates/chat/_widget.html
+msgid "Ваш вопрос…"
+msgstr "Your question…"
 # ── commemorations: notes, offerings, service requests, guest cards ──
 #: templates/commemorations/_offering.html:10
 msgid "Пожертвование за записку"
@@ -4436,10 +5150,6 @@ msgstr "In the queue"
 msgid "Порядок в очереди"
 msgstr "Place in the queue"
 
-#: ministries/forms.py:495 ministries/forms.py:549
-msgid "Имя и фамилия"
-msgstr "Full name"
-
 #: ministries/forms.py:497 ministries/forms.py:551
 msgid "E-mail (необязательно)"
 msgstr "E-mail (optional)"
@@ -4723,10 +5433,6 @@ msgid "Дело появится у исполнителя в «Моих дел�
 msgstr ""
 "The task will appear under the assignee's “My tasks”, and they will get an "
 "e-mail."
-
-#: ministries/manage_views.py:453 templates/ministries/ministry_work.html:97
-msgid "Поручить"
-msgstr "Assign"
 
 #: ministries/manage_views.py:486
 msgid "Дело удалено."
@@ -5986,12 +6692,6 @@ msgstr "not on the website"
 msgid "Удалить событие?"
 msgstr "Delete the event?"
 
-#: templates/ministries/_events_section.html:23
-#: templates/ministries/_sponsor_contacts.html:14
-#: templates/ministries/gallery.html:45
-msgid "удалить"
-msgstr "delete"
-
 #: templates/ministries/_events_section.html:29
 msgid ""
 "Ближайших событий нет. Добавленное событие появится и в общем списке событий "
@@ -6143,11 +6843,6 @@ msgstr "See the parish ministries"
 #: templates/ministries/coffee_handout.html:11
 msgid "Памятка дежурным"
 msgstr "Handout for those on duty"
-
-#: templates/ministries/coffee_handout.html:13
-#: templates/ministries/coffee_hour_sheet.html:51
-msgid "Печать"
-msgstr "Print"
 
 #: templates/ministries/coffee_handout.html:14
 #: templates/ministries/service_attendance.html:36
@@ -6558,10 +7253,6 @@ msgid ""
 msgstr ""
 "Give a member a task: it will appear in their portal and they will get an "
 "e-mail."
-
-#: templates/ministries/ministry_work.html:122
-msgid "Удалить проект?"
-msgstr "Delete the project?"
 
 #: templates/ministries/ministry_work.html:160
 msgid "Кончились свечи или нужна утварь — впишите сюда, руководитель увидит."
@@ -7091,3 +7782,825 @@ msgid "ответ"
 msgid_plural "ответов"
 msgstr[0] "reply"
 msgstr[1] "replies"
+# ── payments: shop ────────────────────────────────────────────────────────────
+
+#: shop/models.py:257
+msgid "Самовывоз из храма"
+msgstr "Pick up at the church"
+
+#: shop/models.py:258
+msgid "Доставка"
+msgstr "Delivery"
+
+#: shop/models.py:266
+msgid "Ждёт оплаты"
+msgstr "Awaiting payment"
+
+#: shop/models.py:267
+msgid "Оплачен"
+msgstr "Paid"
+
+#: shop/models.py:268
+msgid "Выдан"
+msgstr "Handed over"
+
+#: shop/models.py:269
+msgid "Отменён"
+msgstr "Cancelled"
+
+#: shop/views.py:196
+msgid "Мы доставим заказ по указанному адресу."
+msgstr "We will deliver your order to the address you gave."
+
+#: shop/views.py:198
+msgid "Заказ можно будет забрать в храме."
+msgstr "You can collect your order at the church."
+
+#: shop/views.py:151
+msgid "Корзина пуста."
+msgstr "Your cart is empty."
+
+#: shop/views.py:214
+msgid "Храни вас Господь!"
+msgstr "May God keep you!"
+
+#: shop/views.py:233
+msgid "Лавка сейчас закрыта."
+msgstr "The store is closed at the moment."
+
+#: shop/views.py:235
+msgid "Оплата онлайн пока не настроена."
+msgstr "Online payment is not set up yet."
+
+#: shop/views.py:257
+msgid "Пожалуйста, укажите ваше имя."
+msgstr "Please enter your name."
+
+#: shop/views.py:266
+msgid "Пожалуйста, выберите, как получить заказ."
+msgstr "Please choose how to receive your order."
+
+#: shop/views.py:268
+msgid "Пожалуйста, укажите адрес доставки."
+msgstr "Please enter the delivery address."
+
+#: shop/views.py:287
+msgid "Сумма заказа должна быть не меньше $0.01."
+msgstr "The order total must be at least $0.01."
+
+#: shop/views.py:123
+#, python-format
+msgid "«%(name)s» в корзине."
+msgstr "“%(name)s” is in your cart."
+
+#: shop/views.py:125
+#, python-format
+msgid "«%(name)s» сейчас нет в наличии."
+msgstr "“%(name)s” is out of stock at the moment."
+
+#: shop/views.py:204
+#, python-format
+msgid "Спасибо за заказ %(number)s в церковной лавке."
+msgstr "Thank you for your order %(number)s from the church store."
+
+#: shop/views.py:208
+#, python-format
+msgid "Товары: $%(sum)s"
+msgstr "Items: $%(sum)s"
+
+#: shop/views.py:209
+#, python-format
+msgid "Доставка: $%(sum)s"
+msgstr "Delivery: $%(sum)s"
+
+#: shop/views.py:210
+#, python-format
+msgid "Итого: $%(sum)s"
+msgstr "Total: $%(sum)s"
+
+#: shop/views.py:217
+#, python-format
+msgid "Ваш заказ в церковной лавке — %(parish)s"
+msgstr "Your church store order — %(parish)s"
+
+#: shop/views.py:261
+msgid "Пожалуйста, укажите правильный e-mail."
+msgstr "Please enter a valid e-mail address."
+
+#: shop/views.py:278
+#, python-format
+msgid "Простите, «%(name)s» осталось только %(count)d шт. Пожалуйста, измените количество в корзине."
+msgstr "Sorry, only %(count)d of “%(name)s” left. Please change the quantity in your cart."
+
+#: templates/shop/cart.html
+msgid "Корзина"
+msgstr "Cart"
+
+#: templates/shop/cart.html
+msgid "Церковная лавка"
+msgstr "Church store"
+
+#: templates/shop/cart.html
+msgid "Товар"
+msgstr "Item"
+
+#: templates/shop/cart.html
+msgid "Цена"
+msgstr "Price"
+
+#: templates/shop/cart.html
+msgid "Количество"
+msgstr "Quantity"
+
+#: templates/shop/cart.html
+#, python-format
+msgid "Осталось только %(count)s шт."
+msgstr "Only %(count)s left."
+
+#: templates/shop/cart.html
+msgid "Обновить"
+msgstr "Update"
+
+#: templates/shop/cart.html
+msgid "Убрать"
+msgstr "Remove"
+
+#: templates/shop/cart.html
+msgid "Продолжить покупки"
+msgstr "Continue shopping"
+
+#: templates/shop/cart.html
+msgid "Итого:"
+msgstr "Total:"
+
+#: templates/shop/cart.html
+msgid "Оформить заказ"
+msgstr "Check out"
+
+#: templates/shop/cart.html
+msgid "Перейти в лавку"
+msgstr "Go to the store"
+
+#: templates/shop/checkout.html
+msgid "Оформление заказа"
+msgstr "Checkout"
+
+#: templates/shop/checkout.html
+msgid "Имя и фамилия"
+msgstr "Full name"
+
+#: templates/shop/checkout.html
+msgid "Сюда придёт подтверждение заказа."
+msgstr "Your order confirmation will be sent here."
+
+#: templates/shop/checkout.html
+msgid "Получение"
+msgstr "Receiving the order"
+
+#: templates/shop/checkout.html
+#, python-format
+msgid "Доставка (+$%(fee)s)"
+msgstr "Delivery (+$%(fee)s)"
+
+#: templates/shop/checkout.html
+msgid "Адрес доставки"
+msgstr "Delivery address"
+
+#: templates/shop/checkout.html
+msgid "Примечание к заказу"
+msgstr "Note for the order"
+
+#: templates/shop/checkout.html
+msgid "Например, когда вам удобно забрать заказ"
+msgstr "For example, when it suits you to collect the order"
+
+#: templates/shop/checkout.html
+msgid "Оплатить через Apple Pay"
+msgstr "Pay with Apple Pay"
+
+#: templates/shop/checkout.html
+msgid "Оплатить"
+msgstr "Pay"
+
+#: templates/shop/checkout.html
+msgid "Оплата онлайн пока не настроена. Заказ можно сделать в лавке при храме."
+msgstr "Online payment is not set up yet. You can order at the store in the church."
+
+#: templates/shop/checkout.html
+msgid "Ваш заказ"
+msgstr "Your order"
+
+#: templates/shop/checkout.html
+msgid "Товары"
+msgstr "Items"
+
+#: templates/shop/checkout.html
+msgid "Итого"
+msgstr "Total"
+
+#: templates/shop/checkout.html
+msgid "Изменить корзину"
+msgstr "Change the cart"
+
+#: templates/shop/checkout.html
+msgid "Не удалось загрузить форму оплаты. Попробуйте обновить страницу."
+msgstr "The payment form could not be loaded. Please try reloading the page."
+
+#: templates/shop/checkout.html
+msgid "Не удалось провести оплату. Попробуйте ещё раз."
+msgstr "The payment did not go through. Please try again."
+
+#: templates/shop/checkout.html
+msgid "Заказ в церковной лавке"
+msgstr "Church store order"
+
+#: templates/shop/index.html
+msgid "Церковная лавка прихода: иконы, книги, свечи и подарки. Заказ онлайн с получением в храме."
+msgstr "The parish church store: icons, books, candles and gifts. Order online and collect at the church."
+
+#: templates/shop/index.html
+msgid "Иконы, книги, свечи и подарки. Доход лавки идёт на нужды прихода."
+msgstr "Icons, books, candles and gifts. The store's income goes to the needs of the parish."
+
+#: templates/shop/index.html
+msgid "Лавка на сайте сейчас закрыта. Всё, что есть в продаже, можно купить в храме."
+msgstr "The online store is closed at the moment. Everything on sale can be bought at the church."
+
+#: templates/shop/index.html
+#, python-format
+msgid "Товаров: %(count)s"
+msgstr "Items: %(count)s"
+
+#: templates/shop/index.html
+#, python-format
+msgid "Корзина (%(count)s)"
+msgstr "Cart (%(count)s)"
+
+#: templates/shop/index.html
+msgid "Разделы лавки"
+msgstr "Store sections"
+
+#: templates/shop/index.html
+msgid "Все товары"
+msgstr "All items"
+
+#: templates/shop/index.html
+msgid "Нет в наличии"
+msgstr "Out of stock"
+
+#: templates/shop/index.html
+msgid "В этом разделе пока нет товаров."
+msgstr "There is nothing in this section yet."
+
+#: templates/shop/index.html
+msgid "Товары скоро появятся."
+msgstr "Items will appear soon."
+
+#: templates/shop/order_confirmation.html
+msgid "Спасибо за заказ"
+msgstr "Thank you for your order"
+
+#: templates/shop/order_confirmation.html
+#, python-format
+msgid "Заказ %(number)s оплачен. Подтверждение отправлено на %(email)s."
+msgstr "Order %(number)s is paid. A confirmation has been sent to %(email)s."
+
+#: templates/shop/order_confirmation.html
+msgid "Как получить заказ"
+msgstr "How to receive your order"
+
+#: templates/shop/order_confirmation.html
+msgid "Мы доставим заказ по указанному адресу:"
+msgstr "We will deliver your order to:"
+
+#: templates/shop/order_confirmation.html
+msgid "Заказ можно будет забрать в храме. Мы напишем, когда он будет готов."
+msgstr "You can collect your order at the church. We will write when it is ready."
+
+#: templates/shop/order_confirmation.html
+msgid "Если что-то не так, просто ответьте на письмо с подтверждением."
+msgstr "If anything is wrong, just reply to the confirmation e-mail."
+
+#: templates/shop/order_confirmation.html
+msgid "Вернуться в лавку"
+msgstr "Back to the store"
+
+#: templates/shop/order_confirmation.html
+#, python-format
+msgid "Заказ %(number)s"
+msgstr "Order %(number)s"
+
+#: templates/shop/product_detail.html
+#, python-format
+msgid "Фото %(number)s"
+msgstr "Photo %(number)s"
+
+#: templates/shop/product_detail.html
+#, python-format
+msgid "В наличии: %(count)s шт."
+msgstr "In stock: %(count)s"
+
+#: templates/shop/product_detail.html
+msgid "В корзину"
+msgstr "Add to cart"
+
+#: templates/shop/product_detail.html
+msgid "Спросите в лавке при храме — возможно, товар скоро появится."
+msgstr "Ask at the store in the church — it may be back soon."
+# ── chat ── the phone app's API (api/views.py)
+#: api/views.py
+msgid "Этого раздела на сайте нет."
+msgstr "This section is not on the site."
+
+#: api/views.py
+msgid "Такой страницы нет."
+msgstr "No such page."
+
+#: api/views.py
+msgid "Неизвестное приложение."
+msgstr "Unknown app."
+
+#: api/views.py
+msgid "Слишком много запросов. Попробуйте позже."
+msgstr "Too many requests. Please try again later."
+
+#: api/views.py
+msgid "Ожидался JSON-объект."
+msgstr "Expected a JSON object."
+
+#: api/views.py
+msgid "Проверьте, пожалуйста, форму."
+msgstr "Please check the form."
+
+#: api/views.py
+msgid "Нужен действительный адрес для уведомлений Expo."
+msgstr "A valid Expo push token is required."
+
+#: api/views.py
+msgid "Неверный адрес."
+msgstr "Invalid token."
+# ── council ──────────────────────────────────────────────────────────────────
+
+#: council/models.py:403
+msgid "Загружено — в очереди"
+msgstr "Uploaded — queued"
+
+#: council/models.py:404
+msgid "Обрабатывается"
+msgstr "Processing"
+
+#: council/models.py:405
+msgid "Готово"
+msgstr "Done"
+
+#: council/models.py:409
+msgid "Записано или загружено на сайте"
+msgstr "Recorded or uploaded on the site"
+
+#: council/models.py:410
+msgid "amanu (Mac)"
+msgstr "amanu (Mac)"
+
+#: templates/council/_sections.html
+msgid "Документы"
+msgstr "Documents"
+
+#: templates/council/council_documents.html
+msgid "Документы совета"
+msgstr "Council documents"
+
+#: templates/council/council_documents.html
+msgid "Вся бумажная часть совета: протоколы, отчёты и файлы заседаний, включая черновики и закрытое."
+msgstr "All of the council's paperwork: minutes, reports and meeting files, drafts and council-only papers included."
+
+#: templates/council/council_documents.html
+msgid "Протоколы, отчёты и файлы заседаний, которыми совет поделился с приходом."
+msgstr "Minutes, reports and meeting files the council has shared with the parish."
+
+#: templates/council/council_documents.html
+msgid "Файлы заседаний"
+msgstr "Meeting files"
+
+#: templates/council/council_documents.html
+msgid "Записи и фото остаются на странице своего заседания."
+msgstr "Recordings and photos stay on the page of their meeting."
+
+#: templates/council/council_home.html
+msgid "Приходской совет"
+msgstr "Parish council"
+
+#: templates/council/council_home.html
+msgid "%(n)s открытое поручение"
+msgid_plural "%(n)s открытых поручений"
+msgstr[0] "%(n)s open task"
+msgstr[1] "%(n)s open tasks"
+
+#: templates/council/council_home.html
+msgid "%(n)s просрочено"
+msgid_plural "%(n)s просрочено"
+msgstr[0] "%(n)s overdue"
+msgstr[1] "%(n)s overdue"
+
+#: templates/council/council_home.html
+msgid "Всё, что принадлежит совету: кто в нём, когда он собирается, что решил, что должен и что планирует."
+msgstr "Everything that belongs to the council: who is on it, when it meets, what it decided, what it owes and what it plans."
+
+#: templates/council/council_home.html
+msgid "Написать совету"
+msgstr "Write to the council"
+
+#: templates/council/council_home.html
+msgid "Все заседания"
+msgstr "All meetings"
+
+#: templates/council/council_home.html
+msgid "Следующее заседание не назначено."
+msgstr "No next meeting is scheduled."
+
+#: templates/council/council_home.html
+msgid "Открытые поручения совета"
+msgstr "Open council tasks"
+
+#: templates/council/council_home.html
+msgid "Все поручения"
+msgstr "All tasks"
+
+#: templates/council/council_home.html
+msgid "Поручить задачу"
+msgstr "Assign a task"
+
+#: templates/council/council_home.html
+msgid "Поручить"
+msgstr "Assign"
+
+#: templates/council/council_home.html
+msgid "Поручения служений живут на страницах служений; здесь только поручения совета."
+msgstr "Ministry tasks live on the ministries' pages; only council tasks are shown here."
+
+#: templates/council/council_home.html
+msgid "Все протоколы"
+msgstr "All minutes"
+
+#: templates/council/council_home.html
+msgid "Все отчёты"
+msgstr "All reports"
+
+#: templates/council/council_home.html
+msgid "Проекты и планы"
+msgstr "Projects and plans"
+
+#: templates/council/council_home.html
+msgid "%(n)s в работе"
+msgid_plural "%(n)s в работе"
+msgstr[0] "%(n)s in progress"
+msgstr[1] "%(n)s in progress"
+
+#: templates/council/council_home.html
+msgid "Добавить проект"
+msgstr "Add a project"
+
+#: templates/council/council_home.html
+msgid "Удалить проект?"
+msgstr "Delete this project?"
+
+#: templates/council/council_home.html
+msgid "удалить"
+msgstr "delete"
+
+#: templates/council/council_home.html
+msgid "Члены совета"
+msgstr "Council members"
+
+#: templates/council/council_home.html
+msgid "В группе совета пока никого нет."
+msgstr "There is nobody in the council group yet."
+
+#: templates/council/council_home.html
+msgid "Члены совета появляются здесь, когда их заявку одобряют как члена совета."
+msgstr "Council members appear here once their request is approved as a council member."
+
+#: templates/council/council_project_form.html
+msgid "Новый проект совета"
+msgstr "New council project"
+
+#: templates/council/council_project_form.html
+msgid "Проект или план всего совета — не отдельного служения."
+msgstr "A project or plan of the whole council, not of a single ministry."
+
+#: templates/council/dashboard.html
+msgid "Страница совета"
+msgstr "Council page"
+
+#: templates/council/dashboard.html
+msgid "Это воскресенье"
+msgstr "This Sunday"
+
+#: templates/council/dashboard.html
+msgid "В расписании на это воскресенье пока ничего нет."
+msgstr "Nothing is on the schedule for this Sunday yet."
+
+#: templates/council/dashboard.html
+msgid "Апостол"
+msgstr "Epistle"
+
+#: templates/council/dashboard.html
+msgid "Евангелие"
+msgstr "Gospel"
+
+#: templates/council/dashboard.html
+msgid "Текст Евангелия"
+msgstr "Gospel text"
+
+#: templates/council/dashboard.html
+msgid "Мысли к проповеди"
+msgstr "Thoughts for the homily"
+
+#: templates/council/dashboard.html
+msgid "Чтение"
+msgstr "Reading"
+
+#: templates/council/dashboard.html
+msgid "Идеи для проповеди"
+msgstr "Homily ideas"
+
+#: templates/council/dashboard.html
+msgid "Уточняющий вопрос"
+msgstr "Follow-up question"
+
+#: templates/council/dashboard.html
+msgid "Спросите ещё что-нибудь об этом чтении…"
+msgstr "Ask something else about this reading…"
+
+#: templates/council/dashboard.html
+msgid "Спросить"
+msgstr "Ask"
+
+#: templates/council/dashboard.html
+msgid "Краткое резюме"
+msgstr "Short summary"
+
+#: templates/council/dashboard.html
+msgid "Черновик для блога"
+msgstr "Blog draft"
+
+#: templates/council/dashboard.html
+msgid "Помощник выключен: на сервере не задан ANTHROPIC_API_KEY."
+msgstr "The assistant is off: ANTHROPIC_API_KEY is not set on the server."
+
+#: templates/council/dashboard.html
+msgid "Дни рождения на неделе"
+msgstr "This week's birthdays"
+
+#: templates/council/dashboard.html
+msgid "в воскресенье"
+msgstr "on Sunday"
+
+#: templates/council/dashboard.html
+msgid "На этой неделе дней рождения нет."
+msgstr "No birthdays this week."
+
+#: templates/council/dashboard.html
+msgid "Даты рождения приходят из ChMeetings вместе с профилями прихожан."
+msgstr "Birthdays come from ChMeetings with the parishioners' profiles."
+
+#: templates/council/dashboard.html
+msgid "Открыть"
+msgstr "Open"
+
+#: templates/council/dashboard.html
+msgid "%(n)s открытое поручение совета"
+msgid_plural "%(n)s открытых поручений совета"
+msgstr[0] "%(n)s open council task"
+msgstr[1] "%(n)s open council tasks"
+
+#: templates/council/dashboard.html
+msgid "%(n)s проект в работе"
+msgid_plural "%(n)s проектов в работе"
+msgstr[0] "%(n)s project in progress"
+msgstr[1] "%(n)s projects in progress"
+
+#: templates/council/dashboard.html
+msgid "Думаю…"
+msgstr "Thinking…"
+
+#: templates/council/dashboard.html
+msgid "Не получилось:"
+msgstr "That did not work:"
+
+#: templates/council/dashboard.html
+msgid "Сначала составьте краткое резюме."
+msgstr "Make a short summary first."
+
+#: templates/council/document_form.html
+msgid "Файл к заседанию"
+msgstr "File for the meeting"
+
+#: templates/council/mailing.html
+msgid "Получателей:"
+msgstr "Recipients:"
+
+#: templates/council/mailing.html
+msgid "Пишу…"
+msgstr "Writing…"
+
+#: templates/council/mailing.html
+msgid "Заменить текст письма?"
+msgstr "Replace the text of the letter?"
+
+#: templates/council/mailing.html
+msgid "Приложить документы прошлого заседания:"
+msgstr "Attach the previous meeting's documents:"
+
+#: templates/council/mailing.html
+msgid "Помощник ИИ"
+msgstr "AI assistant"
+
+#: templates/council/mailing.html
+msgid "О чём письмо (коротко)"
+msgstr "What the letter is about (briefly)"
+
+#: templates/council/mailing.html
+msgid "Например: пригласить всех на субботник в эту субботу в 10:00"
+msgstr "For example: invite everyone to the clean-up day this Saturday at 10:00"
+
+#: templates/council/mailing.html
+msgid "Написать письмо"
+msgstr "Write the letter"
+
+#: templates/council/mailing.html
+msgid "Улучшить мой текст"
+msgstr "Improve my text"
+
+#: templates/council/mailing.html
+msgid "Напоминание о заседании"
+msgstr "Meeting reminder"
+
+#: templates/council/mailing.html
+msgid "Соберёт письмо совету: когда и где, повестка, краткий пересказ прошлого протокола и его документы во вложении."
+msgstr "Builds a letter to the council: when and where, the agenda, a short recap of the last minutes, with that meeting's documents attached."
+
+#: templates/council/mailing.html
+msgid "Заседание"
+msgstr "Meeting"
+
+#: templates/council/mailing.html
+msgid "Собрать напоминание"
+msgstr "Build the reminder"
+
+#: templates/council/meeting_detail.html
+msgid "Приложить файл"
+msgstr "Attach a file"
+
+#: templates/council/meeting_detail.html
+msgid "Предыдущее заседание:"
+msgstr "Previous meeting:"
+
+#: templates/council/meeting_detail.html
+msgid "%(n)s финансовый документ"
+msgid_plural "%(n)s финансовых документов"
+msgstr[0] "%(n)s financial document"
+msgstr[1] "%(n)s financial documents"
+
+#: templates/council/meeting_detail.html
+msgid "Удалить файл?"
+msgstr "Delete this file?"
+
+#: templates/council/meeting_detail.html
+msgid "Сметы, презентации и фото прикладывают к заседанию кнопкой «Приложить файл»."
+msgstr "Estimates, presentations and photos are attached to the meeting with the \"Attach a file\" button."
+
+#: templates/council/meeting_detail.html
+msgid "Запись и черновик протокола"
+msgstr "Recording and draft minutes"
+
+#: templates/council/meeting_detail.html
+msgid "Начать запись"
+msgstr "Start recording"
+
+#: templates/council/meeting_detail.html
+msgid "Остановить"
+msgstr "Stop"
+
+#: templates/council/meeting_detail.html
+msgid "Положите ноутбук на стол и нажмите «Начать запись». После остановки запись расшифруется, и черновик протокола появится сам. Длинные заседания — не беда: большие записи сжимаются."
+msgstr "Put the laptop on the table and press \"Start recording\". When you stop, the recording is transcribed and the draft minutes appear on their own. Long meetings are fine: large recordings are compressed."
+
+#: templates/council/meeting_detail.html
+msgid "Или загрузите готовый аудиофайл"
+msgstr "Or upload an audio file"
+
+#: templates/council/meeting_detail.html
+msgid "Загрузить и составить черновик"
+msgstr "Upload and draft the minutes"
+
+#: templates/council/meeting_detail.html
+msgid "Записано и расшифровано на Mac в amanu"
+msgstr "Recorded and transcribed on a Mac in amanu"
+
+#: templates/council/meeting_detail.html
+msgid "расшифровка"
+msgstr "transcript"
+
+#: templates/council/meeting_detail.html
+msgid "сводка"
+msgstr "summary"
+
+#: templates/council/meeting_detail.html
+msgid "Черновики не опубликованы и видны только совету: проверьте, поправьте и опубликуйте."
+msgstr "Drafts are unpublished and visible to the council only: check them, correct them and publish."
+
+#: templates/council/meeting_detail.html
+msgid "Этот браузер не умеет записывать звук. Загрузите файл ниже."
+msgstr "This browser cannot record audio. Upload a file below."
+
+#: templates/council/meeting_detail.html
+msgid "Идёт запись…"
+msgstr "Recording…"
+
+#: templates/council/meeting_detail.html
+msgid "Нет доступа к микрофону."
+msgstr "No access to the microphone."
+
+#: templates/council/meeting_detail.html
+msgid "Запись больше 500 МБ — слишком длинная. Записывайте частями."
+msgstr "The recording is over 500 MB, too long. Record in parts."
+
+#: templates/council/meeting_detail.html
+msgid "Загружаю и расшифровываю… это может занять минуту, подождите."
+msgstr "Uploading and transcribing… this can take a minute, please wait."
+
+#: templates/council/meeting_detail.html
+msgid "Черновик готов"
+msgstr "The draft is ready"
+
+#: templates/council/meeting_detail.html
+msgid "открыть"
+msgstr "open"
+
+#: templates/council/meeting_detail.html
+msgid "Запись сохранена, но черновик не получился:"
+msgstr "The recording is saved, but the draft failed:"
+
+#: templates/council/meeting_detail.html
+msgid "(её можно обработать заново из админки)"
+msgstr "(it can be processed again from the admin)"
+
+#: templates/council/meeting_detail.html
+msgid "Запись загружена, но ответ не дождались. Она сохранена — черновик составит фоновая обработка или админка."
+msgstr "The recording was uploaded, but the answer did not come in time. It is saved: background processing or the admin will draft the minutes."
+
+#: templates/council/protocol_detail.html
+msgid "Текстом (.txt)"
+msgstr "As text (.txt)"
+
+#: templates/council/protocol_detail.html
+msgid "Печать"
+msgstr "Print"
+
+#: templates/council/protocol_detail.html
+msgid "Черновик составлен по записи заседания."
+msgstr "This draft was made from the meeting recording."
+
+#: templates/council/protocol_detail.html
+msgid "Полная расшифровка"
+msgstr "Full transcript"
+
+#: templates/council/protocol_detail.html
+msgid "Сводка amanu"
+msgstr "amanu summary"
+
+#: templates/core/home.html templates/base.html
+msgid "Новости и события"
+msgstr "News and events"
+
+#: templates/core/home.html templates/base.html
+msgid "Из жизни прихода"
+msgstr "From the life of the parish"
+
+#: templates/core/home.html templates/base.html
+msgid "Скоро в приходе"
+msgstr "Coming up in the parish"
+
+#: templates/core/home.html templates/base.html
+msgid "Все события"
+msgstr "All events"
+
+#: templates/core/home.html templates/base.html
+msgid "Недавние альбомы"
+msgstr "Recent albums"
+
+#: templates/core/home.html templates/base.html
+msgid "Проповеди и видео"
+msgstr "Sermons and video"
+
+#: templates/core/home.html templates/base.html
+msgid "Слово с амвона"
+msgstr "From the ambo"
+
+#: templates/core/home.html templates/base.html
+msgid "Смотреть"
+msgstr "Watch"
+
+#: templates/core/home.html templates/base.html
+msgid "Подписаться на рассылку"
+msgstr "Subscribe to the newsletter"

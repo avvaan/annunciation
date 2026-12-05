@@ -1,0 +1,7 @@
+{% extends "council/_form_page.html" %}
+{% load i18n %}
+{% block title %}{% trans "Новый проект совета" %} — {{ block.super }}{% endblock %}
+{% block portal_title %}{% trans "Новый проект совета" %}{% endblock %}
+{% block portal_lede %}<p class="phead__lede">{% trans "Проект или план всего совета — не отдельного служения." %}</p>{% endblock %}
+{% block save_label %}{% trans "Добавить проект" %}{% endblock %}
+{% block cancel_url %}{% url 'council:council_home' %}{% endblock %}

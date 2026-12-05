@@ -1,0 +1,116 @@
+/* The parish store (shop app): catalogue, product, cart, checkout.
+   Built on base.css — page-head, band, card, radio-group, btn — with the
+   same palette and hairlines; no new colours. The card field and wallet
+   buttons at checkout come from payments.css (.give-*). */
+
+/* "Церковная лавка" above the title on inner store pages. */
+.page-head .shop-crumb a { color: var(--accent-on-deep); text-decoration: none; }
+.page-head .shop-crumb a:hover, .page-head .shop-crumb a:focus-visible { color: #fff; }
+
+/* Cart link above the catalogue and on the product page. */
+.shop-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--sp-3); margin-bottom: var(--sp-4);
+}
+.shop-bar__cart { font-weight: 600; }
+
+/* Catalogue: categories on the side, products in a grid. */
+.shop-layout { display: grid; grid-template-columns: 14rem 1fr; gap: var(--sp-5); align-items: start; }
+.shop-cats { list-style: none; padding: 0; margin: 0; }
+.shop-cats li { margin: 0; border-top: 1px solid var(--line); }
+.shop-cats li:first-child { border-top: 0; }
+.shop-cats a {
+  display: flex; justify-content: space-between; gap: var(--sp-2);
+  min-height: var(--tap); align-items: center;
+  text-decoration: none; color: var(--deep-2);
+}
+.shop-cats a[aria-current="page"] { font-weight: 700; color: var(--accent-deep); }
+.shop-cats__count { color: var(--ink-2); font-size: var(--fs-sm); }
+
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: var(--sp-4); }
+.shop-item {
+  display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm); overflow: hidden; text-decoration: none; color: var(--ink);
+}
+.shop-item:hover .shop-item__name, .shop-item:focus-visible .shop-item__name { color: var(--accent-bright); }
+.shop-item__media { aspect-ratio: 1 / 1; background: var(--paper-deep); }
+.shop-item__media img { width: 100%; height: 100%; object-fit: cover; }
+.shop-noimg { display: grid; place-content: center; width: 100%; height: 100%; color: var(--accent); }
+.shop-noimg svg { width: 2.5rem; height: 2.5rem; }
+.shop-item__body { padding: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-1); flex: 1; }
+.shop-item__cat {
+  font-size: 0.72rem; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--accent-deep);
+}
+.shop-item__name { font-family: var(--font-display); font-weight: 700; color: var(--deep-2); line-height: var(--lh-heading); }
+.shop-item__author { color: var(--ink-2); font-size: var(--fs-sm); }
+.shop-item__foot { margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-2); padding-top: var(--sp-2); }
+.shop-price { font-weight: 700; color: var(--deep-2); font-variant-numeric: tabular-nums; }
+.shop-out { color: var(--ink-2); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: var(--ls-label); }
+
+/* Product page. */
+.shop-detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
+.shop-photo { aspect-ratio: 1 / 1; border-radius: var(--radius-md); overflow: hidden; background: var(--paper-deep); box-shadow: var(--shadow-sm); }
+.shop-photo img { width: 100%; height: 100%; object-fit: contain; background: var(--surface); }
+.shop-thumbs { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
+.shop-thumb {
+  width: 4.5rem; height: 4.5rem; padding: 0; border: 2px solid var(--line);
+  border-radius: var(--radius-sm); overflow: hidden; background: var(--surface); cursor: pointer;
+}
+.shop-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.shop-thumb[aria-current="true"] { border-color: var(--accent-deep); }
+.shop-detail__price { font-family: var(--font-display); font-size: var(--fs-2xl); color: var(--deep-2); margin: var(--sp-2) 0; }
+.shop-stock { font-size: var(--fs-sm); color: var(--ink-2); }
+.shop-add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-3); margin: var(--sp-4) 0; }
+.shop-add label { display: block; font-size: var(--fs-sm); }
+.shop-qty { width: 5.5rem; }
+
+/* Cart. Labels the eye does not need but a screen reader does. */
+.shop-sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.shop-cart { width: 100%; border-collapse: collapse; }
+.shop-cart th, .shop-cart td { padding: var(--sp-3) var(--sp-2); border-top: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.shop-cart thead th { border-top: 0; font-size: var(--fs-sm); color: var(--ink-2); font-weight: 600; }
+.shop-cart__img { width: 4rem; height: 4rem; border-radius: var(--radius-sm); object-fit: cover; background: var(--paper-deep); display: block; }
+.shop-cart__num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.shop-cart form { display: inline-flex; gap: var(--sp-2); align-items: center; margin: 0; }
+.shop-cart form + form { margin-left: var(--sp-3); }
+.btn.shop-linkbtn {
+  min-height: 0; padding: 0; border: 0; background: none; box-shadow: none;
+  color: var(--accent-deep); text-decoration: underline; text-transform: none;
+  letter-spacing: normal; font-weight: 400; font-size: var(--fs-sm);
+}
+.btn.shop-linkbtn:hover, .btn.shop-linkbtn:focus-visible { transform: none; color: var(--accent-bright); }
+.shop-summary { margin-top: var(--sp-4); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--sp-3); }
+.shop-total { font-family: var(--font-display); font-size: var(--fs-xl); color: var(--deep-2); }
+
+/* Checkout and confirmation. */
+.shop-lines { list-style: none; padding: 0; margin: 0 0 var(--sp-3); }
+.shop-lines li { display: flex; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) 0; border-top: 1px solid var(--line); margin: 0; }
+.shop-lines li:first-child { border-top: 0; }
+.shop-sums { margin: 0; }
+.shop-sums div { display: flex; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-1) 0; }
+.shop-sums dt, .shop-sums dd { margin: 0; }
+.shop-sums dd { font-variant-numeric: tabular-nums; }
+.shop-sums__total { border-top: 1px solid var(--line); margin-top: var(--sp-2); padding-top: var(--sp-2) !important; font-weight: 700; color: var(--deep-2); }
+.shop-address[hidden], .shop-sums div[hidden] { display: none; }
+.shop-form .form-row { margin-bottom: var(--sp-3); }
+/* Apple Pay says "Buy" here, not "Donate" as on the giving form. */
+.give-apple-pay.shop-apple-pay { -apple-pay-button-type: buy; }
+
+@media (max-width: 860px) {
+  .shop-layout, .shop-detail { grid-template-columns: 1fr; }
+  .shop-cats { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+  .shop-cats li { border: 0; }
+  .shop-cats a {
+    min-height: 2.5rem; padding: 0 var(--sp-3);
+    border: 1px solid var(--line); border-radius: var(--radius-pill);
+  }
+  .shop-cart thead { display: none; }
+  .shop-cart td { display: block; border-top: 0; padding: var(--sp-1) 0; }
+  .shop-cart tr { display: block; border-top: 1px solid var(--line); padding: var(--sp-3) 0; }
+  .shop-cart__num { text-align: left; }
+  .shop-cart td[data-label]::before { content: attr(data-label) ": "; color: var(--ink-2); font-size: var(--fs-sm); }
+}

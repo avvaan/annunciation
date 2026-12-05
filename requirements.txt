@@ -15,3 +15,16 @@ imagekitio==5.13.0
 bleach==6.4.0
 requests==2.34.2
 anthropic==2.17.0
+
+# ── council ── (minutes drafting and Whisper; xlsx people import; bleach, requests
+# and anthropic are listed under blog)
+openai==3.64.0
+openpyxl==3.1.5
+
+# ── integration ── ffmpeg for council audio compression (a static build)
+imageio-ffmpeg==0.6.0
+
+# ── payments ── (Square's REST API through requests, AI product copy through
+# anthropic; both pinned above under blog)
+
+# ── chat ── the parish chat bot uses anthropic and requests (listed under blog)

@@ -5,6 +5,11 @@
 
 PATH=/usr/local/bin:/usr/bin:/bin
 
+# The site's own jobs (reminders, recordings → minutes, the Saturday batch of
+# commemoration notes…) are not here: the `scheduler` container runs them
+# (core/scheduler.py, DEPLOY.md → "Регулярные задачи сайта"). Only what has
+# to run outside Docker stays in this crontab.
+
 # Every 5 minutes, at :04, :09, :14…: a new commit on main goes live, as
 # Render's deploy on push did (DEPLOY.md → "Automatic updates"). The other
 # sites update every 3 minutes at :00/:01/:02 offsets; this one keeps clear

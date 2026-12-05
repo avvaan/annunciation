@@ -26,8 +26,8 @@ is the tunnel's private Docker address — the same for every visitor — and
 the visitor's own address is in the CF-Connecting-IP header Cloudflare adds.
 That header is believed only when the request really came through a private
 or loopback peer (the tunnel, or a dev server); from anywhere else anyone
-could send it. (The payments area has a similar helper; the two are meant to
-be unified later.)
+could send it. That decision is payments.client_ip's, the one helper the site
+uses for it.
 
 Whatever goes wrong here — the table not migrated yet, a database hiccup —
 costs the count, never the page: the response has already been built.
@@ -35,7 +35,6 @@ costs the count, never the page: the response has already been built.
 
 import hashlib
 import html
-import ipaddress
 import logging
 import re
 from urllib.parse import urlsplit
@@ -43,6 +42,8 @@ from urllib.parse import urlsplit
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
+
+from payments.client_ip import client_ip as trusted_client_ip
 
 log = logging.getLogger(__name__)
 
@@ -131,26 +132,16 @@ def device_of(agent):
     return "desktop"
 
 
-def _ip(value):
-    try:
-        address = ipaddress.ip_address((value or "").strip())
-    except ValueError:
-        return None
-    # ::ffff:172.18.0.3 is an IPv4 peer seen through an IPv6 socket
-    mapped = getattr(address, "ipv4_mapped", None)
-    return mapped or address
-
-
 def client_ip(request):
-    """The visitor's address: CF-Connecting-IP when the request came through
-    the tunnel (a private or loopback peer), otherwise the peer itself."""
-    peer = request.META.get("REMOTE_ADDR", "")
-    peer_ip = _ip(peer)
-    if peer_ip is not None and (peer_ip.is_private or peer_ip.is_loopback):
-        forwarded = _ip(request.META.get("HTTP_CF_CONNECTING_IP"))
-        if forwarded is not None:
-            return str(forwarded)
-    return peer
+    """The visitor's address as a string, for the visitor code.
+
+    One implementation for the whole site: ``payments.client_ip`` decides
+    whether CF-Connecting-IP is believed (only from the tunnel, a private or
+    loopback peer). Where it cannot name a visitor (no or garbled header
+    from the tunnel, a garbled peer), the peer as given stands in, so the
+    code stays stable instead of lumping those visits together."""
+    ip = trusted_client_ip(request)
+    return str(ip) if ip is not None else request.META.get("REMOTE_ADDR", "")
 
 
 def visitor_code(request, day):

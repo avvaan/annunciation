@@ -1,0 +1,98 @@
+{% load i18n %}{% comment %}
+Плавающий чат прихода. Подключается одной строкой в base.html, перед </body>:
+
+    {% include "chat/_widget.html" %}
+
+Рисуется, только когда чат включён в админке и на сервере есть ключ
+ANTHROPIC_API_KEY (переменная chat_bot_enabled из
+chat.context_processors.chat_bot). Свои стили и скрипт подключает сам, так
+что больше в base.html ничего добавлять не нужно.
+
+Здесь только разметка: поведение — в static/js/chat.js, который берёт адреса
+и нужные ему тексты из data-атрибутов ниже, чтобы ничего не переводить дважды.
+{% endcomment %}{% if chat_bot_enabled %}
+<link rel="stylesheet" href="/static/css/chat.css">
+<div id="pchat" class="pchat"
+     data-history-url="{% url 'chat:history' %}"
+     data-send-url="{% url 'chat:send' %}"
+     data-csrf="{{ csrf_token }}"
+     data-lang="{{ LANGUAGE_CODE|default:'ru' }}"
+     data-text-error="{% translate 'Что-то пошло не так. Попробуйте ещё раз.' %}"
+     data-text-photo-too-big="{% translate 'Фотография слишком большая — пришлите, пожалуйста, файл меньше 5 МБ.' %}"
+     data-text-photo-type="{% translate 'Пришлите, пожалуйста, фотографию в формате JPEG, PNG, GIF или WebP.' %}"
+     data-text-photo-sending="{% translate 'Отправляю фотографию…' %}">
+
+  <button type="button" id="pchat-fab" class="pchat-fab"
+          aria-expanded="false" aria-controls="pchat-panel">
+    <span class="pchat-fab-open">{% translate "Задать вопрос" %}</span>
+    <span class="pchat-fab-close" aria-hidden="true">&times;</span>
+    <span class="pchat-sr pchat-fab-close-label">{% translate "Закрыть чат" %}</span>
+  </button>
+
+  <div id="pchat-panel" class="pchat-panel" role="dialog" aria-modal="false"
+       aria-labelledby="pchat-title" hidden>
+    <div class="pchat-head">
+      <div class="pchat-head-row">
+        <h2 class="pchat-title" id="pchat-title">{% translate "Помощник прихода" %}</h2>
+        <button type="button" class="pchat-close" id="pchat-close"
+                aria-label="{% translate 'Закрыть чат' %}"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <p class="pchat-note">
+        {% translate "Автоматический помощник: отвечает по тому, что написано на сайте прихода." %}
+      </p>
+    </div>
+
+    <div class="pchat-thread" id="pchat-thread" role="log" aria-live="polite"
+         aria-label="{% translate 'Сообщения чата' %}">
+      <p class="pchat-intro">
+        {% blocktranslate trimmed %}
+        Здравствуйте! Спросите о расписании богослужений, о первом приходе в
+        храм, о требах и записках — или о чём-то ещё в жизни прихода. Пишите на
+        любом языке: отвечу на нём же.
+        {% endblocktranslate %}
+      </p>
+      {% if chat_photos_enabled %}
+      <p class="pchat-intro">
+        {% blocktranslate trimmed %}
+        Можно прислать и фотографию из жизни прихода — кнопкой «Фото». Она
+        попадёт в фотогалерею.
+        {% endblocktranslate %}
+      </p>
+      {% endif %}
+    </div>
+
+    <div class="pchat-chips" id="pchat-chips">
+      <button type="button" class="pchat-chip">{% translate "Когда службы?" %}</button>
+      <button type="button" class="pchat-chip">{% translate "Как подать записку?" %}</button>
+      <button type="button" class="pchat-chip">{% translate "Я впервые в православном храме" %}</button>
+      <button type="button" class="pchat-chip">{% translate "Как вас найти?" %}</button>
+    </div>
+
+    <p class="pchat-error" id="pchat-error" role="alert" hidden></p>
+
+    {% if chat_photos_enabled %}
+    <div class="pchat-attachment" id="pchat-attachment" hidden>
+      <img id="pchat-thumb" alt="{% translate 'Фотография, которую вы отправите' %}">
+      <span class="pchat-attachment-name" id="pchat-filename"></span>
+      <button type="button" class="pchat-attachment-remove" id="pchat-remove"
+              aria-label="{% translate 'Убрать фотографию' %}"><span aria-hidden="true">&times;</span></button>
+    </div>
+    {% endif %}
+
+    <form class="pchat-form" id="pchat-form">
+      {% if chat_photos_enabled %}
+      <input type="file" id="pchat-file" accept="image/jpeg,image/png,image/gif,image/webp"
+             class="pchat-sr" tabindex="-1"
+             aria-label="{% translate 'Выбрать фотографию для галереи прихода' %}">
+      <button type="button" class="pchat-attach" id="pchat-attach"
+              title="{% translate 'Выбрать фотографию для галереи прихода' %}">{% translate "Фото" %}</button>
+      {% endif %}
+      <label class="pchat-sr" for="pchat-input">{% translate "Ваше сообщение" %}</label>
+      <textarea id="pchat-input" class="pchat-input" rows="1" maxlength="2000"
+                placeholder="{% translate 'Ваш вопрос…' %}"></textarea>
+      <button type="submit" class="pchat-send" id="pchat-send">{% translate "Отправить" %}</button>
+    </form>
+  </div>
+</div>
+<script src="/static/js/chat.js" defer></script>
+{% endif %}

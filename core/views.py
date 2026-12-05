@@ -3,7 +3,11 @@ import datetime
 from django.contrib import messages
 from django.shortcuts import redirect, render
 
+from blog.models import BlogPost
 from building.models import BuildingProject
+from events.home import upcoming_events
+from gallery.home import featured_video, recent_photographs
+from news.home import latest_news
 from school.models import RussianSchoolPage
 from services.models import ServiceDay, weekly_rhythm
 
@@ -35,7 +39,21 @@ def home(request):
         "building_project": BuildingProject.get_solo(),
         "school_page": RussianSchoolPage.get_solo(),
         "first_visit": FirstVisitPage.get_solo(),
+        # Parish life, from the apps ported from St Nina. Each helper returns
+        # [] / None on any failure, so a broken section never costs the page.
+        "latest_news": latest_news(3),
+        "upcoming_events": upcoming_events(3),
+        "recent_photos": recent_photographs(6),
+        "featured_video": featured_video(),
+        "latest_sermons": _latest_sermons(3),
     })
+
+
+def _latest_sermons(limit):
+    try:
+        return list(BlogPost.objects.published().sermons()[:limit])
+    except Exception:                              # pragma: no cover - defensive
+        return []
 
 
 def first_visit(request):

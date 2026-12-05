@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% blocktrans with year=year|stringformat:"d" %}Обещание на {{ year }} год{% endblocktrans %} — {{ block.super }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/payments.css">{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    <p class="eyebrow">{% trans "Время · дарования · достояние" %}</p>
+    <h1>{% blocktrans with year=year|stringformat:"d" %}Обещание на {{ year }} год{% endblocktrans %}</h1>
+    <p>{% trans "«Где сокровище ваше, там будет и сердце ваше» (Мф. 6:21)." %}</p>
+  </div>
+</section>
+
+{% if closed %}
+<section class="band">
+  <div class="shell">
+    <div class="prose">
+      <p>{% trans "Сейчас обещания через сайт не принимаются. Чтобы сообщить о своём обещании, напишите или позвоните в приход." %}</p>
+      <p class="meta">
+        {% if site_settings.phone %}<a href="tel:{{ site_settings.phone }}">{{ site_settings.phone }}</a>{% endif %}
+        {% if site_settings.email %}{% if site_settings.phone %} · {% endif %}<a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a>{% endif %}
+      </p>
+    </div>
+  </div>
+</section>
+{% else %}
+<section class="band">
+  <div class="shell">
+    <div class="form-split">
+
+      <form method="post" class="pledge-form" novalidate>
+        {% csrf_token %}
+        {{ form.form_timestamp }}
+        {% if form.non_field_errors %}{{ form.non_field_errors }}{% endif %}
+        {% if form.website.errors or form.form_timestamp.errors %}
+          <ul class="errorlist"><li>{% trans "Не удалось принять обещание. Попробуйте отправить форму ещё раз." %}</li></ul>
+        {% endif %}
+
+        <fieldset>
+          <legend>{% trans "О вас" %}</legend>
+          <div class="pledge-form__pair">
+            <p>{{ form.first_name.errors }}<label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }} *</label>{{ form.first_name }}</p>
+            <p>{{ form.last_name.errors }}<label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }} *</label>{{ form.last_name }}</p>
+          </div>
+          <div class="pledge-form__pair">
+            <p>{{ form.email.errors }}<label for="{{ form.email.id_for_label }}">{{ form.email.label }} *</label>{{ form.email }}</p>
+            <p>{{ form.phone.errors }}<label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>{{ form.phone }}</p>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>{% trans "Обещание" %}</legend>
+          <div class="pledge-form__pair">
+            <p>{{ form.amount.errors }}<label for="{{ form.amount.id_for_label }}">{{ form.amount.label }} *</label>{{ form.amount }}</p>
+            <p>{{ form.frequency.errors }}<label for="{{ form.frequency.id_for_label }}">{{ form.frequency.label }} *</label>{{ form.frequency }}</p>
+          </div>
+          <p class="helptext" style="margin-top:calc(-1 * var(--sp-2))">{% trans "По преданию десятина — десятая часть дохода. Начните с того, что посильно сейчас." %}</p>
+          <div class="pledge-form__pair" style="margin-top:var(--sp-3)">
+            <p>{{ form.method.errors }}<label for="{{ form.method.id_for_label }}">{{ form.method.label }}</label>{{ form.method }}</p>
+            <p>{{ form.start_date.errors }}<label for="{{ form.start_date.id_for_label }}">{{ form.start_date.label }}</label>{{ form.start_date }}
+              <span class="helptext">{{ form.start_date.help_text }}</span></p>
+          </div>
+          <p>{{ form.notes.errors }}<label for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>{{ form.notes }}</p>
+        </fieldset>
+
+        {{ form.agree.errors }}
+        <div class="pledge-commit">
+          {{ form.agree }}
+          <label for="{{ form.agree.id_for_label }}">{{ form.agree.label }}</label>
+        </div>
+
+        <div class="honeypot-wrap" aria-hidden="true">{{ form.website }}</div>
+
+        <button type="submit">{% trans "Отправить обещание" %}</button>
+        <p class="meta" style="margin-top:var(--sp-3)">{% trans "Сумма обещания нигде на сайте не публикуется." %}</p>
+      </form>
+
+      <aside class="form-split__side">
+        <div class="side-card">
+          <h2>{% trans "Что такое обещание" %}</h2>
+          <p>{% trans "Православное попечение о храме — не только деньги: это приношение Богу своего времени, своих дарований и части своего достояния." %}</p>
+          <p>{% trans "Обещание помогает приходу заранее знать, на что он может рассчитывать в будущем году, и честно планировать расходы." %}</p>
+        </div>
+        <h2 style="margin-top:var(--sp-5)">{% trans "Пожертвовать сейчас" %}</h2>
+        <p><a href="{% url 'core:donation' %}" class="link-more">{% trans "Способы пожертвования" %}{% include "_icons.html" with icon="arrow" %}</a></p>
+      </aside>
+
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

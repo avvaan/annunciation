@@ -66,6 +66,10 @@ INSTALLED_APPS = [
     "events",
     "gallery",
     "visits",  # ── admin ── the site's own visit counter (panel on the admin index)
+    # ── chat ── the parish chat bot
+    "chat",
+    # ── chat ── the phone app's JSON API (/api/v1/) and its push notices
+    "api",
 ]
 
 MIDDLEWARE = [
@@ -97,6 +101,8 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "django.template.context_processors.i18n",
                 "core.context_processors.site_settings",
+                # ── chat ── whether to show the floating chat (chat/_widget.html)
+                "chat.context_processors.chat_bot",
             ],
         },
     },
@@ -278,3 +284,116 @@ LOGIN_REDIRECT_URL = "ministries:dashboard"
 # with `python -c "import secrets; print(secrets.token_urlsafe(32))"` and
 # store only its digest: `printf %s TOKEN | sha256sum`.
 COFFEE_HOUR_API_TOKEN_SHA256 = os.environ.get("COFFEE_HOUR_API_TOKEN_SHA256", "").strip().lower()
+
+# ── council ──
+# Parish council portal: meeting recordings, AI drafts, amanu, the documents
+# API and the ChMeetings sync. Every outside service is optional: a blank key
+# switches its feature off (or hands over to the next engine in the ladder).
+
+# Meeting recordings → transcript. Tried in this order, each only when its key
+# is set: AssemblyAI (speakers separated, Russian), Modulate Velma, OpenAI
+# Whisper. Languages are *expected*, never pinned.
+ASSEMBLYAI_API_KEY = os.environ.get("ASSEMBLYAI_API_KEY", "")
+ASSEMBLYAI_LANGUAGES = os.environ.get("ASSEMBLYAI_LANGUAGES", "ru,en")
+ASSEMBLYAI_SPEECH_MODEL = os.environ.get("ASSEMBLYAI_SPEECH_MODEL", "")  # blank = AssemblyAI default
+MODULATE_API_KEY = os.environ.get("MODULATE_API_KEY", "")
+MODULATE_API_BASE = os.environ.get("MODULATE_API_BASE", "https://modulate-developer-apis.com/api")
+MODULATE_TRANSCRIBE_PATH = os.environ.get("MODULATE_TRANSCRIBE_PATH", "velma-2-stt-batch")
+MODULATE_SPEAKER_DIARIZATION = os.environ.get("MODULATE_SPEAKER_DIARIZATION", "1") == "1"
+# OpenAI: Whisper (last rung of the ladder) and the minutes drafter.
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
+OPENAI_TRANSCRIBE_MODEL = os.environ.get("OPENAI_TRANSCRIBE_MODEL", "whisper-1")
+OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
+# Language the AI drafts protocols in ("ru" or "en").
+COUNCIL_MINUTES_LANGUAGE = os.environ.get("COUNCIL_MINUTES_LANGUAGE", "ru")
+# Anthropic (writing and improving mailings, sermon ideas) uses
+# ANTHROPIC_API_KEY and ANTHROPIC_MODEL from the blog block above.
+# amanu (meetings recorded on a Mac) posts finished sessions to
+# /council/amanu/ingest/ with this token. Blank = endpoint switched off (503).
+AMANU_INGEST_TOKEN = os.environ.get("AMANU_INGEST_TOKEN", "")
+# Documents API (/council/api/documents/…) for the parish assistant. Only the
+# SHA-256 of the bearer token lives here. Blank = endpoints switched off.
+DOCUMENTS_API_TOKEN_SHA256 = os.environ.get("DOCUMENTS_API_TOKEN_SHA256", "").strip().lower()
+DOCUMENTS_API_MAX_UPLOAD_BYTES = int(os.environ.get("DOCUMENTS_API_MAX_UPLOAD_BYTES", str(20 * 1024 * 1024)))
+# ChMeetings People sync (manage.py sync_chmeetings, admin button).
+CHMEETINGS_API_KEY = os.environ.get("CHMEETINGS_API_KEY", "")
+CHMEETINGS_API_BASE = os.environ.get("CHMEETINGS_API_BASE", "https://api.chmeetings.com/api/v1")
+CHMEETINGS_PAGE_SIZE = int(os.environ.get("CHMEETINGS_PAGE_SIZE", "200"))
+# Sunday readings on the portal dashboard (orthocal.info). Blank = card
+# shows only the services from the schedule.
+COUNCIL_READINGS_API = os.environ.get("COUNCIL_READINGS_API", "https://orthocal.info/api/gregorian")
+
+# ── payments ── online giving through Square (donations, recurring gifts,
+# pledges) and the parish store. Without the SQUARE_* keys the card forms are
+# hidden and the donation page stays as it is (Realm links, DonationMethod).
+INSTALLED_APPS += ["payments", "shop"]
+
+# Square: https://developer.squareup.com/apps . The Application ID and the
+# Location ID are public (sent to the browser); the Access Token is secret.
+SQUARE_APPLICATION_ID = os.environ.get("SQUARE_APPLICATION_ID", "")
+SQUARE_LOCATION_ID = os.environ.get("SQUARE_LOCATION_ID", "")
+SQUARE_ACCESS_TOKEN = os.environ.get("SQUARE_ACCESS_TOKEN", "")
+SQUARE_ENVIRONMENT = os.environ.get("SQUARE_ENVIRONMENT", "production")  # or "sandbox"
+# Recurring gifts (Square Subscriptions): `manage.py setup_square_subscriptions`
+# creates the plan once and prints these three ids. Blank hides that option.
+SQUARE_PLAN_VARIATION_WEEKLY = os.environ.get("SQUARE_PLAN_VARIATION_WEEKLY", "")
+SQUARE_PLAN_VARIATION_MONTHLY = os.environ.get("SQUARE_PLAN_VARIATION_MONTHLY", "")
+SQUARE_PLAN_VARIATION_ANNUAL = os.environ.get("SQUARE_PLAN_VARIATION_ANNUAL", "")
+# Card-testing guard on every card form: the smallest amount a donor may
+# choose (whole dollars; the fixed-price offerings keep their prices), and how
+# many cards one address may try per rolling hour, accepted or declined.
+DONATION_MIN_AMOUNT = int(os.environ.get("DONATION_MIN_AMOUNT", "5"))
+PAYMENT_ATTEMPTS_PER_HOUR = int(os.environ.get("PAYMENT_ATTEMPTS_PER_HOUR", "3"))
+# Apple Pay: the file Square offers when the domain is registered, served at
+# /.well-known/apple-developer-merchantid-domain-association (404 until it exists).
+APPLE_PAY_DOMAIN_ASSOCIATION_FILE = Path(
+    os.environ.get("APPLE_PAY_DOMAIN_ASSOCIATION_FILE")
+    or BASE_DIR / "payments" / "wellknown" / "apple-developer-merchantid-domain-association"
+)
+# Whose address a request is (payments/client_ip.py — also used by visits and
+# the gallery's upload limit): the visitor's address header is trusted only
+# when the peer is one of these networks — the cloudflared container on the
+# private Docker network.
+CLIENT_IP_HEADER = os.environ.get("CLIENT_IP_HEADER", "CF-Connecting-IP")
+CLIENT_IP_TRUSTED_PROXIES = [
+    cidr.strip() for cidr in os.environ.get(
+        "CLIENT_IP_TRUSTED_PROXIES",
+        "127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,::1/128,fc00::/7",
+    ).split(",") if cidr.strip()
+]
+# The pledges API (/payments/api/pledges/): SHA-256 of its bearer token.
+# Blank switches the API off.
+PLEDGES_API_TOKEN_SHA256 = os.environ.get("PLEDGES_API_TOKEN_SHA256", "")
+# The parish store's optional AI helper (product name, address, description
+# and SEO in the admin). Without its own key it uses the site's
+# ANTHROPIC_API_KEY / ANTHROPIC_MODEL (the newsletter drafts), so one key
+# serves both; no key at all and the buttons are not shown.
+SHOP_ANTHROPIC_API_KEY = os.environ.get("SHOP_ANTHROPIC_API_KEY", "") or ANTHROPIC_API_KEY
+SHOP_AI_MODEL = os.environ.get("SHOP_AI_MODEL", "") or ANTHROPIC_MODEL
+
+# ── chat ── the parish chat bot (app `chat`) ──────────────────────────────────
+# The floating chat on the public pages answers through Claude, with the
+# ANTHROPIC_API_KEY of the blog block above; without it the chat is simply not
+# shown. The office switches it off, adds facts and reads the conversations in
+# the admin (Чат-помощник). CHAT_BOT_MODEL overrides ANTHROPIC_MODEL for the
+# chat only.
+CHAT_BOT_MODEL = os.environ.get("CHAT_BOT_MODEL", "") or ANTHROPIC_MODEL
+# low | medium | high — how hard the model thinks before answering. A chat
+# answer is short, so "low" keeps it quick and cheap; blank sends no effort.
+CHAT_BOT_EFFORT = os.environ.get("CHAT_BOT_EFFORT", "low")
+# orthocal.info's Julian feed gives the saints and readings of the day (best
+# effort, cached). Blank switches it off; the calendar then comes from the
+# parish schedule and the offline computation only.
+CHAT_ORTHOCAL_URL = os.environ.get(
+    "CHAT_ORTHOCAL_URL", "https://orthocal.info/api/julian/{year}/{month}/{day}/"
+)
+# The parish's patronal feast in church (old-style) dates: the Annunciation,
+# 25 March, kept on 7 April of the civil calendar.
+PARISH_PATRONAL_FEAST = (3, 25)
+# ── chat ── the phone app's API (app `api`, /api/v1/) ─────────────────────────
+# MOBILE_APP_KEY: when set, the API's writes (names for the Liturgy, treba
+# requests, registering a phone) ask for it in the X-App-Key header. Reads stay
+# public. EXPO_ACCESS_TOKEN: only if "enhanced push security" is on for the
+# app's project at expo.dev; push notices go out through Expo either way.
+MOBILE_APP_KEY = os.environ.get("MOBILE_APP_KEY", "")
+EXPO_ACCESS_TOKEN = os.environ.get("EXPO_ACCESS_TOKEN", "")

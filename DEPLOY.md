@@ -104,7 +104,7 @@ Keleynik. **Render** — прежний дом, приостановлен; ег
 
    ```bash
    docker compose up -d --build --wait
-   docker compose ps                             # web и db "healthy", cloudflared "running"
+   docker compose ps                             # web, db и scheduler "healthy", cloudflared "running"
    docker compose exec web python manage.py createsuperuser
    docker compose exec web python manage.py create_secretary_group
    ```
@@ -249,6 +249,27 @@ git rev-parse HEAD > ~/annunciation-deploy.ok       # теперь это пос
 Время от времени обновляйте Postgres 18 и cloudflared:
 `docker compose pull db cloudflared && docker compose up -d`.
 
+### Регулярные задачи сайта (scheduler)
+
+Задачи самого сайта — расшифровка записей совета и черновики протоколов,
+напоминания совету, субботняя пачка записок и т. д. — запускает контейнер
+`scheduler` (тот же образ, что `web`, команда `manage.py run_scheduler`).
+Список и время — в `core/scheduler.py`, время по Нью-Йорку. Новая задача
+приезжает с обычным обновлением: crontab на mimi править не нужно (в нём
+остаются только `autodeploy.sh` и `backup.sh`). Задача без нужного ключа
+(например, синхронизация ChMeetings без `CHMEETINGS_API_KEY`) пропускается.
+Если контейнер перезапустился в момент задачи с `catch_up_hours`, она
+выполнится сразу после старта.
+
+```bash
+docker compose logs --tail 50 scheduler                              # что запускалось и чем кончилось
+docker compose exec scheduler python manage.py run_scheduler --list  # задачи и ближайший запуск
+docker compose exec scheduler python manage.py run_scheduler --run send_council_reminders   # одну сейчас
+```
+
+Отключить задачу, не трогая код: `SCHEDULER_DISABLED_JOBS=имя1,имя2` в
+`deploy/.env.prod`, затем `docker compose up -d`.
+
 ### Бэкапы и восстановление
 
 `deploy/backup.sh` (cron, 04:30) пишет в `~/backups/annunciation/` базу
@@ -291,8 +312,9 @@ curl -s -o /dev/null -w '%{http_code}\n' -H 'Host: annon.citrustack.com' -H 'X-F
 Без этих двух заголовков сайт ответит 400 или 301 — так и должно быть: он
 ждёт запросов, пришедших через туннель.
 
-Почта, как и на Render, не настроена (console backend): письма уходят в лог
-контейнера (`docker compose logs web`).
+Почта: пока в `deploy/.env.prod` нет `EMAIL_HOST`, письма не уходят, а
+пишутся в лог контейнера (`docker compose logs web`). Как включить — ниже,
+в разделе «Новые разделы: что включить».
 
 ## Двуязычность
 
@@ -323,6 +345,45 @@ modeltranslation, а не ошибка.
 - **Расписание богослужений** → правила повторяющихся служб, затем действие
   «сгенерировать на 4/8 недель вперёд» и точечная правка под праздники.
 - **История прихода**, **Строительный проект**, **Русская школа** → тексты и фото.
+
+## Новые разделы: что включить
+
+С сайта St Nina перенесены механизмы (не содержимое): новости, события,
+фотогалерея и видео, блог с проповедями и рассылкой, требы и карточка гостя,
+счётчик посещений, совет прихода, онлайн-пожертвования и лавка, чат-помощник
+и API для телефонного приложения. Всё работает и без ключей: чего нет — то
+просто не показывается. Ключи кладутся в `deploy/.env.prod` на mimi (полный
+список с пояснениями — `deploy/env.prod.example`), затем
+`docker compose up -d` — сайт перезапустится с ними.
+
+| Что | Что задать | Без этого |
+|---|---|---|
+| **Почта** (уведомления в офис, письма прихожанам, рассылка, напоминания совету) | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`; адрес офиса — `OFFICE_EMAIL` (иначе e-mail из настроек сайта). Для Gmail — пароль приложения. | письма только в логе |
+| **Онлайн-пожертвования, лавка** | `SQUARE_APPLICATION_ID`, `SQUARE_LOCATION_ID`, `SQUARE_ACCESS_TOKEN`. Регулярные пожертвования: один раз `docker compose exec web python manage.py setup_square_subscriptions` и три строки `SQUARE_PLAN_VARIATION_*`, которые она напечатает. | страница пожертвований как была (Realm), лавка без оплаты |
+| **Чат-помощник, черновики рассылки, ИИ в лавке** | `ANTHROPIC_API_KEY` | чата на сайте нет, кнопок ИИ в админке нет |
+| **Протоколы совета из записей** | `OPENAI_API_KEY` — черновик протокола и запасная расшифровка (Whisper); для точной расшифровки длинных русских записей — ещё `ASSEMBLYAI_API_KEY` или `MODULATE_API_KEY` | записи хранятся, но не расшифровываются |
+| **Фото через ImageKit, видео через Bunny** | `IMAGEKIT_*`, `BUNNY_STREAM_*` | фото с диска mimi, видео — ссылки YouTube |
+| **Записи с Mac (amanu)** | `AMANU_INGEST_TOKEN` (см. `AMANU.md`) | приём выключен |
+| **API: публикация в блог, рассылки, документы совета, обещания** | `BLOG_PUBLISH_TOKEN_SHA256`, `NEWSLETTER_API_TOKEN_SHA256`, `DOCUMENTS_API_TOKEN_SHA256`, `PLEDGES_API_TOKEN_SHA256` (SHA-256 токена) | API выключены |
+| **ChMeetings** | `CHMEETINGS_API_KEY` | синхронизации нет |
+| **Телефонное приложение** | `MOBILE_APP_KEY`; `EXPO_ACCESS_TOKEN` — только при «enhanced push security» | API открыт для чтения, запись без ключа |
+
+**После обновления** — один раз дать секретарю права на новые разделы:
+
+```bash
+docker compose exec web python manage.py create_secretary_group
+```
+
+**Что заполнить в админке:** разделы «Новости», «События», «Фотогалерея и
+видео» (полки видео — `manage.py seed_video_categories`), «Блог и
+проповеди», «Рассылка»; «Чат-помощник прихода» — факты для бота и
+включение; «Лавка» — товары (ссылка в подвале появится с первым товаром);
+«Совет прихода» — состав и заседания (`create_council_meetings` назначит
+их на второе воскресенье месяца). Первая страница админки показывает, что
+ждёт ответа: записки, требы, новички, фото на проверку, заказы, заявки.
+
+Регулярные задачи (напоминания, протоколы, субботняя пачка записок)
+запускает контейнер `scheduler` — см. «Регулярные задачи сайта».
 
 ## Render — запасной вариант
 

@@ -751,7 +751,7 @@ a.feature--dark:hover, a.feature--dark:focus-visible { transform: translateY(-5p
   border-top: 3px solid var(--accent);
   padding-block: var(--sp-6) var(--sp-4);
 }
-.site-footer__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: var(--sp-5); }
+.site-footer__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: var(--sp-5); }
 .site-footer__name {
   font-family: var(--font-display); font-weight: 700; font-size: var(--fs-lg);
   color: #fff; margin-bottom: var(--sp-2);
@@ -1081,6 +1081,7 @@ body:not(.portal) .band--deep button[type="submit"]:not(.lang-switch__btn):not(.
 @media (max-width: 74rem) {
   .grid--4 { grid-template-columns: repeat(2, 1fr); }
   .sched { grid-template-columns: 280px 1fr; gap: var(--sp-5); }
+  .site-footer__grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 60rem) {
