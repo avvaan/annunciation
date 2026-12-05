@@ -2328,3 +2328,426 @@ msgstr "Calendar as PDF"
 #: templates/services/schedule.html:88
 msgid "Двунадесятый праздник"
 msgstr "Great Feast"
+
+# ── content: news, events, photo gallery, videos ──
+
+#: templates/news/_pager.html:2
+msgid "Страницы"
+msgstr "Pages"
+
+#: templates/news/_pager.html:4
+msgid "Новее"
+msgstr "Newer"
+
+#: templates/news/_pager.html:6
+#, python-format
+msgid "Страница %(n)s из %(total)s"
+msgstr "Page %(n)s of %(total)s"
+
+#: templates/news/_pager.html:8
+msgid "Раньше"
+msgstr "Older"
+
+#: templates/news/detail.html:12
+msgid "Новости"
+msgstr "News"
+
+#: templates/news/detail.html:22
+msgid "Черновик: посетители этой новости пока не видят — она не опубликована или дата публикации ещё не наступила."
+msgstr "Draft: visitors cannot see this post yet — it is not published or its publication date has not come."
+
+#: templates/news/detail.html:35
+msgid "Все новости"
+msgstr "All news"
+
+#: templates/news/detail.html:42
+msgid "Другие новости"
+msgstr "More news"
+
+#: templates/news/list.html:4
+msgid "Новости и объявления прихода"
+msgstr "Parish news and announcements"
+
+#: templates/news/list.html:11
+msgid "Жизнь прихода"
+msgstr "Parish life"
+
+#: templates/news/list.html:13
+msgid "Объявления и рассказы о том, чем живёт приход."
+msgstr "Announcements and stories from the life of the parish."
+
+#: templates/news/list.html:38
+msgid "Новостей пока нет."
+msgstr "No news yet."
+
+#: templates/events/list.html:3
+msgid "События"
+msgstr "Events"
+
+#: templates/events/list.html:4
+msgid "Ближайшие события прихода: праздники, трапезы, паломничества, беседы."
+msgstr "Upcoming parish events: feasts, parish meals, pilgrimages, talks."
+
+#: templates/events/list.html:13
+msgid "Праздники, трапезы, паломничества, беседы и общие труды. Богослужения — в расписании."
+msgstr "Feasts, parish meals, pilgrimages, talks and work days. Services are in the schedule."
+
+#: templates/events/list.html:20
+msgid "Ближайшие"
+msgstr "Upcoming"
+
+#: templates/events/list.html:54
+msgid "Ближайших событий пока нет — следите за объявлениями."
+msgstr "No upcoming events yet — watch the announcements."
+
+#: templates/gallery/_talk_row.html:11
+msgid "по-русски"
+msgstr "in Russian"
+
+#: templates/gallery/_talk_row.html:12
+msgid "по-английски"
+msgstr "in English"
+
+#: templates/gallery/_talk_row.html:17
+msgid "Смотреть на YouTube"
+msgstr "Watch on YouTube"
+
+#: templates/gallery/_video_player.html:20
+#, python-format
+msgid "Смотреть «%(t)s»"
+msgstr "Watch “%(t)s”"
+
+#: templates/gallery/album.html:3
+msgid "Фотогалерея"
+msgstr "Photo gallery"
+
+#: templates/gallery/album.html:4
+msgid "фотографии прихода"
+msgstr "parish photographs"
+
+#: templates/gallery/album.html:16
+#, python-format
+msgid "Фотографий: %(n)s"
+msgstr "Photos: %(n)s"
+
+#: templates/gallery/album.html:41
+msgid "Фотографии прислали:"
+msgstr "Photos sent by:"
+
+#: templates/gallery/album.html:44
+msgid "В этом альбоме пока нет фотографий."
+msgstr "There are no photos in this album yet."
+
+#: templates/gallery/album.html:53
+msgid "Есть снимки с этого дня?"
+msgstr "Have photos from this day?"
+
+#: templates/gallery/album.html:54
+msgid "Пришлите их — после проверки они появятся в альбоме."
+msgstr "Send them in — they will appear in the album once reviewed."
+
+#: templates/gallery/album.html:56
+msgid "Прислать фотографии"
+msgstr "Send photos"
+
+#: templates/gallery/album.html:59
+msgid "Другие альбомы"
+msgstr "Other albums"
+
+#: templates/gallery/album.html:62
+msgid "Все альбомы"
+msgstr "All albums"
+
+#: templates/gallery/album.html:66
+msgid "Просмотр фотографий"
+msgstr "Photo viewer"
+
+#: templates/gallery/album.html:69
+msgid "Закрыть"
+msgstr "Close"
+
+#: templates/gallery/album.html:74
+msgid "Назад"
+msgstr "Previous"
+
+#: templates/gallery/album.html:75
+msgid "Дальше"
+msgstr "Next"
+
+#: templates/gallery/list.html:4
+msgid "Фотографии из жизни прихода: праздники, богослужения, трапезы и общие труды."
+msgstr "Photos from parish life: feasts, services, parish meals and work days."
+
+#: templates/gallery/list.html:13
+msgid "Праздники, богослужения, трапезы и общие труды — в снимках прихожан и прихода."
+msgstr "Feasts, services, parish meals and work days — in photos by parishioners and the parish."
+
+#: templates/gallery/list.html:45
+msgid "Альбомов пока нет."
+msgstr "No albums yet."
+
+#: templates/gallery/list.html:53
+msgid "Видео прихода"
+msgstr "Parish videos"
+
+#: templates/gallery/list.html:54
+msgid "Записи богослужений, проповеди, беседы и хор."
+msgstr "Recorded services, sermons, talks and the choir."
+
+#: templates/gallery/list.html:56
+msgid "Смотреть видео"
+msgstr "Watch videos"
+
+#: templates/gallery/upload.html:4
+msgid "Поделитесь снимками с праздников и приходской жизни."
+msgstr "Share your photos of feasts and parish life."
+
+#: templates/gallery/upload.html:14
+msgid "Снимки с богослужений, праздников и приходских дел. Перед тем как появиться в галерее, их посмотрит кто-то из прихода."
+msgstr "Photos of services, feasts and parish activities. Someone from the parish will look at them before they appear in the gallery."
+
+#: templates/gallery/upload.html:35
+msgid "Куда добавить"
+msgstr "Where to add them"
+
+#: templates/gallery/upload.html:37
+msgid "или"
+msgstr "or"
+
+#: templates/gallery/upload.html:42
+msgid "Кто прислал"
+msgstr "Sent by"
+
+#: templates/gallery/upload.html:56
+msgid "Как это устроено"
+msgstr "How it works"
+
+#: templates/gallery/upload.html:57
+msgid "Фотографии не появляются на сайте сразу: их сначала посмотрит кто-то из прихода."
+msgstr "Photos do not appear on the site straight away: someone from the parish looks at them first."
+
+#: templates/gallery/upload.html:58
+msgid "Ваше имя будет указано под альбомом. Адрес почты не публикуется."
+msgstr "Your name will be shown under the album. Your e-mail address is not published."
+
+#: templates/gallery/upload.html:59
+msgid "Пожалуйста, присылайте только свои снимки и не снимайте людей, которые этого не хотели бы, — особенно детей и во время таинств."
+msgstr "Please send only photos you took yourself, and do not photograph people who would not want it — especially children, and during the sacraments."
+
+#: templates/gallery/upload_thanks.html:3
+msgid "Фотографии получены"
+msgstr "Photos received"
+
+#: templates/gallery/upload_thanks.html:11
+msgid "Спасибо!"
+msgstr "Thank you!"
+
+#: templates/gallery/upload_thanks.html:12
+msgid "Фотографии получены. Они появятся в галерее, как только их посмотрят."
+msgstr "Your photos have been received. They will appear in the gallery once they have been reviewed."
+
+#: templates/gallery/upload_thanks.html:18
+msgid "Спасибо, что делитесь моментами из жизни прихода."
+msgstr "Thank you for sharing moments from the life of the parish."
+
+#: templates/gallery/upload_thanks.html:20
+msgid "В галерею"
+msgstr "To the gallery"
+
+#: templates/gallery/upload_thanks.html:21
+msgid "Прислать ещё"
+msgstr "Send more"
+
+#: templates/gallery/video_detail.html:3
+msgid "Видео"
+msgstr "Videos"
+
+#: templates/gallery/video_detail.html:35
+msgid "Смотреть на Vimeo"
+msgstr "Watch on Vimeo"
+
+#: templates/gallery/video_detail.html:42
+msgid "Ещё видео"
+msgstr "More videos"
+
+#: templates/gallery/video_detail.html:43
+msgid "Все видео"
+msgstr "All videos"
+
+#: templates/gallery/video_list.html:4
+msgid "Записи богослужений, проповеди, беседы и приходская жизнь."
+msgstr "Recorded services, sermons, talks and parish life."
+
+#: templates/gallery/video_list.html:14
+msgid "Богослужения, проповеди, беседы, наш хор и приходская жизнь — смотрите здесь."
+msgstr "Services, sermons, talks, our choir and parish life — watch them here."
+
+#: templates/gallery/video_list.html:22
+msgid "Разделы видео"
+msgstr "Video sections"
+
+#: templates/gallery/video_list.html:49
+msgid "Видео пока нет."
+msgstr "No videos yet."
+
+#: templates/gallery/video_list.html:58
+msgid "Беседы и изучение Писания"
+msgstr "Talks & Bible Study"
+
+#: templates/gallery/video_list.html:59
+msgid "Все записи бесед на одной странице — по порядку, новые сверху."
+msgstr "Every recorded talk on one page, newest first."
+
+#: templates/gallery/video_list.html:62
+msgid "Страница бесед"
+msgstr "Talks page"
+
+#: templates/gallery/video_list.html:64
+msgid "Наш канал на YouTube"
+msgstr "Our YouTube channel"
+
+#: templates/gallery/video_talks.html:4
+msgid "Записи бесед и занятий по Священному Писанию — новые сверху."
+msgstr "Recorded talks and Bible studies, newest first."
+
+#: templates/gallery/video_talks.html:14
+msgid "Записи собраны здесь, новые сверху."
+msgstr "The recordings are collected here, newest first."
+
+#: templates/gallery/video_talks.html:26
+msgid "Беседы подряд"
+msgstr "All talks in a row"
+
+#: templates/gallery/video_talks.html:27
+msgid "Смотреть все беседы подряд"
+msgstr "Watch all the talks in a row"
+
+#: templates/gallery/video_talks.html:35
+msgid "Все беседы подряд, начиная с новой."
+msgstr "All the talks in a row, starting with the newest."
+
+#: templates/gallery/video_talks.html:36
+msgid "Плейлист на YouTube"
+msgstr "Playlist on YouTube"
+
+#: templates/gallery/video_talks.html:47
+msgid "Записей бесед пока нет."
+msgstr "No recorded talks yet."
+
+#: templates/gallery/video_talks.html:52
+msgid "Лекции"
+msgstr "Lectures"
+
+#: templates/gallery/video_talks.html:61
+msgid "Подписаться на канал YouTube"
+msgstr "Subscribe on YouTube"
+
+#: events/forms.py:31
+msgid "Начало"
+msgstr "Starts"
+
+#: events/forms.py:32
+msgid "Окончание"
+msgstr "Ends"
+
+#: events/forms.py:33
+msgid "Место"
+msgstr "Place"
+
+#: events/forms.py:34
+msgid "Описание"
+msgstr "Description"
+
+#: events/forms.py:70
+msgid "Окончание должно быть позже начала."
+msgstr "The end must be later than the start."
+
+#: gallery/forms.py:191
+msgid "Будет указано под альбомом: «Фотографии прислали»."
+msgstr "Shown under the album: “Photos sent by”."
+
+#: gallery/forms.py:195
+msgid "Не публикуется — только чтобы приход мог с вами связаться."
+msgstr "Not published — only so that the parish can contact you."
+
+#: gallery/forms.py:198
+msgid "Альбом"
+msgstr "Album"
+
+#: gallery/forms.py:199
+msgid "— выберите альбом —"
+msgstr "— choose an album —"
+
+#: gallery/forms.py:202
+msgid "Или новый альбом"
+msgstr "Or a new album"
+
+#: gallery/forms.py:203
+msgid "Например: «Престольный праздник 2026». Новый альбом появится на сайте после проверки."
+msgstr "For example: “Patronal feast 2026”. A new album appears on the site once it has been reviewed."
+
+#: gallery/forms.py:208
+msgid "До 20 снимков за раз, JPEG, PNG, GIF или WebP, не больше 25 МБ каждый."
+msgstr "Up to 20 photos at a time, JPEG, PNG, GIF or WebP, no more than 25 MB each."
+
+#: gallery/forms.py:213
+msgid "Необязательно: что и когда снято."
+msgstr "Optional: what was photographed, and when."
+
+#: gallery/forms.py:239
+msgid "Не удалось принять фотографии."
+msgstr "The photos could not be accepted."
+
+#: gallery/forms.py:254
+msgid "Форма отправлена слишком быстро. Подождите немного и попробуйте снова."
+msgstr "The form was sent too quickly. Please wait a moment and try again."
+
+#: gallery/forms.py:262
+msgid "Выберите альбом или назовите новый — не то и другое сразу."
+msgstr "Choose an album or name a new one — not both."
+
+#: gallery/forms.py:264
+msgid "Выберите альбом или назовите новый."
+msgstr "Choose an album or name a new one."
+
+#: gallery/forms.py:78
+#, python-format
+msgid "Не больше %(n)d фотографий за один раз."
+msgstr "No more than %(n)d photos at a time."
+
+#: gallery/forms.py:248
+msgid "Страница была открыта слишком долго. Обновите её и отправьте снова."
+msgstr "The page was open for too long. Please reload it and send again."
+
+#: gallery/forms.py:251
+msgid "Не удалось проверить форму. Обновите страницу и попробуйте ещё раз."
+msgstr "The form could not be verified. Please reload the page and try again."
+
+#: gallery/forms.py:86
+#, python-format
+msgid "%(name)s: слишком большой файл — не больше %(mb)d МБ на снимок."
+msgstr "%(name)s: the file is too large — no more than %(mb)d MB per photo."
+
+#: gallery/forms.py:98
+#, python-format
+msgid "%(name)s: принимаются только JPEG, PNG, GIF и WebP."
+msgstr "%(name)s: only JPEG, PNG, GIF and WebP are accepted."
+
+#: gallery/models.py:308
+msgid "Укажите ссылку на YouTube или Vimeo — или загрузите файл."
+msgstr "Give a YouTube or Vimeo link — or upload a file."
+
+#: gallery/models.py:312
+msgid "На странице можно показать только ссылки YouTube и Vimeo. Загрузите файл или проверьте адрес."
+msgstr "Only YouTube and Vimeo links can be shown on the page. Upload a file or check the address."
+
+#: gallery/views.py:49
+msgid "С этого адреса уже прислали много фотографий за последний час. Попробуйте позже или напишите в приход."
+msgstr "Many photos have already been sent from this address in the last hour. Please try later or write to the parish."
+
+#: gallery/views.py:60
+#, python-format
+msgid "Спасибо, %(name)s! Фотография получена и появится в галерее после проверки."
+msgid_plural "Спасибо, %(name)s! Фотографии получены (%(count)d) и появятся в галерее после проверки."
+msgstr[0] "Thank you, %(name)s! Your photo has been received and will appear in the gallery once reviewed."
+msgstr[1] "Thank you, %(name)s! Your %(count)d photos have been received and will appear in the gallery once reviewed."
