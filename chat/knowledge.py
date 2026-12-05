@@ -129,6 +129,8 @@ KEY_PAGES = [
     ("core:first_visit", "first time at an Orthodox service? what to expect, and a form to write to the clergy"),
     ("core:trebas", "trebas and sacraments: baptism, wedding, funeral, moleben, panikhida, house blessing"),
     ("commemorations:submit", "submit names for commemoration at the Liturgy (o zdravii / o upokoenii, sorokoust)"),
+    ("requests:service_request", "ask for a treba online: moleben, panikhida, house or car blessing, baptism, wedding, funeral"),
+    ("requests:newcomer", "new to the parish? leave your details so the parish can welcome you"),
     ("core:contact", "address, how to find the church, and the contact form"),
     ("core:clergy", "the clergy"),
     ("core:about", "about the parish"),

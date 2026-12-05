@@ -37,6 +37,15 @@ class ParishFactsTests(OfflineTestCase):
     def test_the_old_calendar_is_stated(self):
         self.assertIn("OLD (JULIAN) CALENDAR", parish_facts())
 
+    def test_the_key_pages_include_the_online_forms(self):
+        from chat.knowledge import key_page_links
+
+        links = key_page_links()
+        self.assertIn("/commemorations/", links)
+        self.assertIn("/trebas/request/", links)
+        with translation.override("en"):
+            self.assertIn("/en/trebas/request/", key_page_links())
+
     def test_no_other_parish_leaks_in(self):
         facts = parish_facts().lower()
         for word in ("nina", "нина"):

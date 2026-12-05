@@ -103,6 +103,8 @@ class Meeting(models.Model):
     location = models.CharField("Место", max_length=300, blank=True)
     agenda = models.TextField("Повестка", blank=True)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PLANNED)
+    # Day offsets (e.g. 7, 1) whose reminder e-mail has already gone out.
+    reminders_sent = models.JSONField("Отправленные напоминания", default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -270,6 +272,8 @@ class ActionItem(models.Model):
     )
     due_date = models.DateField("Срок", null=True, blank=True)
     status = models.CharField(max_length=8, choices=Status.choices, default=Status.OPEN)
+    # Day offsets (e.g. 3, 0) whose deadline reminder has already gone out.
+    reminders_sent = models.JSONField("Отправленные напоминания", default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -382,3 +386,155 @@ class GroupMailingAttachment(models.Model):
 
     def __str__(self):
         return self.original_name or self.file.name
+
+
+class AudioRecording(models.Model):
+    """A meeting recording and the draft protocol made from it.
+
+    Two roads lead here. A recording made in the browser (or an audio file
+    uploaded by hand) arrives as bytes and is transcribed by the site. A
+    meeting recorded with **amanu** on a Mac arrives already transcribed, with
+    the speakers named (see ``council/amanu.py``), and usually carries no audio
+    at all. So ``file`` is optional and ``transcript`` may be filled before
+    anything is processed.
+    """
+
+    class Status(models.TextChoices):
+        UPLOADED = "uploaded", _("Загружено — в очереди")
+        PROCESSING = "processing", _("Обрабатывается")
+        DONE = "done", _("Готово")
+        FAILED = "failed", _("Ошибка")
+
+    class Source(models.TextChoices):
+        UPLOAD = "upload", _("Записано или загружено на сайте")
+        AMANU = "amanu", _("amanu (Mac)")
+
+    meeting = models.ForeignKey(
+        Meeting, on_delete=models.CASCADE, related_name="recordings", verbose_name="Заседание",
+    )
+    file = models.FileField(
+        "Аудиофайл", upload_to="council/audio/%Y/%m/", storage=council_storage, blank=True,
+        help_text="Необязательно: сессия amanu приходит с готовой расшифровкой, "
+                  "а звук обычно остаётся на Mac.",
+    )
+    source = models.CharField(
+        "Источник", max_length=12, choices=Source.choices, default=Source.UPLOAD,
+    )
+    # amanu's own id for the session (the moment the recording started), so a
+    # hook that fires twice cannot give one meeting two draft protocols.
+    external_id = models.CharField("Внешний идентификатор", max_length=200, blank=True, db_index=True)
+    status = models.CharField(
+        "Статус", max_length=12, choices=Status.choices, default=Status.UPLOADED,
+    )
+    transcript = models.TextField("Расшифровка", blank=True)
+    # amanu's own summary, kept beside the drafted minutes as a second reading.
+    summary = models.TextField("Краткое содержание", blank=True)
+    # {"me": "о. Иоанн", "them A": "Мария"}: which speaker label is whom.
+    speakers = models.JSONField("Говорящие", default=dict, blank=True)
+    started_at = models.DateTimeField("Начало записи", null=True, blank=True)
+    duration_seconds = models.PositiveIntegerField("Длительность, с", null=True, blank=True)
+    error = models.TextField("Ошибка", blank=True)
+    protocol = models.ForeignKey(
+        Protocol, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="source_recording", verbose_name="Черновик протокола",
+    )
+    uploaded_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="uploaded_recordings", verbose_name="Загрузил",
+    )
+    created_at = models.DateTimeField("Загружено", auto_now_add=True)
+    processed_at = models.DateTimeField("Обработано", null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Аудиозапись заседания"
+        verbose_name_plural = "Аудиозаписи заседаний"
+        constraints = [
+            # Only rows that carry one: a browser recording has no external id.
+            models.UniqueConstraint(
+                fields=["external_id"],
+                condition=~models.Q(external_id=""),
+                name="unique_recording_external_id",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Запись: {self.meeting}"
+
+    @property
+    def filename(self):
+        import os
+        return os.path.basename(self.file.name) if self.file else ""
+
+    @property
+    def duration_display(self):
+        """``95`` minutes → ``1 ч 35 мин``. Blank when nobody said how long."""
+        if not self.duration_seconds:
+            return ""
+        minutes = self.duration_seconds // 60
+        hours, minutes = divmod(minutes, 60)
+        return f"{hours} ч {minutes} мин" if hours else f"{minutes} мин"
+
+    @property
+    def speaker_list(self):
+        """The people amanu could name, for printing under the recording."""
+        return sorted({name for name in (self.speakers or {}).values() if name})
+
+
+class ParishProfile(models.Model):
+    """Extended parishioner details imported from ChMeetings (one per user).
+
+    First/last name and e-mail live on the User; everything else from the
+    People export lives here. Other apps (ministries) read phones and
+    birthdays through ``user.parish_profile``.
+    """
+
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name="parish_profile",
+        verbose_name="Пользователь",
+    )
+    person_id = models.CharField(
+        "ID в ChMeetings", max_length=50, blank=True, db_index=True,
+        help_text="«Person Id» из ChMeetings — защищает от повторного импорта.",
+    )
+    middle_name = models.CharField("Отчество / второе имя", max_length=150, blank=True)
+    nickname = models.CharField("Как обращаться", max_length=150, blank=True)
+    gender = models.CharField("Пол", max_length=50, blank=True)
+    marital_status = models.CharField("Семейное положение", max_length=50, blank=True)
+    anniversary = models.DateField("Годовщина свадьбы", null=True, blank=True)
+    engagement_date = models.DateField("Дата помолвки", null=True, blank=True)
+    birthdate = models.DateField("Дата рождения", null=True, blank=True)
+    age = models.PositiveIntegerField("Возраст", null=True, blank=True)
+    mobile_phone = models.CharField("Мобильный телефон", max_length=50, blank=True)
+    home_phone = models.CharField("Домашний телефон", max_length=50, blank=True)
+    facebook = models.CharField("Facebook", max_length=255, blank=True)
+    education_level = models.CharField("Образование", max_length=150, blank=True)
+    school = models.CharField("Учебное заведение", max_length=255, blank=True)
+    qualification = models.CharField("Специальность", max_length=255, blank=True)
+    grade = models.CharField("Класс / курс", max_length=50, blank=True)
+    employer = models.CharField("Место работы", max_length=255, blank=True)
+    job_title = models.CharField("Должность", max_length=255, blank=True)
+    talents_and_hobbies = models.TextField("Таланты и увлечения", blank=True)
+    address_line = models.CharField("Адрес", max_length=255, blank=True)
+    city = models.CharField("Город", max_length=150, blank=True)
+    state = models.CharField("Штат", max_length=100, blank=True)
+    zip_code = models.CharField("Индекс", max_length=20, blank=True)
+    notes = models.TextField("Заметки", blank=True)
+    join_date = models.DateField("Дата прихода в общину", null=True, blank=True)
+    group_name = models.CharField("Группа", max_length=255, blank=True)
+    family_id = models.CharField("ID семьи", max_length=50, blank=True)
+    family_role = models.CharField("Роль в семье", max_length=100, blank=True)
+    baptism_date = models.DateField("Дата крещения", null=True, blank=True)
+    update_date = models.DateTimeField("Обновлено в ChMeetings", null=True, blank=True)
+    created_at = models.DateTimeField("Создано", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Профиль прихожанина"
+        verbose_name_plural = "Профили прихожан"
+
+    def __str__(self):
+        return f"Профиль: {self.user}"
+
+    @property
+    def phone(self):
+        return self.mobile_phone or self.home_phone

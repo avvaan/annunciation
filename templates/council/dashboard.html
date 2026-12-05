@@ -7,6 +7,7 @@
      {% else %}{% trans "Доступ прихожанина: то, чем совет поделился с приходом." %}{% endif %}</p>
 {% endblock %}
 {% block portal_actions %}
+  {% if is_council %}<a href="{% url 'council:council_home' %}" class="pbtn">{% trans "Страница совета" %}</a>{% endif %}
   {% if can_mail %}<a href="{% url 'council:mailing' %}" class="pbtn">{% trans "Написать группе" %}</a>{% endif %}
 {% endblock %}
 
@@ -100,5 +101,146 @@
     </ul>
   </section>
 </div>
+
+{% if is_council %}
+<div class="pgrid pgrid--2 psection">
+  <section id="this-sunday">
+    <div class="psection__head">
+      <h2>{% trans "Это воскресенье" %}</h2>
+      <span class="phead__count">{{ sunday_brief.date|date:"j E" }}</span>
+    </div>
+    {% with cal=sunday_brief.calendar services=sunday_brief.services %}
+      {% if services.feast or cal.title %}<p class="cn-sunday__title">{{ services.feast|default:cal.title }}</p>{% endif %}
+      {% if services.items %}
+        <ul class="cn-sunday__services">
+          {% for it in services.items %}<li><time>{{ it.time|time:"H:i" }}</time> <span>{{ it.name }}{% if it.note %} — {{ it.note }}{% endif %}</span></li>{% endfor %}
+        </ul>
+      {% else %}
+        <p class="cn-note">{% trans "В расписании на это воскресенье пока ничего нет." %}</p>
+      {% endif %}
+      {% if cal.epistle or cal.gospel %}
+        <dl class="cn-sunday__readings">
+          {% if cal.epistle %}<dt>{% trans "Апостол" %}</dt><dd>{{ cal.epistle }}</dd>{% endif %}
+          {% if cal.gospel %}<dt>{% trans "Евангелие" %}</dt><dd>{{ cal.gospel }}</dd>{% endif %}
+          {% if cal.fast %}<dt>{% trans "Пост" %}</dt><dd>{{ cal.fast }}</dd>{% endif %}
+        </dl>
+        {% for r in cal.gospel_readings %}
+          <details class="cn-reading"><summary>{% trans "Текст Евангелия" %}: {{ r.display }}</summary>
+            {% for para in r.paragraphs %}<p>{% for v in para %}<sup>{{ v.reference }}</sup>{{ v.content }} {% endfor %}</p>{% endfor %}
+          </details>
+        {% endfor %}
+      {% elif cal.error %}<p class="cn-note">{{ cal.error }}</p>{% endif %}
+
+      {% if cal.epistle_readings or cal.gospel_readings %}
+      <div class="cn-ai" id="sermon">
+        <div class="psection__head"><h2>{% trans "Мысли к проповеди" %}</h2></div>
+        {% if sermon_enabled %}
+          <div class="cn-ai__row">
+            <select id="sermon-reading" aria-label="{% trans "Чтение" %}">
+              {% if cal.gospel_readings %}<option value="gospel">{% trans "Евангелие" %}</option>{% endif %}
+              {% if cal.epistle_readings %}<option value="epistle">{% trans "Апостол" %}</option>{% endif %}
+            </select>
+            <button type="button" class="pbtn" data-sermon="ideas">{% trans "Идеи для проповеди" %}</button>
+            <span class="cn-ai__status" id="sermon-status" aria-live="polite"></span>
+          </div>
+          <div class="cn-ai__out" id="sermon-out"></div>
+          <label for="sermon-question">{% trans "Уточняющий вопрос" %}</label>
+          <textarea id="sermon-question" rows="2" placeholder="{% trans "Спросите ещё что-нибудь об этом чтении…" %}"></textarea>
+          <div class="cn-ai__row">
+            <button type="button" class="pbtn pbtn--quiet" data-sermon="ask">{% trans "Спросить" %}</button>
+            <button type="button" class="pbtn pbtn--quiet" data-sermon="summary">{% trans "Краткое резюме" %}</button>
+            <button type="button" class="pbtn pbtn--quiet" data-sermon="blog">{% trans "Черновик для блога" %}</button>
+          </div>
+        {% else %}
+          <p class="cn-note">{% trans "Помощник выключен: на сервере не задан ANTHROPIC_API_KEY." %}</p>
+        {% endif %}
+      </div>
+      {% endif %}
+    {% endwith %}
+  </section>
+
+  <section>
+    <div class="psection__head">
+      <h2>{% trans "Дни рождения на неделе" %}</h2>
+      <span class="phead__count">{{ birthday_service_date|date:"j E" }} — {{ birthday_week_end|date:"j E" }}</span>
+    </div>
+    <ul class="prows">
+      {% for b in birthday_reminders %}
+        <li class="prow">
+          <span class="prow__title">{{ b.name }}</span>
+          <span class="prow__meta">
+            {% if b.is_service_day %}<span class="tag tag--soon">{% trans "в воскресенье" %}</span>{% endif %}
+            <span class="prow__date">{{ b.date|date:"j E" }}</span>
+          </span>
+        </li>
+      {% empty %}
+        <li class="pempty"><strong>{% trans "На этой неделе дней рождения нет." %}</strong>
+          {% trans "Даты рождения приходят из ChMeetings вместе с профилями прихожан." %}</li>
+      {% endfor %}
+    </ul>
+    <div class="psection__head psection">
+      <h2>{% trans "Совет" %}</h2>
+      <a href="{% url 'council:council_home' %}" class="link-more">{% trans "Открыть" %}</a>
+    </div>
+    <p class="cn-note">
+      {% blocktrans count n=council_open_tasks %}{{ n }} открытое поручение совета{% plural %}{{ n }} открытых поручений совета{% endblocktrans %} ·
+      {% blocktrans count n=active_projects %}{{ n }} проект в работе{% plural %}{{ n }} проектов в работе{% endblocktrans %}
+    </p>
+  </section>
+</div>
+
+{% if sermon_enabled %}
+<script>
+(function () {
+  var out = document.getElementById('sermon-out');
+  if (!out) return;
+  var URL = "{% url 'council:sermon_ideas' %}";
+  var CSRF = "{{ csrf_token }}";
+  var T = {working: "{% trans "Думаю…" %}", failed: "{% trans "Не получилось:" %}", needSummary: "{% trans "Сначала составьте краткое резюме." %}"};
+  var history = [], lastSummary = '';
+  var statusEl = document.getElementById('sermon-status');
+  var question = document.getElementById('sermon-question');
+  function turn(role, text) {
+    var div = document.createElement('div');
+    div.className = 'cn-ai__turn' + (role === 'user' ? ' cn-ai__turn--user' : '');
+    div.textContent = text;
+    out.appendChild(div);
+  }
+  function send(action) {
+    var fd = new FormData();
+    fd.append('reading', document.getElementById('sermon-reading').value);
+    fd.append('action', action === 'ask' ? 'ideas' : action);
+    fd.append('history', JSON.stringify(history));
+    if (action === 'ask') {
+      var q = question.value.trim();
+      if (!q) return;
+      fd.append('question', q);
+      turn('user', q);
+      history.push({role: 'user', content: q});
+      question.value = '';
+    }
+    if (action === 'blog') {
+      if (!lastSummary) { statusEl.textContent = T.needSummary; return; }
+      fd.append('summary', lastSummary);
+    }
+    statusEl.textContent = T.working;
+    fetch(URL, {method: 'POST', headers: {'X-CSRFToken': CSRF}, body: fd})
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.ok) { statusEl.textContent = T.failed + ' ' + (d.error || ''); return; }
+        statusEl.textContent = '';
+        turn('assistant', d.text);
+        history.push({role: 'assistant', content: d.text});
+        if (action === 'summary') lastSummary = d.text;
+      })
+      .catch(function () { statusEl.textContent = T.failed; });
+  }
+  document.querySelectorAll('[data-sermon]').forEach(function (btn) {
+    btn.addEventListener('click', function () { send(btn.getAttribute('data-sermon')); });
+  });
+})();
+</script>
+{% endif %}
+{% endif %}
 
 {% endblock %}

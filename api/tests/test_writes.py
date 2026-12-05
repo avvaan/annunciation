@@ -3,15 +3,14 @@
 requests (once the site takes them), and phones registering for notices —
 with the key, the per-address limit and the JSON checks they share."""
 from datetime import time, timedelta
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
-from django import forms
 from django.core import mail
 from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from commemorations.models import Commemoration
+from commemorations.models import Commemoration, ServiceRequest
 from core.models import SiteSettings
 from services.models import ServiceDay, ServiceItem, ServiceType
 
@@ -41,10 +40,18 @@ class CommemorationTests(ApiTestCase):
         self.assertEqual(note.kind, Commemoration.Kind.LITURGY)
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].to, ["office@example.org"])
+        self.assertIn("(из приложения)", mail.outbox[0].subject)
+        self.assertEqual(note.language, "ru")
+        self.assertIsNone(resp.json()["first_service_date"])
 
     def test_a_sorokoust_is_accepted_and_a_made_up_kind_is_not(self):
         resp = self.post("commemorations", dict(NAMES, kind="sorokoust"))
-        self.assertEqual(Commemoration.objects.get(pk=resp.json()["id"]).kind, "sorokoust")
+        note = Commemoration.objects.get(pk=resp.json()["id"])
+        self.assertEqual(note.kind, "sorokoust")
+        # Counted from the day it is handed in, as on the site.
+        self.assertIsNotNone(note.first_service_date)
+        self.assertEqual(resp.json()["first_service_date"], note.first_service_date.isoformat())
+        self.assertEqual(resp.json()["last_service_date"], note.last_service_date.isoformat())
         resp = self.post("commemorations", dict(NAMES, kind="forever"))
         self.assertEqual(resp.status_code, 400)
         self.assertIn("kind", resp.json()["errors"])
@@ -120,91 +127,69 @@ class CommemorationTests(ApiTestCase):
 
 
 # ── treba requests ──────────────────────────────────────────────────────────
-# The site does not take treba requests on this branch yet (the commemorations
-# area adds them). The plumbing is checked with a stand-in form, which also
-# carries the signed timestamp the site's anti-bot forms use: the view finds
-# ``signed_timestamp`` next to the form, here in this module.
-
-def signed_timestamp(when):
-    return f"signed:{int(when)}"
-
-
-class _Saved:
-    pk = 7
-
-    class _meta:
-        @staticmethod
-        def get_fields():
-            return []
-
-    def save(self):
-        self.saved = True
-
-
-class StandInRequestForm(forms.Form):
-    service_type = forms.ChoiceField(choices=[("moleben", "Молебен"), ("house_blessing", "Освящение дома")])
-    email = forms.EmailField(required=False)
-    names = forms.CharField(required=False)
-    address = forms.CharField(required=False)
-    website = forms.CharField(required=False)
-    ts = forms.CharField()
-
-    def clean_ts(self):
-        if not self.cleaned_data["ts"].startswith("signed:"):
-            raise forms.ValidationError("bad timestamp")
-        return self.cleaned_data["ts"]
-
-    def clean(self):
-        cleaned = super().clean()
-        if cleaned.get("service_type") == "moleben" and not cleaned.get("names"):
-            self.add_error("names", "Впишите хотя бы одно имя.")
-        return cleaned
-
-    def save(self, commit=True):
-        self.instance = _Saved()
-        return self.instance
-
-    def save_m2m(self):
-        pass
-
 
 class ServiceRequestTests(ApiTestCase):
-    def test_not_taken_yet(self):
-        self.assertIsNone(views._service_request_tools())
-        resp = self.post("service_requests", {"service_type": "moleben"})
-        self.assertEqual(resp.status_code, 404)
-        self.assertFalse(resp.json()["ok"])
+    def setUp(self):
+        super().setUp()
+        site = SiteSettings.get_solo()
+        site.email = "office@example.org"
+        site.save()
 
-    def test_through_the_sites_form_when_there_is_one(self):
-        notify = MagicMock()
-        tools = {"form": StandInRequestForm, "notify": notify}
-        with patch("api.views._service_request_tools", return_value=tools):
-            refused = self.post("service_requests", {"service_type": "moleben",
-                                                     "email": "a@example.org"})
-            self.assertEqual(refused.status_code, 400)
-            self.assertIn("names", refused.json()["errors"])
-            notify.assert_not_called()
+    def test_a_moleben_needs_names(self):
+        resp = self.post("service_requests", {"service_type": "moleben", "email": "a@example.org"})
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn("names", resp.json()["errors"])
+        self.assertFalse(ServiceRequest.objects.exists())
 
-            resp = self.post("service_requests", {"service_type": "moleben",
-                                                  "email": "a@example.org",
-                                                  "names": ["Анны", "Петра"]})
+    def test_a_house_blessing_needs_an_address(self):
+        resp = self.post("service_requests", {"service_type": "house_blessing",
+                                              "phone": "555-0100"})
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn("address", resp.json()["errors"])
+
+    def test_a_house_blessing_is_saved_and_both_letters_go(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            resp = self.post("service_requests", {
+                "service_type": "house_blessing", "requester_name": "Иван",
+                "email": "ivan@example.org", "address": "1 Example Street",
+                "preferred_date": (timezone.localdate() + timedelta(days=7)).isoformat(),
+            }, lang="en")
         self.assertEqual(resp.status_code, 200, resp.content)
-        self.assertEqual(resp.json()["id"], 7)
-        saved, request = notify.call_args.args
-        self.assertTrue(saved.saved)
-        self.assertEqual(request.path, reverse("api:service_requests"))
+        saved = ServiceRequest.objects.get(pk=resp.json()["id"])
+        self.assertEqual(saved.address, "1 Example Street")
+        self.assertEqual(saved.language, "en")
+        self.assertEqual(sorted(m.to[0] for m in mail.outbox),
+                         ["ivan@example.org", "office@example.org"])
 
-    def test_the_index_lists_it_when_there_is_one(self):
-        with patch("api.views._service_request_tools", return_value={"form": StandInRequestForm,
-                                                                    "notify": None}):
-            self.assertIn("service-requests", self.get("index").json()["endpoints"])
+    def test_names_may_come_as_a_list(self):
+        resp = self.post("service_requests", {"service_type": "panikhida", "phone": "555-0100",
+                                              "names": ["Николая", "Марии"]})
+        self.assertEqual(resp.status_code, 200, resp.content)
+        self.assertEqual(ServiceRequest.objects.get().names, "Николая\nМарии")
 
-    def test_the_anti_bot_fields_are_filled_for_the_app(self):
-        fields = views._anti_bot_fields(StandInRequestForm)
+    def test_listed_and_described(self):
+        self.assertIn("service-requests", self.get("index").json()["endpoints"])
+        data = self.get("service_types").json()
+        self.assertTrue(data["requests_open"])
+        kinds = {t["key"]: t for t in data["request_types"]}
+        self.assertTrue(kinds["house_blessing"]["needs_address"])
+        self.assertTrue(kinds["moleben"]["needs_names"])
+        self.assertFalse(kinds["baptism"]["needs_names"])
+        self.assertEqual(kinds["moleben"]["label"], "Молебен")
+
+    def test_without_the_form_the_endpoint_says_so(self):
+        with patch("api.views._service_request_tools", return_value=None):
+            resp = self.post("service_requests", {"service_type": "moleben"})
+            self.assertEqual(resp.status_code, 404)
+            self.assertNotIn("service-requests", self.get("index").json()["endpoints"])
+            self.assertFalse(self.get("service_types").json()["requests_open"])
+
+    def test_the_sites_anti_bot_fields_are_filled_for_the_app(self):
+        from commemorations.forms import CommemorationForm, ServiceRequestForm
+
+        fields = views._anti_bot_fields(ServiceRequestForm)
         self.assertEqual(fields["website"], "")
-        self.assertTrue(fields["ts"].startswith("signed:"))
-        from commemorations.forms import CommemorationForm
-
+        self.assertTrue(fields["ts"])           # signed, as the site's form expects
         note_fields = views._anti_bot_fields(CommemorationForm)
         self.assertLess(float(note_fields["form_timestamp"]), timezone.now().timestamp() - 30)
 

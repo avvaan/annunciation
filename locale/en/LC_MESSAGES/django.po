@@ -2417,10 +2417,6 @@ msgstr ""
 "parish by e-mail."
 
 #: templates/chat/_widget.html
-msgid "Что-то пошло не так. Попробуйте ещё раз."
-msgstr "Something went wrong. Please try again."
-
-#: templates/chat/_widget.html
 msgid "Отправляю фотографию…"
 msgstr "Sending your photo…"
 
@@ -2498,6 +2494,803 @@ msgstr "Your message"
 #: templates/chat/_widget.html
 msgid "Ваш вопрос…"
 msgstr "Your question…"
+# ── commemorations: notes, offerings, service requests, guest cards ──
+#: templates/commemorations/_offering.html:10
+msgid "Пожертвование за записку"
+msgstr "A gift for the note"
+
+#: templates/commemorations/_offering.html:10
+msgid "Пожертвование — по желанию"
+msgstr "A gift — if you wish"
+
+#: templates/commemorations/_offering.html:13
+msgid "Если хотите, пожертвуйте за поданную записку — выберите сумму."
+msgstr "If you wish, give for the note you have submitted — choose an amount."
+
+#: templates/commemorations/_offering.html:15
+msgid ""
+"Если хотите пожертвовать вместе с запиской, выберите сумму: записка будет "
+"подана вместе с пожертвованием."
+msgstr ""
+"If you wish to give with your note, choose an amount: the note will be "
+"submitted together with the gift."
+
+#: templates/commemorations/_offering.html:19
+msgid "Сумма пожертвования"
+msgstr "Amount of the gift"
+
+#: templates/commemorations/_offering.html:29
+msgid "Другая сумма"
+msgstr "Another amount"
+
+#: templates/commemorations/_offering.html:30
+#, python-format
+msgid "от $%(min)s"
+msgstr "from $%(min)s"
+
+#: templates/commemorations/_offering.html:48 commemorations/models.py:272
+#: commemorations/models.py:311
+msgid "Сумма, $"
+msgstr "Amount, $"
+
+#: templates/commemorations/_offering.html:55
+msgid "Пожертвовать через Apple Pay"
+msgstr "Give with Apple Pay"
+
+#: templates/commemorations/_offering.html:56
+msgid "или картой"
+msgstr "or by card"
+
+#: templates/commemorations/_offering.html:59
+msgid "Данные карты"
+msgstr "Card details"
+
+#: templates/commemorations/_offering.html:64
+msgid "Платёж проводит Square; номер карты к нам не попадает."
+msgstr "The payment is processed by Square; your card number never reaches us."
+
+#: templates/commemorations/accepted.html:60
+#, python-format
+msgid "С %(first)s примерно по %(last)s."
+msgstr "From %(first)s until about %(last)s."
+
+#: templates/commemorations/accepted.html:68
+#, python-format
+msgid "Пожертвование получено: %(what)s — $%(amount)s. Спаси Господи!"
+msgstr "Gift received: %(what)s — $%(amount)s. May God save you!"
+
+#: templates/commemorations/accepted.html:79
+msgid "Когда имена передадут в алтарь, мы напишем вам на почту."
+msgstr "We will e-mail you when the names are taken to the altar."
+
+#: templates/commemorations/newcomer.html:3
+msgid "Карточка гостя"
+msgstr "Guest card"
+
+#: templates/commemorations/newcomer.html:4
+msgid ""
+"Впервые в приходе? Оставьте имя и телефон — с вами свяжутся, чтобы встретить."
+msgstr ""
+"New to the parish? Leave your name and phone number, and someone will get in "
+"touch to welcome you."
+
+#: templates/commemorations/newcomer.html:11
+msgid "Впервые в приходе"
+msgstr "New to the parish"
+
+#: templates/commemorations/newcomer.html:12
+msgid "Давайте познакомимся"
+msgstr "Let us get to know you"
+
+#: templates/commemorations/newcomer.html:13
+msgid ""
+"Если вы у нас впервые, оставьте свои контакты — с вами свяжутся из прихода, "
+"чтобы встретить вас. Это займёт меньше минуты."
+msgstr ""
+"If this is your first time with us, leave your details and someone from the "
+"parish will get in touch to welcome you. It takes less than a minute."
+
+#: templates/commemorations/newcomer.html:27
+msgid "О вас"
+msgstr "About you"
+
+#: templates/commemorations/newcomer.html:36
+msgid "По желанию"
+msgstr "If you wish"
+
+#: templates/commemorations/newcomer.html:58
+msgid "Ваши данные видят только духовенство и канцелярия прихода."
+msgstr "Only the clergy and the parish office see your details."
+
+#: templates/commemorations/newcomer.html:63
+msgid "Пришли в первый раз?"
+msgstr "Here for the first time?"
+
+#: templates/commemorations/newcomer.html:64
+msgid ""
+"Не нужно быть православным и не нужно ничего знать заранее. Приходите как "
+"есть."
+msgstr ""
+"You do not need to be Orthodox or to know anything in advance. Come as you "
+"are."
+
+#: templates/commemorations/newcomer_thanks.html:3
+#: templates/gallery/upload_thanks.html:11
+msgid "Спасибо!"
+msgstr "Thank you!"
+
+#: templates/commemorations/newcomer_thanks.html:9
+msgid "Спасибо, мы получили вашу карточку"
+msgstr "Thank you, we have received your card"
+
+#: templates/commemorations/newcomer_thanks.html:10
+msgid "Скоро с вами свяжутся из прихода. Мы рады, что вы пришли."
+msgstr "Someone from the parish will be in touch soon. We are glad you came."
+
+#: templates/commemorations/newcomer_thanks.html:17
+#: commemorations/newcomers.py:60
+msgid ""
+"Приходите на любую службу — православный вы, присматриваетесь к вере или "
+"просто хотите посмотреть."
+msgstr ""
+"Come to any service — whether you are Orthodox, exploring the faith or simply"
+" curious."
+
+#: templates/commemorations/service_request.html:3
+#: templates/commemorations/service_request.html:12
+msgid "Просьба о требе"
+msgstr "Request a service"
+
+#: templates/commemorations/service_request.html:4
+msgid ""
+"Попросить о молебне, панихиде, освящении дома или автомобиля, крещении, "
+"венчании или отпевании."
+msgstr ""
+"Ask for a moleben, a panikhida, a house or car blessing, a baptism, a wedding"
+" or a funeral."
+
+#: templates/commemorations/service_request.html:13
+msgid ""
+"Напишите, о чём вы просите, — секретарь прихода свяжется с вами, согласует "
+"день и время и скажет, что приготовить."
+msgstr ""
+"Tell us what you are asking for — the parish secretary will get in touch, "
+"agree a day and time with you and tell you what to prepare."
+
+#: templates/commemorations/service_request.html:35
+msgid "Подробности"
+msgstr "Details"
+
+#: templates/commemorations/service_request.html:81
+msgid "Отправить просьбу"
+msgstr "Send the request"
+
+#: templates/commemorations/service_request.html:86
+#: templates/gallery/upload.html:56
+msgid "Как это устроено"
+msgstr "How it works"
+
+#: templates/commemorations/service_request.html:87
+msgid ""
+"Онлайн-записи на время нет: день и час согласуют с вами по телефону или "
+"почте."
+msgstr ""
+"There is no online booking: the day and time are agreed with you by phone or "
+"e-mail."
+
+#: templates/commemorations/service_request.html:88
+msgid "Когда день будет назначен, мы пришлём письмо с датой и временем."
+msgstr "Once the day is set, we will e-mail you the date and time."
+
+#: templates/commemorations/service_request.html:91
+msgid "Если нужно срочно"
+msgstr "If it is urgent"
+
+#: templates/commemorations/service_request.html:92
+msgid "Если дело не терпит — например, отпевание, — лучше сразу позвонить:"
+msgstr ""
+"If it cannot wait — a funeral, for example — it is best to call straight "
+"away:"
+
+#: templates/commemorations/service_request.html:96
+msgid "Что такое каждая треба"
+msgstr "What each service is"
+
+#: templates/commemorations/service_request_sent.html:3
+#: templates/commemorations/service_request_sent.html:10
+msgid "Просьба принята"
+msgstr "Request received"
+
+#: templates/commemorations/service_request_sent.html:11
+msgid "Секретарь прихода свяжется с вами, чтобы согласовать день и время."
+msgstr "The parish secretary will get in touch to agree the day and time."
+
+#: templates/commemorations/service_request_sent.html:22
+#: commemorations/forms.py:189 commemorations/models.py:369
+msgid "Имена"
+msgstr "Names"
+
+#: templates/commemorations/service_request_sent.html:24
+#: commemorations/forms.py:190 commemorations/models.py:372
+msgid "Желаемый день"
+msgstr "Preferred day"
+
+#: templates/commemorations/service_request_sent.html:26
+msgid "Связь"
+msgstr "Contact"
+
+#: templates/commemorations/service_request_sent.html:33
+msgid ""
+"Мы отправили подтверждение на вашу почту. Когда день будет назначен, придёт "
+"ещё одно письмо."
+msgstr ""
+"We have sent a confirmation to your e-mail. Another letter will follow once "
+"the day is set."
+
+#: templates/commemorations/service_request_sent.html:34
+msgid "Если что-то изменилось — позвоните или напишите в приход."
+msgstr "If anything has changed, call or write to the parish."
+
+#: templates/commemorations/service_request_sent.html:40
+msgid "Подать записку о поминовении"
+msgstr "Submit a commemoration note"
+
+#: templates/commemorations/submit.html:48
+#, python-format
+msgid ""
+"Сорокоуст, поданный сегодня, начнётся %(first)s и продлится примерно до "
+"%(last)s."
+msgstr ""
+"A sorokoust submitted today begins on %(first)s and lasts until about "
+"%(last)s."
+
+#: templates/commemorations/submit.html:84
+msgid "Можно подать записку и без пожертвования:"
+msgstr "You can also submit the note without a gift:"
+
+#: templates/commemorations/submit.html:99
+msgid "Если оставите e-mail, мы напишем, когда имена передадут в алтарь."
+msgstr ""
+"If you leave an e-mail address, we will write when the names are taken to the"
+" altar."
+
+#: templates/core/trebas.html:42
+msgid "Оставьте просьбу — мы перезвоним"
+msgstr "Leave a request — we will call you back"
+
+#: templates/core/trebas.html:43
+msgid ""
+"Напишите, о какой требе вы просите, — секретарь свяжется с вами, согласует "
+"день и время и скажет, что приготовить. Можно и просто позвонить или написать"
+" в приход."
+msgstr ""
+"Tell us which service you are asking for — the secretary will get in touch, "
+"agree a day and time with you and tell you what to prepare. You can also "
+"simply call or write to the parish."
+
+#: templates/core/trebas.html:45
+msgid "Попросить о требе"
+msgstr "Request a service"
+
+#: commemorations/antibot.py:31 newsletter/forms.py:31
+msgid "Оставьте это поле пустым"
+msgstr "Leave this field empty"
+
+#: commemorations/antibot.py:45
+msgid "Не удалось принять форму."
+msgstr "The form could not be accepted."
+
+#: commemorations/antibot.py:62
+msgid ""
+"Форма отправлена слишком быстро. Подождите несколько секунд и попробуйте ещё "
+"раз."
+msgstr ""
+"The form was sent too quickly. Please wait a few seconds and try again."
+
+#: commemorations/antibot.py:54
+msgid ""
+"Страница была открыта слишком долго. Обновите её и отправьте форму ещё раз."
+msgstr ""
+"The page was open for too long. Please reload it and send the form again."
+
+#: commemorations/antibot.py:58 gallery/forms.py:251
+msgid "Не удалось проверить форму. Обновите страницу и попробуйте ещё раз."
+msgstr "The form could not be checked. Please reload the page and try again."
+
+#: commemorations/forms.py:184
+msgid "О какой требе вы просите?"
+msgstr "Which service are you asking for?"
+
+#: commemorations/forms.py:192 commemorations/models.py:374
+msgid "Примечание"
+msgstr "Note"
+
+#: commemorations/forms.py:195
+msgid "Куда приехать священнику."
+msgstr "Where the priest should come."
+
+#: commemorations/forms.py:196
+msgid ""
+"По одному имени в строке, в родительном падеже: о живых — для молебна, об "
+"усопших — для панихиды."
+msgstr ""
+"One name per line: the living for a moleben, the departed for a panikhida."
+
+#: commemorations/forms.py:198
+msgid "Не обязательно. Окончательно день согласуют с вами по телефону."
+msgstr "Optional. The day will be confirmed with you by phone."
+
+#: commemorations/forms.py:256 commemorations/models.py:442
+msgid "День рождения"
+msgstr "Birthday"
+
+#: commemorations/forms.py:257
+msgid "Присылать мне новости прихода"
+msgstr "Send me parish news"
+
+#: commemorations/forms.py:258
+msgid ""
+"Я не православный и хотел бы узнать о вере больше, может быть — принять "
+"крещение"
+msgstr ""
+"I am not Orthodox and would like to learn more about the faith, perhaps to be"
+" baptised"
+
+#: commemorations/forms.py:262
+msgid "Чтобы поздравить вас с днём рождения и именинами."
+msgstr "So that we can greet you on your birthday and name day."
+
+#: commemorations/forms.py:263
+msgid "Придёт письмо со ссылкой — подписка начнётся, когда вы её подтвердите."
+msgstr ""
+"You will receive a letter with a link — the subscription starts once you "
+"confirm it."
+
+#: commemorations/forms.py:230
+msgid "Оставьте e-mail или телефон — иначе мы не сможем с вами связаться."
+msgstr ""
+"Leave an e-mail address or a phone number — otherwise we cannot reach you."
+
+#: commemorations/forms.py:233
+msgid "Укажите адрес, куда приехать священнику."
+msgstr "Give the address where the priest should come."
+
+#: commemorations/forms.py:235
+msgid "Впишите хотя бы одно имя."
+msgstr "Enter at least one name."
+
+#: commemorations/forms.py:291
+msgid "Напишите номер телефона, по которому можно дозвониться."
+msgstr "Enter a phone number we can reach you on."
+
+#: commemorations/forms.py:46 commemorations/offerings.py:172
+#, python-format
+msgid ""
+"За это пожертвование можно вписать не больше %(limit)s имён в каждый список."
+msgstr "This gift covers no more than %(limit)s names in each list."
+
+#: commemorations/forms.py:208
+msgid "Например, в будни после 17:00"
+msgstr "For example, weekdays after 5 pm"
+
+#: commemorations/models.py:70
+msgid "Принтер"
+msgstr "Printer"
+
+#: commemorations/models.py:71
+msgid "Задание печати"
+msgstr "Print job"
+
+#: commemorations/models.py:141
+msgid "Последняя литургия"
+msgstr "Last liturgy"
+
+#: commemorations/models.py:153 commemorations/models.py:387
+#: commemorations/models.py:459 visits/models.py:32
+msgid "Язык"
+msgstr "Language"
+
+#: commemorations/models.py:267 commemorations/models.py:309
+msgid "Назначение"
+msgstr "Purpose"
+
+#: commemorations/models.py:276
+msgid "Не больше имён в списке"
+msgstr "Names per list, at most"
+
+#: commemorations/models.py:280
+msgid "Порядок"
+msgstr "Order"
+
+#: commemorations/models.py:281
+msgid "Показывать"
+msgstr "Show"
+
+#: commemorations/models.py:285
+msgid "цена пожертвования"
+msgstr "offering price"
+
+#: commemorations/models.py:286
+msgid "цены пожертвований"
+msgstr "offering prices"
+
+#: commemorations/models.py:310
+msgid "Что"
+msgstr "What"
+
+#: commemorations/models.py:312
+msgid "Платёж Square"
+msgstr "Square payment"
+
+#: commemorations/models.py:313
+msgid "Внесено"
+msgstr "Given"
+
+#: commemorations/models.py:317
+msgid "пожертвование с запиской"
+msgstr "gift with a note"
+
+#: commemorations/models.py:318
+msgid "пожертвования с записками"
+msgstr "gifts with notes"
+
+#: commemorations/models.py:363
+msgid "Кто просит"
+msgstr "Requested by"
+
+#: commemorations/models.py:366
+msgid "Треба"
+msgstr "Service"
+
+#: commemorations/models.py:379
+msgid "Назначенный день"
+msgstr "Scheduled day"
+
+#: commemorations/models.py:380
+msgid "Назначенное время"
+msgstr "Scheduled time"
+
+#: commemorations/models.py:385 commemorations/models.py:453
+msgid "Заметки канцелярии"
+msgstr "Office notes"
+
+#: commemorations/models.py:390 commemorations/models.py:462
+msgid "Изменена"
+msgstr "Changed"
+
+#: commemorations/models.py:394
+msgid "заявка на требу"
+msgstr "service request"
+
+#: commemorations/models.py:395
+msgid "заявки на требы"
+msgstr "service requests"
+
+#: commemorations/models.py:445
+msgid "Присылать новости прихода"
+msgstr "Send parish news"
+
+#: commemorations/models.py:447
+msgid "Хочет узнать о вере, думает о крещении"
+msgstr "Wants to learn about the faith, considering baptism"
+
+#: commemorations/models.py:458
+msgid "Запись в оглашении"
+msgstr "Catechesis record"
+
+#: commemorations/models.py:461
+msgid "Оставлена"
+msgstr "Left"
+
+#: commemorations/models.py:466
+msgid "карточка гостя"
+msgstr "guest card"
+
+#: commemorations/models.py:467
+msgid "карточки гостей"
+msgstr "guest cards"
+
+#: commemorations/models.py:142
+msgid "Заполняется сама по первой литургии; поправьте, если круг прервётся."
+msgstr ""
+"Filled in from the first liturgy; correct it if the cycle is interrupted."
+
+#: commemorations/models.py:258
+msgid "За записку — сумма на выбор"
+msgstr "For a note — amount of one's choice"
+
+#: commemorations/models.py:259
+msgid "Просфора и другое с твёрдой ценой"
+msgstr "Prosphora and other fixed-price items"
+
+#: commemorations/models.py:260
+msgid "Сорокоуст"
+msgstr "Sorokoust"
+
+#: commemorations/models.py:264
+msgid "Как это увидит человек: «Просфора», «Две просфоры», «Сорокоуст»."
+msgstr "As people will see it: “Prosphora”, “Two prosphoras”, “Sorokoust”."
+
+#: commemorations/models.py:268
+msgid ""
+"«За записку» — подсказанная сумма, человек может вписать и свою. Остальное — "
+"твёрдая цена, оплата другой суммы не пройдёт."
+msgstr ""
+"“For a note” is a suggested amount; people may enter their own. Everything "
+"else is a fixed price; a payment of any other amount will not go through."
+
+#: commemorations/models.py:277
+msgid ""
+"Если цена рассчитана на несколько имён — сколько их можно вписать о здравии и"
+" сколько о упокоении. Пусто — без ограничения."
+msgstr ""
+"If the price covers a set number of names — how many may be entered for the "
+"living and for the departed. Empty means no limit."
+
+#: commemorations/models.py:307
+msgid "Записка"
+msgstr "Note"
+
+#: commemorations/models.py:352
+msgid "Новая"
+msgstr "New"
+
+#: commemorations/models.py:353 commemorations/models.py:433
+msgid "Связались"
+msgstr "Contacted"
+
+#: commemorations/models.py:354
+msgid "Назначена"
+msgstr "Scheduled"
+
+#: commemorations/models.py:355
+msgid "Совершена"
+msgstr "Completed"
+
+#: commemorations/models.py:356
+msgid "Отменена"
+msgstr "Cancelled"
+
+#: commemorations/models.py:370
+msgid "По одному имени в строке — для молебна или панихиды."
+msgstr "One name per line — for a moleben or a panikhida."
+
+#: commemorations/models.py:383
+msgid "Священник"
+msgstr "Priest"
+
+#: commemorations/models.py:432
+msgid "Новый"
+msgstr "New"
+
+#: commemorations/models.py:434
+msgid "Встретили"
+msgstr "Welcomed"
+
+#: commemorations/models.py:435
+msgid "В архиве"
+msgstr "Archived"
+
+#: commemorations/models.py:443
+msgid "Чтобы приход мог поздравить с днём рождения и именинами."
+msgstr "So that the parish can greet them on their birthday and name day."
+
+#: commemorations/newcomers.py:57
+msgid ""
+"Спасибо, что познакомились с нами. Мы рады, что вы пришли: скоро с вами "
+"свяжутся из прихода, чтобы встретить вас и ответить на ваши вопросы."
+msgstr ""
+"Thank you for introducing yourself. We are glad you came: someone from the "
+"parish will be in touch soon to welcome you and answer your questions."
+
+#: commemorations/newcomers.py:62 commemorations/service_requests.py:51
+#: commemorations/services.py:237
+msgid "С любовью о Христе,"
+msgstr "With love in Christ,"
+
+#: commemorations/newcomers.py:56 commemorations/service_requests.py:55
+#: commemorations/services.py:203
+#, python-format
+msgid "Здравствуйте, %(name)s!"
+msgstr "Dear %(name)s,"
+
+#: commemorations/newcomers.py:64
+#, python-format
+msgid "Добро пожаловать — %(parish)s"
+msgstr "Welcome — %(parish)s"
+
+#: commemorations/newcomers.py:98
+#: templates/newsletter/emails/confirmation_subject.txt:1
+msgid "Подтвердите подписку на новости прихода"
+msgstr "Please confirm your subscription to parish news"
+
+#: commemorations/newcomers.py:99
+#, python-format
+msgid "Чтобы подтвердить подписку, перейдите по ссылке: %(url)s"
+msgstr "To confirm your subscription, follow this link: %(url)s"
+
+#: commemorations/offerings.py:171
+msgid "Впишите имена, прежде чем жертвовать."
+msgstr "Please enter the names before giving."
+
+#: commemorations/offerings.py:174
+msgid ""
+"Не удалось загрузить поле для карты. Обновите страницу или подайте записку "
+"без пожертвования."
+msgstr ""
+"The card field could not be loaded. Reload the page or submit the note "
+"without a gift."
+
+#: commemorations/offerings.py:175
+msgid "Проверьте данные карты и попробуйте ещё раз."
+msgstr "Please check the card details and try again."
+
+#: commemorations/offerings.py:176
+msgid ""
+"Apple Pay не смог провести платёж. Попробуйте ещё раз или оплатите картой."
+msgstr "Apple Pay could not complete the payment. Try again or pay by card."
+
+#: commemorations/offerings.py:177
+msgid "Платёж не прошёл. Попробуйте ещё раз."
+msgstr "The payment did not go through. Please try again."
+
+#: commemorations/offerings.py:178
+msgid "Что-то пошло не так. Попробуйте ещё раз."
+msgstr "Something went wrong. Please try again."
+
+#: commemorations/offerings.py:179
+msgid "Проводим платёж…"
+msgstr "Processing the payment…"
+
+#: commemorations/offerings.py:180
+#, python-format
+msgid "Пожертвовать $%(amount)s"
+msgstr "Give $%(amount)s"
+
+#: commemorations/offerings.py:181
+msgid "Спасибо за пожертвование"
+msgstr "Thank you for your gift"
+
+#: commemorations/offerings.py:182
+msgid "Пожертвование получено. Спаси Господи!"
+msgstr "Your gift has been received. May God save you!"
+
+#: commemorations/offerings.py:258
+msgid "Неизвестное назначение пожертвования."
+msgstr "Unknown purpose of the gift."
+
+#: commemorations/offerings.py:170 commemorations/offerings.py:273
+#, python-format
+msgid "Сумма пожертвования — не меньше $%(min)s."
+msgstr "The gift must be at least $%(min)s."
+
+#: commemorations/offerings.py:278
+msgid "Эта записка подана не как сорокоуст."
+msgstr "This note was not submitted as a sorokoust."
+
+#: commemorations/offerings.py:266
+msgid "Онлайн это пожертвование пока не принимается."
+msgstr "This gift cannot be made online yet."
+
+#: commemorations/offerings.py:268
+#, python-format
+msgid "Пожертвование с твёрдой ценой: %(prices)s."
+msgstr "This gift has a fixed price: %(prices)s."
+
+#: commemorations/offerings.py:270
+#, python-format
+msgid "Пожертвование «%(title)s» — $%(amount)s."
+msgstr "The gift “%(title)s” is $%(amount)s."
+
+#: commemorations/service_requests.py:55 commemorations/services.py:204
+#: templates/newsletter/emails/confirmation.txt:1
+msgid "Здравствуйте!"
+msgstr "Hello,"
+
+#: commemorations/service_requests.py:71
+msgid "Мы получили вашу просьбу о требе"
+msgstr "We have received your service request"
+
+#: commemorations/service_requests.py:89
+msgid "день, который ещё уточнят"
+msgstr "a day still to be confirmed"
+
+#: commemorations/service_requests.py:102
+msgid "Ваша треба назначена"
+msgstr "Your service has been scheduled"
+
+#: commemorations/service_requests.py:64
+#, python-format
+msgid ""
+"Спасибо! Мы получили вашу просьбу: «%(service)s». Секретарь прихода свяжется "
+"с вами, чтобы согласовать день и время."
+msgstr ""
+"Thank you! We have received your request: “%(service)s”. The parish secretary"
+" will get in touch to agree the day and time."
+
+#: commemorations/service_requests.py:92
+#, python-format
+msgid "Треба «%(service)s» назначена: %(when)s."
+msgstr "The service “%(service)s” is scheduled for %(when)s."
+
+#: commemorations/service_requests.py:99
+msgid "Если это время вам не подходит, пожалуйста, сообщите в приход."
+msgstr "If this time does not suit you, please let the parish know."
+
+#: commemorations/service_requests.py:69
+#, python-format
+msgid "Если нужно срочно — позвоните: %(phone)s."
+msgstr "If it is urgent, please call: %(phone)s."
+
+#: commemorations/service_requests.py:86
+#, python-format
+msgid "%(date)s, в %(time)s"
+msgstr "%(date)s at %(time)s"
+
+#: commemorations/service_requests.py:96
+#, python-format
+msgid "Совершит её %(clergy)s."
+msgstr "It will be served by %(clergy)s."
+
+#: commemorations/services.py:208
+msgid "Ваша записка передана в алтарь"
+msgstr "Your note has been taken to the altar"
+
+#: commemorations/services.py:213
+msgid "Ваши имена помянуты на Божественной литургии"
+msgstr "Your names were commemorated at the Divine Liturgy"
+
+#: commemorations/services.py:217
+msgid ""
+"На проскомидии — приготовлении Святых Даров перед литургией — за каждое имя "
+"вынимается частица из просфоры, и ваши близкие поминаются у жертвенника."
+msgstr ""
+"At the proskomedia — the preparation of the Holy Gifts before the Liturgy — a"
+" particle is taken from the prosphora for each name, and your loved ones are "
+"commemorated at the altar of preparation."
+
+#: commemorations/services.py:235
+msgid "Да помянет их Господь Бог во Царствии Своем."
+msgstr "May the Lord God remember them in His Kingdom."
+
+#: commemorations/services.py:209
+#, python-format
+msgid ""
+"Имена, которые вы подали, переданы в алтарь (%(parish)s) и будут помянуты на "
+"Божественной литургии %(date)s."
+msgstr ""
+"The names you submitted have been taken to the altar (%(parish)s) and will be"
+" commemorated at the Divine Liturgy on %(date)s."
+
+#: commemorations/services.py:214
+#, python-format
+msgid "Имена, которые вы подали, помянуты в алтаре (%(parish)s)."
+msgstr ""
+"The names you submitted have been commemorated at the altar (%(parish)s)."
+
+#: commemorations/services.py:221
+msgid "О здравии:"
+msgstr "For the living:"
+
+#: commemorations/services.py:223
+msgid "О упокоении:"
+msgstr "For the departed:"
+
+#: commemorations/services.py:226
+#, python-format
+msgid ""
+"Это литургия %(done)d из %(total)d вашего сорокоуста; осталось %(left)d."
+msgstr ""
+"This is liturgy %(done)d of %(total)d of your sorokoust; %(left)d remain."
+
+#: commemorations/services.py:230
+#, python-format
+msgid ""
+"Этой литургией ваш сорокоуст завершается: имена помянуты на всех %(total)d "
+"литургиях."
+msgstr ""
+"With this liturgy your sorokoust is complete: the names have been "
+"commemorated at all %(total)d liturgies."
 
 # ── content: news, events, photo gallery, videos ──
 #: templates/news/_pager.html:2 templates/blog/list.html:47
@@ -2746,10 +3539,6 @@ msgstr "or"
 msgid "Кто прислал"
 msgstr "Sent by"
 
-#: templates/gallery/upload.html:56
-msgid "Как это устроено"
-msgstr "How it works"
-
 #: templates/gallery/upload.html:57
 msgid ""
 "Фотографии не появляются на сайте сразу: их сначала посмотрит кто-то из "
@@ -2775,10 +3564,6 @@ msgstr ""
 #: templates/gallery/upload_thanks.html:3
 msgid "Фотографии получены"
 msgstr "Photos received"
-
-#: templates/gallery/upload_thanks.html:11
-msgid "Спасибо!"
-msgstr "Thank you!"
 
 #: templates/gallery/upload_thanks.html:12
 msgid "Фотографии получены. Они появятся в галерее, как только их посмотрят."
@@ -2965,10 +3750,6 @@ msgstr "No more than %(n)d photos at a time."
 msgid "Страница была открыта слишком долго. Обновите её и отправьте снова."
 msgstr "The page was open for too long. Please reload it and send again."
 
-#: gallery/forms.py:251
-msgid "Не удалось проверить форму. Обновите страницу и попробуйте ещё раз."
-msgstr "The form could not be verified. Please reload the page and try again."
-
 #: gallery/forms.py:86
 #, python-format
 msgid "%(name)s: слишком большой файл — не больше %(mb)d МБ на снимок."
@@ -3108,10 +3889,6 @@ msgstr ""
 msgid "Отписаться от рассылки"
 msgstr "Unsubscribe"
 
-#: templates/newsletter/emails/confirmation.txt:1
-msgid "Здравствуйте!"
-msgstr "Hello!"
-
 #: templates/newsletter/emails/confirmation.txt:3
 #, python-format
 msgid ""
@@ -3128,14 +3905,6 @@ msgid ""
 msgstr ""
 "If you did not subscribe, there is nothing to do: without confirmation we "
 "will not send a single e-mail."
-
-#: templates/newsletter/emails/confirmation_subject.txt:1
-msgid "Подтвердите подписку на новости прихода"
-msgstr "Confirm your subscription to parish news"
-
-#: newsletter/forms.py:31
-msgid "Оставьте это поле пустым"
-msgstr "Leave this field empty"
 
 #: newsletter/forms.py:42
 msgid "Не удалось принять заявку."
@@ -3290,10 +4059,6 @@ msgstr "Page address"
 #: visits/models.py:31
 msgid "Заголовок"
 msgstr "Title"
-
-#: visits/models.py:32
-msgid "Язык"
-msgstr "Language"
 
 #: visits/models.py:33
 msgid "Код посетителя"
@@ -3564,3 +4329,432 @@ msgstr "A valid Expo push token is required."
 #: api/views.py
 msgid "Неверный адрес."
 msgstr "Invalid token."
+# ── council ──────────────────────────────────────────────────────────────────
+
+#: council/models.py:403
+msgid "Загружено — в очереди"
+msgstr "Uploaded — queued"
+
+#: council/models.py:404
+msgid "Обрабатывается"
+msgstr "Processing"
+
+#: council/models.py:405
+msgid "Готово"
+msgstr "Done"
+
+#: council/models.py:409
+msgid "Записано или загружено на сайте"
+msgstr "Recorded or uploaded on the site"
+
+#: council/models.py:410
+msgid "amanu (Mac)"
+msgstr "amanu (Mac)"
+
+#: templates/council/_sections.html
+msgid "Документы"
+msgstr "Documents"
+
+#: templates/council/council_documents.html
+msgid "Документы совета"
+msgstr "Council documents"
+
+#: templates/council/council_documents.html
+msgid "Вся бумажная часть совета: протоколы, отчёты и файлы заседаний, включая черновики и закрытое."
+msgstr "All of the council's paperwork: minutes, reports and meeting files, drafts and council-only papers included."
+
+#: templates/council/council_documents.html
+msgid "Протоколы, отчёты и файлы заседаний, которыми совет поделился с приходом."
+msgstr "Minutes, reports and meeting files the council has shared with the parish."
+
+#: templates/council/council_documents.html
+msgid "Файлы заседаний"
+msgstr "Meeting files"
+
+#: templates/council/council_documents.html
+msgid "Записи и фото остаются на странице своего заседания."
+msgstr "Recordings and photos stay on the page of their meeting."
+
+#: templates/council/council_home.html
+msgid "Приходской совет"
+msgstr "Parish council"
+
+#: templates/council/council_home.html
+msgid "%(n)s открытое поручение"
+msgid_plural "%(n)s открытых поручений"
+msgstr[0] "%(n)s open task"
+msgstr[1] "%(n)s open tasks"
+
+#: templates/council/council_home.html
+msgid "%(n)s просрочено"
+msgid_plural "%(n)s просрочено"
+msgstr[0] "%(n)s overdue"
+msgstr[1] "%(n)s overdue"
+
+#: templates/council/council_home.html
+msgid "Всё, что принадлежит совету: кто в нём, когда он собирается, что решил, что должен и что планирует."
+msgstr "Everything that belongs to the council: who is on it, when it meets, what it decided, what it owes and what it plans."
+
+#: templates/council/council_home.html
+msgid "Написать совету"
+msgstr "Write to the council"
+
+#: templates/council/council_home.html
+msgid "Все заседания"
+msgstr "All meetings"
+
+#: templates/council/council_home.html
+msgid "Следующее заседание не назначено."
+msgstr "No next meeting is scheduled."
+
+#: templates/council/council_home.html
+msgid "Открытые поручения совета"
+msgstr "Open council tasks"
+
+#: templates/council/council_home.html
+msgid "Все поручения"
+msgstr "All tasks"
+
+#: templates/council/council_home.html
+msgid "Поручить задачу"
+msgstr "Assign a task"
+
+#: templates/council/council_home.html
+msgid "Поручить"
+msgstr "Assign"
+
+#: templates/council/council_home.html
+msgid "Поручения служений живут на страницах служений; здесь только поручения совета."
+msgstr "Ministry tasks live on the ministries' pages; only council tasks are shown here."
+
+#: templates/council/council_home.html
+msgid "Все протоколы"
+msgstr "All minutes"
+
+#: templates/council/council_home.html
+msgid "Все отчёты"
+msgstr "All reports"
+
+#: templates/council/council_home.html
+msgid "Проекты и планы"
+msgstr "Projects and plans"
+
+#: templates/council/council_home.html
+msgid "%(n)s в работе"
+msgid_plural "%(n)s в работе"
+msgstr[0] "%(n)s in progress"
+msgstr[1] "%(n)s in progress"
+
+#: templates/council/council_home.html
+msgid "Добавить проект"
+msgstr "Add a project"
+
+#: templates/council/council_home.html
+msgid "Удалить проект?"
+msgstr "Delete this project?"
+
+#: templates/council/council_home.html
+msgid "удалить"
+msgstr "delete"
+
+#: templates/council/council_home.html
+msgid "Члены совета"
+msgstr "Council members"
+
+#: templates/council/council_home.html
+msgid "В группе совета пока никого нет."
+msgstr "There is nobody in the council group yet."
+
+#: templates/council/council_home.html
+msgid "Члены совета появляются здесь, когда их заявку одобряют как члена совета."
+msgstr "Council members appear here once their request is approved as a council member."
+
+#: templates/council/council_project_form.html
+msgid "Новый проект совета"
+msgstr "New council project"
+
+#: templates/council/council_project_form.html
+msgid "Проект или план всего совета — не отдельного служения."
+msgstr "A project or plan of the whole council, not of a single ministry."
+
+#: templates/council/dashboard.html
+msgid "Страница совета"
+msgstr "Council page"
+
+#: templates/council/dashboard.html
+msgid "Это воскресенье"
+msgstr "This Sunday"
+
+#: templates/council/dashboard.html
+msgid "В расписании на это воскресенье пока ничего нет."
+msgstr "Nothing is on the schedule for this Sunday yet."
+
+#: templates/council/dashboard.html
+msgid "Апостол"
+msgstr "Epistle"
+
+#: templates/council/dashboard.html
+msgid "Евангелие"
+msgstr "Gospel"
+
+#: templates/council/dashboard.html
+msgid "Текст Евангелия"
+msgstr "Gospel text"
+
+#: templates/council/dashboard.html
+msgid "Мысли к проповеди"
+msgstr "Thoughts for the homily"
+
+#: templates/council/dashboard.html
+msgid "Чтение"
+msgstr "Reading"
+
+#: templates/council/dashboard.html
+msgid "Идеи для проповеди"
+msgstr "Homily ideas"
+
+#: templates/council/dashboard.html
+msgid "Уточняющий вопрос"
+msgstr "Follow-up question"
+
+#: templates/council/dashboard.html
+msgid "Спросите ещё что-нибудь об этом чтении…"
+msgstr "Ask something else about this reading…"
+
+#: templates/council/dashboard.html
+msgid "Спросить"
+msgstr "Ask"
+
+#: templates/council/dashboard.html
+msgid "Краткое резюме"
+msgstr "Short summary"
+
+#: templates/council/dashboard.html
+msgid "Черновик для блога"
+msgstr "Blog draft"
+
+#: templates/council/dashboard.html
+msgid "Помощник выключен: на сервере не задан ANTHROPIC_API_KEY."
+msgstr "The assistant is off: ANTHROPIC_API_KEY is not set on the server."
+
+#: templates/council/dashboard.html
+msgid "Дни рождения на неделе"
+msgstr "This week's birthdays"
+
+#: templates/council/dashboard.html
+msgid "в воскресенье"
+msgstr "on Sunday"
+
+#: templates/council/dashboard.html
+msgid "На этой неделе дней рождения нет."
+msgstr "No birthdays this week."
+
+#: templates/council/dashboard.html
+msgid "Даты рождения приходят из ChMeetings вместе с профилями прихожан."
+msgstr "Birthdays come from ChMeetings with the parishioners' profiles."
+
+#: templates/council/dashboard.html
+msgid "Открыть"
+msgstr "Open"
+
+#: templates/council/dashboard.html
+msgid "%(n)s открытое поручение совета"
+msgid_plural "%(n)s открытых поручений совета"
+msgstr[0] "%(n)s open council task"
+msgstr[1] "%(n)s open council tasks"
+
+#: templates/council/dashboard.html
+msgid "%(n)s проект в работе"
+msgid_plural "%(n)s проектов в работе"
+msgstr[0] "%(n)s project in progress"
+msgstr[1] "%(n)s projects in progress"
+
+#: templates/council/dashboard.html
+msgid "Думаю…"
+msgstr "Thinking…"
+
+#: templates/council/dashboard.html
+msgid "Не получилось:"
+msgstr "That did not work:"
+
+#: templates/council/dashboard.html
+msgid "Сначала составьте краткое резюме."
+msgstr "Make a short summary first."
+
+#: templates/council/document_form.html
+msgid "Файл к заседанию"
+msgstr "File for the meeting"
+
+#: templates/council/mailing.html
+msgid "Получателей:"
+msgstr "Recipients:"
+
+#: templates/council/mailing.html
+msgid "Пишу…"
+msgstr "Writing…"
+
+#: templates/council/mailing.html
+msgid "Заменить текст письма?"
+msgstr "Replace the text of the letter?"
+
+#: templates/council/mailing.html
+msgid "Приложить документы прошлого заседания:"
+msgstr "Attach the previous meeting's documents:"
+
+#: templates/council/mailing.html
+msgid "Помощник ИИ"
+msgstr "AI assistant"
+
+#: templates/council/mailing.html
+msgid "О чём письмо (коротко)"
+msgstr "What the letter is about (briefly)"
+
+#: templates/council/mailing.html
+msgid "Например: пригласить всех на субботник в эту субботу в 10:00"
+msgstr "For example: invite everyone to the clean-up day this Saturday at 10:00"
+
+#: templates/council/mailing.html
+msgid "Написать письмо"
+msgstr "Write the letter"
+
+#: templates/council/mailing.html
+msgid "Улучшить мой текст"
+msgstr "Improve my text"
+
+#: templates/council/mailing.html
+msgid "Напоминание о заседании"
+msgstr "Meeting reminder"
+
+#: templates/council/mailing.html
+msgid "Соберёт письмо совету: когда и где, повестка, краткий пересказ прошлого протокола и его документы во вложении."
+msgstr "Builds a letter to the council: when and where, the agenda, a short recap of the last minutes, with that meeting's documents attached."
+
+#: templates/council/mailing.html
+msgid "Заседание"
+msgstr "Meeting"
+
+#: templates/council/mailing.html
+msgid "Собрать напоминание"
+msgstr "Build the reminder"
+
+#: templates/council/meeting_detail.html
+msgid "Приложить файл"
+msgstr "Attach a file"
+
+#: templates/council/meeting_detail.html
+msgid "Предыдущее заседание:"
+msgstr "Previous meeting:"
+
+#: templates/council/meeting_detail.html
+msgid "%(n)s финансовый документ"
+msgid_plural "%(n)s финансовых документов"
+msgstr[0] "%(n)s financial document"
+msgstr[1] "%(n)s financial documents"
+
+#: templates/council/meeting_detail.html
+msgid "Удалить файл?"
+msgstr "Delete this file?"
+
+#: templates/council/meeting_detail.html
+msgid "Сметы, презентации и фото прикладывают к заседанию кнопкой «Приложить файл»."
+msgstr "Estimates, presentations and photos are attached to the meeting with the \"Attach a file\" button."
+
+#: templates/council/meeting_detail.html
+msgid "Запись и черновик протокола"
+msgstr "Recording and draft minutes"
+
+#: templates/council/meeting_detail.html
+msgid "Начать запись"
+msgstr "Start recording"
+
+#: templates/council/meeting_detail.html
+msgid "Остановить"
+msgstr "Stop"
+
+#: templates/council/meeting_detail.html
+msgid "Положите ноутбук на стол и нажмите «Начать запись». После остановки запись расшифруется, и черновик протокола появится сам. Длинные заседания — не беда: большие записи сжимаются."
+msgstr "Put the laptop on the table and press \"Start recording\". When you stop, the recording is transcribed and the draft minutes appear on their own. Long meetings are fine: large recordings are compressed."
+
+#: templates/council/meeting_detail.html
+msgid "Или загрузите готовый аудиофайл"
+msgstr "Or upload an audio file"
+
+#: templates/council/meeting_detail.html
+msgid "Загрузить и составить черновик"
+msgstr "Upload and draft the minutes"
+
+#: templates/council/meeting_detail.html
+msgid "Записано и расшифровано на Mac в amanu"
+msgstr "Recorded and transcribed on a Mac in amanu"
+
+#: templates/council/meeting_detail.html
+msgid "расшифровка"
+msgstr "transcript"
+
+#: templates/council/meeting_detail.html
+msgid "сводка"
+msgstr "summary"
+
+#: templates/council/meeting_detail.html
+msgid "Черновики не опубликованы и видны только совету: проверьте, поправьте и опубликуйте."
+msgstr "Drafts are unpublished and visible to the council only: check them, correct them and publish."
+
+#: templates/council/meeting_detail.html
+msgid "Этот браузер не умеет записывать звук. Загрузите файл ниже."
+msgstr "This browser cannot record audio. Upload a file below."
+
+#: templates/council/meeting_detail.html
+msgid "Идёт запись…"
+msgstr "Recording…"
+
+#: templates/council/meeting_detail.html
+msgid "Нет доступа к микрофону."
+msgstr "No access to the microphone."
+
+#: templates/council/meeting_detail.html
+msgid "Запись больше 500 МБ — слишком длинная. Записывайте частями."
+msgstr "The recording is over 500 MB, too long. Record in parts."
+
+#: templates/council/meeting_detail.html
+msgid "Загружаю и расшифровываю… это может занять минуту, подождите."
+msgstr "Uploading and transcribing… this can take a minute, please wait."
+
+#: templates/council/meeting_detail.html
+msgid "Черновик готов"
+msgstr "The draft is ready"
+
+#: templates/council/meeting_detail.html
+msgid "открыть"
+msgstr "open"
+
+#: templates/council/meeting_detail.html
+msgid "Запись сохранена, но черновик не получился:"
+msgstr "The recording is saved, but the draft failed:"
+
+#: templates/council/meeting_detail.html
+msgid "(её можно обработать заново из админки)"
+msgstr "(it can be processed again from the admin)"
+
+#: templates/council/meeting_detail.html
+msgid "Запись загружена, но ответ не дождались. Она сохранена — черновик составит фоновая обработка или админка."
+msgstr "The recording was uploaded, but the answer did not come in time. It is saved: background processing or the admin will draft the minutes."
+
+#: templates/council/protocol_detail.html
+msgid "Текстом (.txt)"
+msgstr "As text (.txt)"
+
+#: templates/council/protocol_detail.html
+msgid "Печать"
+msgstr "Print"
+
+#: templates/council/protocol_detail.html
+msgid "Черновик составлен по записи заседания."
+msgstr "This draft was made from the meeting recording."
+
+#: templates/council/protocol_detail.html
+msgid "Полная расшифровка"
+msgstr "Full transcript"
+
+#: templates/council/protocol_detail.html
+msgid "Сводка amanu"
+msgstr "amanu summary"

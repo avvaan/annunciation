@@ -8,6 +8,14 @@
 {% endblock %}
 
 {% block portal_content %}
+<div class="ptoolbar">
+  <span class="seg">
+    <a href="{% url 'council:report_list' %}" aria-current="{% if not category %}true{% else %}false{% endif %}">{% trans "Все" %}</a>
+    {% for value, label in categories %}
+      <a href="?category={{ value }}" aria-current="{% if category == value %}true{% else %}false{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </span>
+</div>
 {% comment %}
 Отчёт — не строка списка: у него есть текст, который читают на месте.
 Поэтому здесь панель, а не .prow.

@@ -1,0 +1,61 @@
+{% extends "council/_portal_base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Документы совета" %} — {{ block.super }}{% endblock %}
+{% block portal_title %}{% trans "Документы совета" %}{% endblock %}
+{% block portal_lede %}
+  <p class="phead__lede">{% if is_council %}{% trans "Вся бумажная часть совета: протоколы, отчёты и файлы заседаний, включая черновики и закрытое." %}
+    {% else %}{% trans "Протоколы, отчёты и файлы заседаний, которыми совет поделился с приходом." %}{% endif %}</p>
+{% endblock %}
+
+{% block portal_content %}
+<section class="cn-lib">
+  <div class="psection__head"><h2>{% trans "Протоколы" %}</h2><span class="phead__count">{{ protocols|length }}</span></div>
+  <ul class="prows">
+    {% for p in protocols %}{% include "council/_protocol_row.html" %}{% empty %}
+      <li class="pempty"><strong>{% trans "Протоколов пока нет." %}</strong></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="cn-lib">
+  <div class="psection__head"><h2>{% trans "Отчёты" %}</h2><span class="phead__count">{{ reports|length }}</span></div>
+  <ul class="prows">
+    {% for r in reports %}
+      <li class="prow">
+        <span class="prow__lead">{% include "_icons.html" with icon="document" %}</span>
+        {% if r.file %}<a href="{% url 'council:report_download' pk=r.pk %}" class="prow__title">{{ r.title }}
+            <span class="prow__sub">{{ r.get_category_display }}{% if r.period %} · {{ r.period }}{% endif %}</span></a>
+        {% else %}<a href="{% url 'council:report_list' %}?category={{ r.category }}" class="prow__title">{{ r.title }}
+            <span class="prow__sub">{{ r.get_category_display }}{% if r.period %} · {{ r.period }}{% endif %}</span></a>{% endif %}
+        <span class="prow__meta">
+          {% if not r.is_published %}<span class="tag tag--draft">{% trans "черновик" %}</span>{% endif %}
+          {% if is_council and not r.council_only %}<span class="tag">{% trans "видит приход" %}</span>{% endif %}
+          <span class="prow__date">{{ r.created_at|date:"d.m.Y" }}</span>
+        </span>
+      </li>
+    {% empty %}
+      <li class="pempty"><strong>{% trans "Отчётов пока нет." %}</strong></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="cn-lib">
+  <div class="psection__head"><h2>{% trans "Файлы заседаний" %}</h2><span class="phead__count">{{ meeting_files|length }}</span></div>
+  <ul class="prows">
+    {% for d in meeting_files %}
+      <li class="prow">
+        <span class="prow__lead">{% include "_icons.html" with icon="document" %}</span>
+        <a href="{% url 'council:document_download' pk=d.pk %}" class="prow__title">{{ d.title }}
+          <span class="prow__sub">{{ d.get_category_display }} · {{ d.meeting.title }}</span></a>
+        <span class="prow__meta">
+          {% if is_council and not d.council_only %}<span class="tag">{% trans "видит приход" %}</span>{% endif %}
+          <span class="prow__date">{{ d.meeting.date|date:"d.m.Y" }}</span>
+        </span>
+      </li>
+    {% empty %}
+      <li class="pempty"><strong>{% trans "Файлов пока нет." %}</strong>
+        {% trans "Записи и фото остаются на странице своего заседания." %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "council/_form_page.html" %}
+{% load i18n %}
+{% block title %}{% trans "Файл к заседанию" %} — {{ block.super }}{% endblock %}
+{% block portal_title %}{% trans "Файл к заседанию" %}{% endblock %}
+{% block portal_lede %}<p class="phead__lede"><a href="{% url 'council:meeting_detail' pk=meeting.pk %}">{{ meeting.title }}</a> · {{ meeting.date|date:"j E Y" }}</p>{% endblock %}
+{% block save_label %}{% trans "Загрузить" %}{% endblock %}
+{% block cancel_url %}{% url 'council:meeting_detail' pk=meeting.pk %}{% endblock %}

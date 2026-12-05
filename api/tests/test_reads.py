@@ -42,8 +42,7 @@ class IndexTests(ApiTestCase):
         self.assertEqual(data["version"], 1)
         self.assertIn("today", data["endpoints"])
         self.assertIn("news", data["endpoints"])
-        # The site does not take treba requests yet.
-        self.assertNotIn("service-requests", data["endpoints"])
+        self.assertIn("service-requests", data["endpoints"])
 
 
 class TodayTests(ApiTestCase):
@@ -285,8 +284,3 @@ class ServiceTypeTests(ApiTestCase):
         self.assertEqual(types["baptism"]["title"], "Крещение")
         self.assertTrue(types["baptism"]["text"])
         self.assertTrue(types["panikhida"]["url"].endswith("/trebas/#panikhida"))
-
-    def test_no_request_types_while_the_site_takes_no_requests(self):
-        data = self.get("service_types").json()
-        self.assertFalse(data["requests_open"])
-        self.assertEqual(data["request_types"], [])

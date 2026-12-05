@@ -634,37 +634,52 @@ def _find(module_name, attr):
     return None
 
 
-def _save(form, lang):
-    """Save a site form's record, noting the language it came in, if the model keeps one."""
+def _save(form, lang, prepare=None):
+    """Save a site form's record as the site's view does: noting the language
+    it came in (when the model keeps one) and anything ``prepare`` sets."""
     obj = form.save(commit=False)
     if any(f.name == "language" for f in obj._meta.get_fields()):
         obj.language = lang
+    if prepare is not None:
+        prepare(obj)
     obj.save()
     form.save_m2m()
     return obj
 
 
 def _notify_commemoration(note, request):
-    """The parish learns about the note exactly as it does from the site's form."""
-    try:
-        from commemorations.services import notify_commemoration
-    except ImportError:
-        notify_commemoration = None
-    if notify_commemoration is not None:
-        notify_commemoration(note, source="app", request=request)
-        return
-    from commemorations.views import _notify_parish
+    """The office's letter, the same as for the site's form; the subject says
+    the note came from the app."""
+    from commemorations.services import notify_commemoration
 
-    _notify_parish(note)
+    notify_commemoration(note, source="из приложения", request=request)
+
+
+def _commemorations_helper(name):
+    """A helper from ``commemorations.dates`` (where the site's own view gets
+    it), or None if that area has moved it."""
+    try:
+        return getattr(importlib.import_module("commemorations.dates"), name, None)
+    except ImportError:
+        return None
+
+
+def _prepare_note(note):
+    """As the site's form does: a sorokoust is counted from the day it is
+    handed in, and the person is told its first and last Liturgy."""
+    span = _commemorations_helper("sorokoust_span")
+    if span is not None and note.kind == "sorokoust" and hasattr(note, "first_service_date"):
+        note.first_service_date, note.last_service_date = span()
 
 
 def _next_liturgy():
-    try:
-        from commemorations.views import _next_liturgy as find
-    except ImportError:
-        return None
-    day = find()
+    find = _commemorations_helper("next_liturgy_day")
+    day = find() if find is not None else None
     return day.date.isoformat() if day else None
+
+
+def _iso(value):
+    return value.isoformat() if value else None
 
 
 @csrf_exempt
@@ -693,7 +708,7 @@ def commemorations(request):
         })
         if not form.is_valid():
             return _error(_("Проверьте, пожалуйста, форму."), errors=_form_errors(form))
-        note = _save(form, lang)
+        note = _save(form, lang, prepare=_prepare_note)
         try:
             _notify_commemoration(note, request)
         except Exception as exc:                  # the names are saved either way
@@ -702,16 +717,24 @@ def commemorations(request):
             next_liturgy = _next_liturgy()
         except Exception:
             next_liturgy = None
-    return _ok({"ok": True, "id": note.pk, "next_liturgy": next_liturgy}, max_age=0)
+    return _ok({
+        "ok": True,
+        "id": note.pk,
+        "kind": note.kind,
+        "next_liturgy": next_liturgy,
+        # A sorokoust's first and last Liturgy; null for a single Liturgy.
+        "first_service_date": _iso(getattr(note, "first_service_date", None)),
+        "last_service_date": _iso(getattr(note, "last_service_date", None)),
+    }, max_age=0)
 
 
 def _service_request_tools():
     """The site's treba-request form and its notifier, or None.
 
-    The commemorations area adds treba requests to ``commemorations`` (or to
-    an app labelled ``requests``): ``ServiceRequestForm`` in its ``forms`` and
+    Treba requests live in ``commemorations`` (an app labelled ``requests``
+    is looked at too): ``ServiceRequestForm`` in its ``forms`` and
     ``notify_new_request(service_request, request)`` in its
-    ``service_requests``. Until then the endpoint answers 404.
+    ``service_requests``. Without them the endpoint answers 404.
     """
     for label in ("commemorations", "requests"):
         config = apps.app_configs.get(label)

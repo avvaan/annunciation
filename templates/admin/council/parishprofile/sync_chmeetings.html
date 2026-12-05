@@ -1,0 +1,113 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Начало</a>
+  &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+  &rsaquo; <a href="{% url 'admin:council_parishprofile_changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+  &rsaquo; Синхронизация с ChMeetings
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <div class="module aligned">
+    <h2>Синхронизация контактов с ChMeetings</h2>
+    <p style="max-width: 60em;">
+      Список людей забирается из ChMeetings через Developer API и сравнивается с
+      контактами сайта. Новые люди создаются с доступом <strong>прихожанина</strong>
+      (так до них доходят рассылки), у существующих можно обновить изменившиеся
+      данные (адрес, телефон…). Пока вы не подтвердите ниже, ничего не записывается.
+      Пустое поле в ChMeetings никогда не стирает то, что уже есть на сайте.
+    </p>
+    {% if not configured %}
+      <p class="errornote">
+        ChMeetings пока не подключён. Задайте <code>CHMEETINGS_API_KEY</code> в окружении
+        сервера (ChMeetings &rarr; Integrations &rarr; Developer API) и обновите страницу.
+      </p>
+    {% else %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="fetch" value="1">
+        <div class="submit-row">
+          <input type="submit" value="Загрузить из ChMeetings" class="default">
+          <a href="{% url 'admin:council_parishprofile_changelist' %}" class="button cancel-link">Отмена</a>
+        </div>
+      </form>
+    {% endif %}
+  </div>
+
+  {% if preview %}
+    <div class="module" style="margin-top: 24px;">
+      <h2>Проверка</h2>
+      <p>
+        Получено из ChMeetings: <strong>{{ fetched }}</strong>.
+        Новых — <strong>{{ preview.new_people|length }}</strong>,
+        изменённых — <strong>{{ preview.changed|length }}</strong>,
+        без изменений — {{ preview.unchanged }}, пустых — {{ preview.blank }}.
+      </p>
+      {% if preview.new_people %}
+        <h3>Новые контакты ({{ preview.new_people|length }})</h3>
+        <table>
+          <thead><tr><th>Person Id</th><th>Имя</th><th>E-mail</th><th>Мобильный</th><th>Город</th></tr></thead>
+          <tbody>
+            {% for person in preview.new_people %}
+              <tr>
+                <td>{{ person.person_id|default:"—" }}</td>
+                <td>{{ person.first_name }} {{ person.last_name }}</td>
+                <td>{{ person.email|default:"—" }}</td>
+                <td>{{ person.profile.mobile_phone|default:"—" }}</td>
+                <td>{{ person.profile.city|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+      {% if preview.changed %}
+        <h3 style="margin-top: 20px;">Изменения у существующих ({{ preview.changed|length }})</h3>
+        <table>
+          <thead><tr><th>Имя / e-mail</th><th>Изменения</th></tr></thead>
+          <tbody>
+            {% for item in preview.changed %}
+              <tr>
+                <td>{{ item.candidate.first_name }} {{ item.candidate.last_name }}<br>
+                  <small>{{ item.candidate.email|default:"—" }}</small></td>
+                <td>
+                  {% for change in item.changes %}
+                    <div><strong>{{ change.label }}:</strong>
+                      <span style="color:#a00;">{{ change.old|default:"(пусто)" }}</span> &rarr;
+                      <span style="color:#080;">{{ change.new|default:"(пусто)" }}</span></div>
+                  {% endfor %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+      {% if preview.new_people or preview.changed %}
+        <form method="post" style="margin-top: 16px;">
+          {% csrf_token %}
+          <input type="hidden" name="confirm" value="1">
+          {% if preview.changed %}
+            <p><label><input type="checkbox" name="update_changed" value="1" checked>
+              Обновить и изменившиеся контакты ({{ preview.changed|length }})</label></p>
+          {% endif %}
+          {% if preview.new_people %}
+            <fieldset class="module aligned">
+              <div class="form-row"><div>
+                {{ password_form.password.label_tag }} {{ password_form.password }}
+                <div class="help">{{ password_form.password.help_text }}</div>
+              </div></div>
+            </fieldset>
+          {% endif %}
+          <div class="submit-row">
+            <input type="submit" value="Применить" class="default">
+            <a href="{% url 'admin:council_parishprofile_sync_chmeetings' %}" class="button cancel-link">Начать заново</a>
+          </div>
+        </form>
+      {% else %}
+        <p>Всё уже совпадает — делать нечего.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

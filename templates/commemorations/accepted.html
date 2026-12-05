@@ -2,6 +2,7 @@
 {% load i18n %}
 {% block title %}{% trans "Записка принята" %} — {{ block.super }}{% endblock %}
 {% block body_class %}has-page-head{% endblock %}
+{% block extra_head %}{% include "commemorations/_scripts.html" %}{% endblock %}
 {% block content %}
 
 {% comment %}
@@ -24,7 +25,12 @@
   </div>
 </section>
 
-<section class="band">
+{% comment %}
+data-commemoration-received: имена у канцелярии — скрипт стирает черновик
+формы записки (sessionStorage), чтобы следующая записка начиналась с
+чистого листа.
+{% endcomment %}
+<section class="band" data-commemoration-received>
   <div class="shell">
     <div class="accepted">
       {% if note.living_list %}
@@ -49,6 +55,28 @@
       <p class="accepted__kind">
         {% blocktrans with n=note.total_liturgies %}Сорокоуст: имена читают на {{ n }} литургиях подряд. Подавать записку заново не нужно.{% endblocktrans %}
       </p>
+      {% if note.first_service_date and note.last_service_date %}
+        <p class="accepted__span">
+          {% blocktrans with first=note.first_service_date|date:"j E Y" last=note.last_service_date|date:"j E Y" %}С {{ first }} примерно по {{ last }}.{% endblocktrans %}
+        </p>
+      {% endif %}
+    {% endif %}
+
+    {% if note_offerings %}
+      <ul class="accepted__offerings">
+        {% for item in note_offerings %}
+          <li>{% blocktrans with what=item.label amount=item.amount|floatformat:"-2" %}Пожертвование получено: {{ what }} — ${{ amount }}. Спаси Господи!{% endblocktrans %}</li>
+        {% endfor %}
+      </ul>
+    {% elif offering %}
+      <div class="accepted__offering">
+        {% csrf_token %}
+        {% include "commemorations/_offering.html" with attached=True %}
+      </div>
+    {% endif %}
+
+    {% if note.email %}
+      <p class="meta">{% trans "Когда имена передадут в алтарь, мы напишем вам на почту." %}</p>
     {% endif %}
 
     <div class="ornament" role="presentation"></div>

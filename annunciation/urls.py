@@ -24,6 +24,8 @@ urlpatterns = [
     # one path each, no /en/ twin. Ahead of the i18n pages below.
     path("blog/api/", include("blog.api_urls")),
     path("newsletter/api/", include("newsletter.api_urls")),
+    # Council machine endpoints (amanu ingest, documents API): no language prefix.
+    path("council/", include("council.api_urls")),
     # ── chat ── the chat widget's two endpoints: one URL for both languages
     # (the widget sends the page language), so outside i18n_patterns.
     path("chat/", include("chat.urls")),
@@ -53,6 +55,9 @@ urlpatterns += i18n_patterns(
     path("blog/", include("blog.urls")),
     path("sermons/", include("blog.sermon_urls")),
     path("commemorations/", include("commemorations.urls")),
+    # Заявки на требы (/trebas/request/) и карточка гостя (/welcome/) —
+    # приложение commemorations, своё пространство имён "requests".
+    path("", include("commemorations.urls_requests")),
     path("ministries/", include("ministries.urls")),
     path("council/", include("council.urls")),
     # ── content ──

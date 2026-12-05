@@ -1,0 +1,14 @@
+{% load i18n %}
+{% comment %}
+Ошибки формы, которые не видны рядом с полем. Защита от ботов живёт на
+скрытых полях (ts, website): если их ошибки не показать, отклонённая
+отправка молча вернёт ту же страницу, и человек решит, что кнопка не
+работает (так было у донора на странице треб).
+{% endcomment %}
+{% if form.non_field_errors or form.ts.errors or form.website.errors %}
+  <div class="form-alert" role="alert">
+    {{ form.non_field_errors }}
+    {{ form.ts.errors }}
+    {{ form.website.errors }}
+  </div>
+{% endif %}
