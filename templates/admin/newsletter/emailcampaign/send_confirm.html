@@ -1,0 +1,40 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Начало</a>
+  &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+  &rsaquo; <a href="{% url 'admin:newsletter_emailcampaign_changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+  &rsaquo; <a href="{% url 'admin:newsletter_emailcampaign_change' campaign.pk %}">{{ campaign.title }}</a>
+  &rsaquo; Отправка
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main" style="max-width:44rem;">
+  <table style="width:100%;margin-bottom:1.5em;">
+    <tr><th scope="row" style="width:10em;">Рассылка</th><td>{{ campaign.title }}</td></tr>
+    <tr><th scope="row">Тема письма</th><td>{{ campaign.subject }}</td></tr>
+    {% if campaign.preheader %}<tr><th scope="row">Анонс</th><td>{{ campaign.preheader }}</td></tr>{% endif %}
+    <tr><th scope="row">Получатели</th><td><strong id="recipient-count" style="font-size:1.3em;">{{ active_count }}</strong> подтверждённых подписчиков</td></tr>
+    {% if already_processed %}<tr><th scope="row">Уже отправлено</th><td>{{ already_processed }} — им письмо повторно не уйдёт</td></tr>{% endif %}
+  </table>
+
+  {% if active_count == 0 %}
+    <ul class="messagelist"><li class="error">Подтверждённых подписчиков нет — письмо некому отправить.</li></ul>
+  {% else %}
+    <ul class="messagelist"><li class="warning">Письма уйдут сразу, {{ active_count }} шт. Отменить отправку будет нельзя. Сначала стоит отправить себе тестовое письмо.</li></ul>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="submit-row">
+      <input type="submit" class="default" value="Отправить сейчас"{% if active_count == 0 %} disabled{% endif %}
+             onclick="this.form.submit();this.disabled=true;this.value='Отправляется…';return false;">
+      <a href="{% url 'admin:newsletter_emailcampaign_test' campaign.pk %}" class="button">Тестовое письмо</a>
+      <a href="{% url 'admin:newsletter_emailcampaign_preview' campaign.pk %}" target="_blank" rel="noopener" class="button">Предпросмотр</a>
+      <a href="{% url 'admin:newsletter_emailcampaign_change' campaign.pk %}" class="closelink">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

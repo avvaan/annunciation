@@ -20,6 +20,10 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("ckeditor5/", include("django_ckeditor_5.urls")),
     path("i18n/", include("django.conf.urls.i18n")),
+    # Machine endpoints of the blog and the newsletter (bearer token, JSON):
+    # one path each, no /en/ twin. Ahead of the i18n pages below.
+    path("blog/api/", include("blog.api_urls")),
+    path("newsletter/api/", include("newsletter.api_urls")),
     # Council machine endpoints (amanu ingest, documents API): no language prefix.
     path("council/", include("council.api_urls")),
     # Uploaded public files (clergy photos, publication PDFs, gallery
@@ -43,8 +47,18 @@ urlpatterns += i18n_patterns(
     path("russian-school/", include("school.urls")),
     path("history/", include("history.urls")),
     path("newsletter/", include("newsletter.urls")),
+    path("blog/", include("blog.urls")),
+    path("sermons/", include("blog.sermon_urls")),
     path("commemorations/", include("commemorations.urls")),
+    # Заявки на требы (/trebas/request/) и карточка гостя (/welcome/) —
+    # приложение commemorations, своё пространство имён "requests".
+    path("", include("commemorations.urls_requests")),
     path("ministries/", include("ministries.urls")),
     path("council/", include("council.urls")),
+    # ── content ──
+    path("news/", include("news.urls")),
+    path("events/", include("events.urls")),
+    path("gallery/", include("gallery.urls")),
+    path("videos/", include("gallery.video_urls")),
     prefix_default_language=False,
 )

@@ -1,0 +1,1056 @@
+/* ==========================================================================
+   Приход Благовещения — the admin, in the parish's own colours
+
+   Ported from St Nina's static/css/admin.css (its "icon panel"), re-drawn in
+   this site's palette (DESIGN.md, static/css/base.css): the deep-blue band of
+   the public site across the top, ruled underneath with the lighter blue;
+   cream and white grounds; one blue family and no second colour; hairlines,
+   not shadows. Lora carries the headings and the numerals, Inter everything
+   that is read and filled in — the same pair as the public site, both with
+   Cyrillic, self-hosted, no CDN.
+
+   WHY THE STOCK ADMIN. Every admin page an app adds is written in the stock
+   admin's own markup (`module aligned`, `submit-row`, `object-tools`), so
+   dressing Django's own admin dresses them all, with no theme package.
+
+   HOW IT IS LOADED. templates/admin/base_site.html links this file inside
+   {% block extrastyle %}, which Django renders AFTER base.css,
+   dark_mode.css and nav_sidebar.css and BEFORE the per-page sheets
+   (forms.css, changelists.css, dashboard.css). Two consequences are
+   load-bearing:
+
+     · Every structural rule here starts with `body` (or an id) so it still
+       wins against a later sheet at equal specificity. The cascade is used,
+       not fought.
+     · The block that maps the palette onto Django's admin variables is
+       written `html:root` rather than `:root`. Django declares its light
+       values under `html[data-theme="light"], :root` and its dark ones under
+       `html[data-theme="dark"]` — both (0,1,1). `html:root` is (0,1,1) too
+       and, loading later, wins; a plain `:root` would lose to both and bring
+       Django's teal admin back at the theme toggle.
+
+   THE THREE THEME STATES. Django 5.2's toggle stamps data-theme="auto",
+   "light" or "dark" on <html>. "auto" follows the OS through a media query.
+   So the palette below is declared three times — light (`:root`), dark by
+   the OS unless the toggle says light (`:root:not([data-theme="light"])`
+   inside the media query), and dark by the toggle — and a test holds every
+   --an-* colour to all three blocks. Light-by-toggle on a dark machine
+   needs no block of its own: the OS block excludes it, so `:root` stands.
+
+   CONTRAST. Every pairing was measured on rendered pages (the first page, a
+   list, a change form, the login), in both themes, from computed styles —
+   see the commit that added this file. The traps St Nina recorded are
+   handled where they bite: the nav sidebar's app groups are `.module`s too
+   (§3), base.css pins the dashboard to 600px (§7), the Add tool's icon
+   padding (§5), and the square marker base.css puts on every `ul li` (§7).
+   ========================================================================== */
+
+/* ── fonts — the public site's own files (static/fonts) ───────────────────
+   Relative URLs, so ManifestStaticFilesStorage rewrites them to the hashed
+   names on collectstatic. Only the faces the admin uses. */
+@font-face {
+  font-family: "Lora"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url("../fonts/lora-600-normal-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Lora"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url("../fonts/lora-600-normal-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122;
+}
+@font-face {
+  font-family: "Lora"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url("../fonts/lora-700-normal-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Lora"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url("../fonts/lora-700-normal-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122;
+}
+@font-face {
+  font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("../fonts/inter-400-normal-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("../fonts/inter-400-normal-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122;
+}
+@font-face {
+  font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url("../fonts/inter-600-normal-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url("../fonts/inter-600-normal-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122;
+}
+@font-face {
+  font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url("../fonts/inter-700-normal-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url("../fonts/inter-700-normal-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122;
+}
+
+/* ── the palette — light ────────────────────────────────────────────────
+   Literals, so the sheet is correct on its own (the admin does not load
+   base.css); a test holds the shared ones equal to base.css's tokens. */
+:root {
+  --an-board:        #eef4fa;  /* --paper: the cream ground of the page      */
+  --an-panel:        #ffffff;  /* --surface: modules, forms, the chart       */
+  --an-well:         #e3edf7;  /* --paper-deep: table heads, submit row      */
+  --an-tint:         #e6f0f9;  /* --accent-tint: hover and selected rows     */
+  --an-stripe:       #f5f9fc;  /* every other table row: a breath, not a band */
+  --an-band:         #15375f;  /* --deep: the masthead                       */
+  --an-band-2:       #1d4470;  /* --deep-2: captions, the Save button        */
+  --an-mid:          #3573a6;  /* --mid: ordinary buttons, Add               */
+  --an-rule:         #5b8fc0;  /* --accent: NON-TEXT ONLY — rules, borders   */
+  --an-link:         #2a6f9e;  /* --accent-deep: links on light              */
+  --an-link-hover:   #1d4470;
+  --an-on-band:      #ffffff;
+  --an-on-band-2:    #b9c9dc;  /* --ink-on-deep-2: quiet text on the band    */
+  --an-on-band-accent: #8fb6dd; /* --accent-on-deep: the eyebrow on the band */
+  --an-ink:          #333333;  /* a step darker than the site's #444: dense  */
+  --an-ink-loud:     #15375f;  /*   working text, read for hours             */
+  --an-quiet:        #5c6670;  /* 5.9:1 on white, 5.3:1 on the board         */
+  --an-hairline:     #cfe0ef;  /* --line                                     */
+  --an-edge:         #b4cbe0;  /* module and table borders                   */
+  --an-field-edge:   #7c93ab;  /* input borders: 3:1 against white (1.4.11)  */
+  --an-field:        #ffffff;
+  --an-danger:       #a32a2a;  /* deleting is not a blue act                 */
+  --an-danger-hover: #861f1f;
+  --an-error:        #b42020;
+  --an-ok-bg:        #e3f1e6;
+  --an-warn-bg:      #fbf0d6;
+  --an-err-bg:       #fbe9e8;
+  --an-focus:        #3d8bff;  /* --focus: the focus ring only               */
+  /* The chart: a day's visitors, and today (still counting). One blue at two
+     lightnesses, run through the dataviz validator (scripts/validate_palette)
+     against the chart's own ground: band, chroma, CVD ΔE 18.0 (deutan),
+     normal-vision ΔE 17.9, both ≥ 3:1 on white. Lighter means "not finished
+     yet", and it is told apart by lightness, which every colour-vision
+     deficiency keeps. */
+  --an-chart-bar:    #1b558a;
+  --an-chart-today:  #4f8bc2;
+}
+
+/* ── the palette — dark (the OS setting, unless the toggle says light) ── */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --an-board:        #0b131d;
+    --an-panel:        #111d2b;
+    --an-well:         #18283a;
+    --an-tint:         #1b3048;
+    --an-stripe:       #142233;
+    --an-band:         #15375f;
+    --an-band-2:       #1d4470;
+    --an-mid:          #3573a6;
+    --an-rule:         #5b8fc0;
+    --an-link:         #8fb6dd;
+    --an-link-hover:   #b9d3ee;
+    --an-on-band:      #ffffff;
+    --an-on-band-2:    #b9c9dc;
+    --an-on-band-accent: #8fb6dd;
+    --an-ink:          #e3eaf2;
+    --an-ink-loud:     #ffffff;
+    --an-quiet:        #a9bbcf;
+    --an-hairline:     #22344a;
+    --an-edge:         #2d4560;
+    --an-field-edge:   #6684a3;
+    --an-field:        #0d1825;
+    --an-danger:       #b3393c;
+    --an-danger-hover: #c94a4d;
+    --an-error:        #f08a8a;
+    --an-ok-bg:        #13321f;
+    --an-warn-bg:      #3a2e0b;
+    --an-err-bg:       #3d1616;
+    --an-focus:        #6aa8ff;
+    --an-chart-bar:    #2c6fae;
+    --an-chart-today:  #62a2de;
+  }
+}
+
+/* ── the palette — dark, chosen at the toggle ────────────────────────── */
+html[data-theme="dark"] {
+  --an-board:        #0b131d;
+  --an-panel:        #111d2b;
+  --an-well:         #18283a;
+  --an-tint:         #1b3048;
+  --an-stripe:       #142233;
+  --an-band:         #15375f;
+  --an-band-2:       #1d4470;
+  --an-mid:          #3573a6;
+  --an-rule:         #5b8fc0;
+  --an-link:         #8fb6dd;
+  --an-link-hover:   #b9d3ee;
+  --an-on-band:      #ffffff;
+  --an-on-band-2:    #b9c9dc;
+  --an-on-band-accent: #8fb6dd;
+  --an-ink:          #e3eaf2;
+  --an-ink-loud:     #ffffff;
+  --an-quiet:        #a9bbcf;
+  --an-hairline:     #22344a;
+  --an-edge:         #2d4560;
+  --an-field-edge:   #6684a3;
+  --an-field:        #0d1825;
+  --an-danger:       #b3393c;
+  --an-danger-hover: #c94a4d;
+  --an-error:        #f08a8a;
+  --an-ok-bg:        #13321f;
+  --an-warn-bg:      #3a2e0b;
+  --an-err-bg:       #3d1616;
+  --an-focus:        #6aa8ff;
+  --an-chart-bar:    #2c6fae;
+  --an-chart-today:  #62a2de;
+}
+
+/* ── the mapping onto Django's own admin variables ──────────────────────
+   One copy, written in var() references, so a palette edit above reaches
+   every theme. `html:root` and not `:root`: see the header note.        */
+html:root {
+  --primary:                 var(--an-mid);
+  --secondary:               var(--an-band-2);
+  --accent:                  var(--an-tint);     /* the calendar's caption */
+  --primary-fg:              #ffffff;
+
+  --body-fg:                 var(--an-ink);
+  --body-bg:                 var(--an-panel);
+  --body-quiet-color:        var(--an-quiet);
+  --body-medium-color:       var(--an-ink);
+  --body-loud-color:         var(--an-ink-loud);
+
+  --header-color:            var(--an-on-band-2);
+  --header-branding-color:   var(--an-on-band);
+  --header-bg:               var(--an-band);
+  --header-link-color:       var(--an-on-band);
+
+  --breadcrumbs-fg:          var(--an-quiet);
+  --breadcrumbs-link-fg:     var(--an-link);
+  --breadcrumbs-bg:          var(--an-panel);
+
+  --link-fg:                 var(--an-link);
+  --link-hover-color:        var(--an-link-hover);
+  --link-selected-fg:        var(--an-ink-loud);
+
+  --hairline-color:          var(--an-hairline);
+  --border-color:            var(--an-field-edge);
+
+  --error-fg:                var(--an-error);
+
+  --message-success-bg:      var(--an-ok-bg);
+  --message-warning-bg:      var(--an-warn-bg);
+  --message-error-bg:        var(--an-err-bg);
+
+  --darkened-bg:             var(--an-well);
+  --selected-bg:             var(--an-tint);
+  --selected-row:            var(--an-tint);
+
+  --button-fg:               #ffffff;
+  --button-bg:               var(--an-mid);
+  --button-hover-bg:         var(--an-band-2);
+  --default-button-bg:       var(--an-band-2);
+  --default-button-hover-bg: var(--an-band);
+  --close-button-bg:         #5c6670;
+  --close-button-hover-bg:   #3d454d;
+  --delete-button-bg:        var(--an-danger);
+  --delete-button-hover-bg:  var(--an-danger-hover);
+
+  --object-tools-fg:         #ffffff;
+  --object-tools-bg:         var(--an-mid);
+  --object-tools-hover-bg:   var(--an-band-2);
+
+  --font-family-primary: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --an-display: "Lora", Georgia, "Times New Roman", serif;
+}
+
+/* ══ 1. the ground, and the modules on it ═══════════════════════════════ */
+
+body {
+  background: var(--an-board);
+  color: var(--an-ink);
+  font-size: 0.9375rem;        /* Django ships .875rem; the readers skew older */
+  line-height: 1.5;
+}
+body #content { background: transparent; }
+
+/* Flat and ruled, the shape language of the public site: a hairline frame,
+   no shadow, no rounding on the working surfaces. */
+body .module,
+body #changelist-filter,
+body .inline-group {
+  border: 1px solid var(--an-edge);
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--an-panel);
+}
+/* the recent-actions column: Django lays a darkened strip behind it, which
+   showed as a band of well colour below the module */
+body #content-related { background: transparent; }
+body #content-related .module { background: var(--an-panel); }
+
+body li, body dt, body dd { font-size: 0.875rem; line-height: 1.4rem; }
+
+body h1, body h2, body #content h1 { font-family: var(--an-display); }
+
+body #content > h1 {
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--an-ink-loud);
+  padding-bottom: 10px;
+  margin: 4px 0 18px;
+  /* the 54×2 divider under every section heading of the public site */
+  background: linear-gradient(var(--an-rule), var(--an-rule)) left bottom / 54px 2px no-repeat;
+}
+body #content > h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--an-ink);
+}
+
+/* The caption is the band, small: navy with white type. Inter, not Lora —
+   a caption is a label, and the public site puts its labels in Inter. */
+body .module h2,
+body .module caption,
+body .inline-group h2,
+body fieldset.module > h2,
+body #content-related .module h2 {
+  background: var(--an-band-2);
+  color: var(--an-on-band);
+  font-family: var(--font-family-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 9px 12px;
+  border-radius: 0;
+}
+body .module h2 a, body .module caption a,
+body .module h2 a:link, body .module caption a:link,
+body .module h2 a:visited, body .module caption a:visited { color: var(--an-on-band); }
+body .module h2 a:hover, body .module caption a:hover { color: var(--an-on-band-accent); }
+body #content-related .module h3 {
+  color: var(--an-quiet);
+  font-size: 0.8125rem;
+  padding: 12px 14px 0;
+}
+
+body a:link, body a:visited { color: var(--an-link); }
+body a:focus, body a:hover { color: var(--an-link-hover); }
+
+/* One visible focus ring everywhere, the public site's own. */
+body a:focus-visible, body button:focus-visible, body input:focus-visible,
+body select:focus-visible, body textarea:focus-visible, body summary:focus-visible,
+body [tabindex]:focus-visible {
+  outline: 3px solid var(--an-focus);
+  outline-offset: 2px;
+}
+
+/* ══ 2. the masthead ════════════════════════════════════════════════════
+   The devotional band of the public site, ruled underneath with the 3px
+   lighter blue. */
+
+body #header {
+  padding: 12px 40px;
+  background: var(--an-band);
+  border-bottom: 3px solid var(--an-rule);
+  color: var(--an-on-band-2);
+}
+body #site-name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  font-family: var(--an-display);
+  font-weight: 600;
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+body #site-name a:link, body #site-name a:visited {
+  color: var(--an-on-band);
+  text-decoration: none;
+}
+body #site-name a:hover, body #site-name a:focus { color: var(--an-on-band); text-decoration: underline; }
+body #site-name .an-admin-sub {
+  font-family: var(--font-family-primary);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--an-on-band-accent);
+}
+
+body #user-tools {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--an-on-band-2);
+  letter-spacing: normal;
+  text-transform: none;
+}
+body #user-tools strong { color: var(--an-on-band); }
+body #header a:link, body #header a:visited, body #logout-form button {
+  color: var(--an-on-band);
+  border-bottom: 1px solid var(--an-rule);
+  text-decoration: none;
+}
+body #header a:hover, body #header a:focus,
+body #logout-form button:hover, body #logout-form button:focus {
+  color: var(--an-on-band);
+  border-bottom-color: var(--an-on-band);
+}
+body #site-name a:link, body #site-name a:visited { border-bottom: 0; }
+body #logout-form button { font-size: 0.8125rem; padding: 0; text-transform: none; letter-spacing: normal; font-weight: 400; }
+body .theme-toggle svg.theme-icon-when-auto,
+body .theme-toggle svg.theme-icon-when-dark,
+body .theme-toggle svg.theme-icon-when-light {
+  fill: var(--an-on-band);
+  color: var(--an-band);
+}
+
+/* RU / EN — the site's own language switch (base_site.html). */
+body .an-lang { display: inline-flex; gap: 2px; margin-inline-start: 8px; vertical-align: middle; }
+body .an-lang button {
+  min-width: 2.2rem;
+  min-height: 1.6rem;
+  padding: 1px 6px;
+  border: 1px solid var(--an-rule);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--an-on-band);
+  font-family: var(--font-family-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+body .an-lang button[aria-current] { background: var(--an-on-band); color: var(--an-band); border-color: var(--an-on-band); }
+body .an-lang button:hover { border-color: var(--an-on-band); }
+
+/* The trail: a white strip closed by a hairline, under the band. */
+body div.breadcrumbs {
+  background: var(--an-panel);
+  color: var(--an-quiet);
+  padding: 10px 40px;
+  font-size: 0.8125rem;
+  border-bottom: 1px solid var(--an-hairline);
+}
+body div.breadcrumbs a:link, body div.breadcrumbs a:visited { color: var(--an-link); }
+body div.breadcrumbs a:focus, body div.breadcrumbs a:hover { color: var(--an-link-hover); }
+
+/* ══ 3. the app column ══════════════════════════════════════════════════
+   Every app group in the nav sidebar is a `.module` with a caption — so the
+   module and caption rules above reach it. That is wanted for the caption
+   (the navy band reads as a section head here too), but the module's frame
+   is not: the column has its own rule on the right. St Nina's trap was the
+   reverse case — the module ground painted the column and its links went
+   invisible (1.3:1); here every colour inside the column is stated outright
+   and measured. */
+
+body #nav-sidebar {
+  background: var(--an-panel);
+  border-right: 1px solid var(--an-edge);
+}
+body #nav-sidebar .module {
+  border: 0;
+  background: transparent;
+  margin-bottom: 0;
+}
+body #nav-sidebar .module th,
+body #nav-sidebar .module td,
+body #nav-sidebar tr {
+  background: transparent;
+  border-color: var(--an-hairline);
+}
+body #nav-sidebar caption { padding: 8px 12px; }
+body #nav-sidebar a:link, body #nav-sidebar a:visited { color: var(--an-link); }
+body #nav-sidebar a:hover, body #nav-sidebar a:focus { color: var(--an-link-hover); }
+body #nav-sidebar .module caption a:link,
+body #nav-sidebar .module caption a:visited { color: var(--an-on-band); }
+body #nav-sidebar tr.model-row:hover th,
+body #nav-sidebar tr.model-row:hover td { background: var(--an-tint); }
+body #nav-sidebar .current-app .section:link,
+body #nav-sidebar .current-app .section:visited { color: var(--an-on-band); font-weight: 700; }
+body #nav-sidebar .current-model,
+body #nav-sidebar tr.current-model th,
+body #nav-sidebar tr.current-model td { background: var(--an-tint); }
+body #nav-sidebar tr.current-model th { box-shadow: inset 3px 0 0 var(--an-band-2); }
+body #nav-sidebar tr.current-model a:link,
+body #nav-sidebar tr.current-model a:visited { color: var(--an-ink-loud); font-weight: 600; }
+body #nav-filter {
+  background: var(--an-field);
+  color: var(--an-ink);
+  border: 1px solid var(--an-field-edge);
+  border-radius: 4px;
+}
+body #nav-filter.no-results { background: var(--an-err-bg); }
+body .toggle-nav-sidebar {
+  background: var(--an-panel);
+  color: var(--an-link);
+  border-right: 1px solid var(--an-edge);
+}
+body .toggle-nav-sidebar:hover, body .toggle-nav-sidebar:focus {
+  background: var(--an-tint);
+  color: var(--an-link-hover);
+}
+
+/* ══ 4. the tables ══════════════════════════════════════════════════════ */
+
+/* Django stripes every other row with --darkened-bg, which here is the well
+   of the table heads; a link on it measured 4.58:1 — legal, but the stripe
+   reads as a second header. A paler stripe keeps links above 5:1. */
+body tr:nth-child(even),
+body tr:nth-child(even) .errorlist { background: var(--an-stripe); }
+
+body th, body td {
+  font-size: 0.875rem;          /* Django ships .8125rem */
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--an-hairline);
+}
+body thead th, body tfoot td {
+  background: var(--an-well);
+  color: var(--an-ink-loud);
+  border-bottom-color: var(--an-edge);
+}
+body #changelist table thead th {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+body #changelist table thead th a:link,
+body #changelist table thead th a:visited { color: var(--an-ink-loud); }
+body #changelist table thead th.sorted { background: var(--an-tint); }
+body #changelist tbody tr:hover > * { background: var(--an-tint); }
+body #changelist tbody tr.selected > * { background: var(--an-tint); }
+
+body #changelist-filter h2 {
+  background: var(--an-band-2);
+  color: var(--an-on-band);
+  font-family: var(--font-family-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-radius: 0;
+}
+body #changelist-filter h3 { color: var(--an-ink-loud); font-weight: 600; }
+body #changelist-filter details summary { color: var(--an-ink-loud); }
+body #changelist-filter li.selected a:link,
+body #changelist-filter li.selected a:visited {
+  color: var(--an-ink-loud);
+  font-weight: 700;
+}
+body #changelist-filter li.selected { border-left-color: var(--an-band-2); }
+body #changelist-filter a:focus, body #changelist-filter a:hover,
+body #changelist-filter li.selected a:focus, body #changelist-filter li.selected a:hover {
+  color: var(--an-link-hover);
+}
+
+body #changelist .actions {
+  background: var(--an-well);
+  border-color: var(--an-edge);
+  color: var(--an-ink);
+}
+body #changelist .actions.selected { background: var(--an-tint); }
+body #changelist .actions span.all,
+body #changelist .actions span.action-counter,
+body #changelist .actions span.clear,
+body #changelist .actions span.question { color: var(--an-ink); }
+body #changelist #toolbar { background: var(--an-panel); border-bottom-color: var(--an-hairline); }
+body .paginator {
+  border-top: 1px solid var(--an-hairline);
+  background: var(--an-panel);
+  font-size: 0.875rem;
+  color: var(--an-quiet);
+}
+body .paginator a:link, body .paginator a:visited {
+  background: var(--an-mid);
+  color: #ffffff;
+  border-radius: 4px;
+}
+body .paginator a:hover, body .paginator a:focus { background: var(--an-band-2); color: #ffffff; }
+body .paginator a.showall:link, body .paginator a.showall:visited { background: none; color: var(--an-link); }
+body .paginator .this-page { color: var(--an-ink-loud); font-weight: 700; }
+body .xfull, body .help, body p.help, body div.help, body .helptext { color: var(--an-quiet); }
+body #changelist .toplinks, body .xfull { color: var(--an-quiet); }
+body .mini.quiet, body .quiet, body .quiet a, body .quiet strong { color: var(--an-quiet); }
+
+/* ══ 5. the buttons ═════════════════════════════════════════════════════
+   The public site's restrained radius. Navy is kept for the act that saves,
+   the middle blue for every other act, and deleting is the one red. */
+
+body .button, body input[type=submit], body input[type=button],
+body .submit-row input, body a.button {
+  border-radius: 4px;
+  font-family: var(--font-family-primary);
+  font-weight: 600;
+}
+body .submit-row input.default, body input[type=submit].default { font-weight: 700; letter-spacing: 0.02em; }
+body .object-tools a:link, body .object-tools a:visited {
+  font-family: var(--font-family-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 6px 13px;
+  border-radius: 4px;
+}
+/* Django hangs the ⊕ on the right of an "Add" tool (background-position:
+   right 7px) and pays for it with padding-right; the shorthand above takes
+   that away, and the icon then sits on the last letter (St Nina's trap). */
+body .object-tools a.addlink:link,
+body .object-tools a.addlink:visited { padding-right: 30px; }
+body .submit-row {
+  background: var(--an-well);
+  border: 1px solid var(--an-edge);
+  border-radius: 0;
+  padding: 12px;
+}
+body .submit-row a.deletelink:link, body .submit-row a.deletelink:visited,
+body a.deletelink:link, body a.deletelink:visited {
+  border-radius: 4px;
+}
+body .submit-row a.deletelink:link, body .submit-row a.deletelink:visited { color: #ffffff; }
+body .submit-row a.closelink:link, body .submit-row a.closelink:visited { color: #ffffff; border-radius: 4px; }
+
+/* The "add" and "change" marks beside every model in the app list are
+   Django's green plus and ochre pencil — the only colours on the page from
+   outside the palette. The same drawings, in the middle blue (5:1 on white,
+   3.4:1 on the dark panel). The object tools keep their own white marks:
+   `.object-tools a.addlink` outranks these. */
+body .addlink {
+  background-image: url("data:image/svg+xml,%3Csvg width='13' height='13' viewBox='0 0 1792 1792' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%233573a6' d='M1600 796v192q0 40-28 68t-68 28h-416v416q0 40-28 68t-68 28h-192q-40 0-68-28t-28-68v-416h-416q-40 0-68-28t-28-68v-192q0-40 28-68t68-28h416v-416q0-40 28-68t68-28h192q40 0 68 28t28 68v416h416q40 0 68 28t28 68z'/%3E%3C/svg%3E");
+}
+body .changelink, body .inlinechangelink {
+  background-image: url("data:image/svg+xml,%3Csvg width='13' height='13' viewBox='0 0 1792 1792' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%233573a6' d='M491 1536l91-91-235-235-91 91v107h128v128h107zm523-928q0-22-22-22-10 0-17 7l-542 542q-7 7-7 17 0 22 22 22 10 0 17-7l542-542q7-7 7-17zm-54-192l416 416-832 832h-416v-416zm683 96q0 53-37 90l-166 166-416-416 166-165q36-38 90-38 53 0 91 38l235 234q37 39 37 91z'/%3E%3C/svg%3E");
+}
+
+/* ══ 6. the forms ═══════════════════════════════════════════════════════ */
+
+body input:not([type]), body input[type=text], body input[type=password],
+body input[type=email], body input[type=url], body input[type=number],
+body input[type=tel], body input[type=search], body textarea, body select,
+body .vTextField {
+  background: var(--an-field);
+  border: 1px solid var(--an-field-edge);
+  border-radius: 4px;
+  color: var(--an-ink);
+  font-family: var(--font-family-primary);
+  font-size: 0.9375rem;
+  padding: 6px 8px;
+}
+body select { height: auto; min-height: 2.1rem; }
+body input:focus, body textarea:focus, body select:focus { border-color: var(--an-band-2); }
+body .form-row { padding: 12px 14px; border-bottom-color: var(--an-hairline); }
+body .aligned label, body form .aligned label { color: var(--an-ink); font-weight: 600; font-size: 0.875rem; }
+body .aligned label.required, body label.required { color: var(--an-ink-loud); }
+body .help, body .helptext, body div.help, body p.help, body .form-row div.help {
+  font-size: 0.8125rem;
+}
+body fieldset.collapsed h2, body fieldset .collapse-toggle { color: var(--an-on-band); }
+body fieldset details > summary { color: var(--an-on-band); }
+body fieldset.module details > summary h2 { background: transparent; padding: 0; display: inline; }
+body .errornote {
+  background: var(--an-err-bg);
+  color: var(--an-error);
+  border: 1px solid var(--an-error);
+  border-radius: 0;
+}
+body ul.errorlist li { background: none; color: var(--an-error); font-size: 0.875rem; }
+body .errors input, body .errors select, body .errors textarea { border-color: var(--an-error); }
+body ul.messagelist li {
+  color: var(--an-ink);
+  font-size: 0.875rem;
+  border-radius: 0;
+}
+body ul.messagelist li.success { background-color: var(--an-ok-bg); }
+body ul.messagelist li.warning { background-color: var(--an-warn-bg); }
+body ul.messagelist li.error { background-color: var(--an-err-bg); }
+body ul.messagelist li a:link, body ul.messagelist li a:visited { color: var(--an-ink-loud); text-decoration: underline; }
+body .readonly { color: var(--an-ink); }
+body .inline-group .tabular tr.has_original td { padding-top: 2em; }
+body .inline-related h3 { background: var(--an-well); color: var(--an-ink); border-color: var(--an-hairline); }
+body .inline-related h3 span.delete, body .inline-related h3 span.delete label { color: var(--an-ink); }
+body .selector-chosen-title, body .selector-available-title { color: #ffffff; }
+body .selector-available-title { background: var(--an-well); color: var(--an-ink); }
+body .calendarbox, body .clockbox { background: var(--an-panel); border-color: var(--an-edge); }
+body .calendar td a:link, body .calendar td a:visited, body .timelist a:link { color: var(--an-ink); }
+body .calendar td.selected a, body .calendar td a:hover { background: var(--an-mid); color: #ffffff; }
+
+/* The RU / EN pairs django-modeltranslation renders: its own sheet is not
+   loaded here, so the two halves of a pair are at least told apart by the
+   language tab the label carries. */
+body .modeltranslation-switch, body .mt { color: var(--an-ink-loud); }
+
+/* ══ 7. the first page — what needs attention ═══════════════════════════ */
+
+body .an-dash { margin: 0 0 28px; }
+body .an-dash-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-bottom: 12px;
+}
+body .an-dash h2 {
+  font-family: var(--an-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--an-ink-loud);
+  background: none;
+  padding: 0;
+  margin: 0;
+}
+body .an-dash-note { font-size: 0.8125rem; color: var(--an-quiet); }
+
+/* base.css puts a square marker on every `ul li`; the cards are not a list
+   anyone reads as bullets (St Nina's trap). */
+body .an-cards, body .an-vtiles { margin: 0; padding: 0; list-style: none; }
+body .an-cards li, body .an-vtiles li { list-style: none; padding: 0; }
+body .an-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+/* The numeral card of the public site: the serif numeral is the ornament.
+   A task card is ruled in navy down its side — the worklist is the one place
+   on this page that asks for an act. */
+body a.an-card:link, body a.an-card:visited {
+  display: block;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border: 1px solid var(--an-edge);
+  border-left: 4px solid var(--an-band-2);
+  border-radius: 0 6px 6px 0;
+  background: var(--an-panel);
+  color: var(--an-ink);
+  text-decoration: none;
+}
+body a.an-card:hover, body a.an-card:focus {
+  background: var(--an-tint);
+  border-left-color: var(--an-rule);
+  color: var(--an-ink);
+}
+body .an-card b {
+  display: block;
+  font-family: var(--an-display);
+  font-size: 2rem;
+  line-height: 1.05;
+  font-weight: 700;
+  color: var(--an-ink-loud);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+body .an-card span {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  color: var(--an-ink);
+}
+body .an-dash-clear {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--an-edge);
+  border-left: 4px solid var(--an-rule);
+  background: var(--an-panel);
+  font-size: 0.9375rem;
+  color: var(--an-ink);
+}
+
+/* ══ 7a. the first page — visits to the site ═══════════════════════════
+   templates/admin/_site_visits.html, from visits/stats.py. It is an
+   `.an-dash` too, so it spans the dashboard's columns and takes the
+   worklist's heading. Information, not a task: its tiles are ruled in the
+   lighter blue where the worklist's are navy, and its numerals are ink. */
+
+body .an-vtiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  margin: 0 0 16px;
+}
+body .an-vtiles .an-vtile {
+  padding: 12px 14px 13px;
+  border: 1px solid var(--an-edge);
+  border-left: 4px solid var(--an-rule);
+  border-radius: 0 6px 6px 0;
+  background: var(--an-panel);
+}
+body .an-vtile > span { display: block; }
+body .an-vtile-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--an-quiet);
+}
+body .an-vtile-value {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--an-display);
+  font-size: 2rem;
+  line-height: 1.05;
+  font-weight: 700;
+  color: var(--an-ink-loud);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+body .an-vtile-unit { margin-top: 3px; font-size: 0.8125rem; color: var(--an-quiet); }
+body .an-vtile-delta { margin-top: 5px; font-size: 0.8125rem; color: var(--an-ink); }
+
+/* The range row: it scopes everything under it, the figures above it do not. */
+body .an-vrange {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  font-size: 0.875rem;
+  color: var(--an-quiet);
+}
+body .an-vrange a:link, body .an-vrange a:visited {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;              /* a finger-sized target on the phone */
+  padding: 3px 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--an-edge);
+  border-radius: 4px;
+  background: var(--an-panel);
+  color: var(--an-link);
+  text-decoration: none;
+}
+body .an-vrange a:hover, body .an-vrange a:focus { background: var(--an-tint); color: var(--an-link-hover); }
+body .an-vrange a[aria-current]:link, body .an-vrange a[aria-current]:visited {
+  border-color: var(--an-band-2);
+  background: var(--an-band-2);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* The chart. Plain HTML: one column per day, the bar as tall as --h. */
+body .an-vchart {
+  margin: 0 0 16px;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--an-edge);
+  background: var(--an-panel);
+}
+body .an-vchart figcaption {
+  margin: 0 0 18px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--an-ink);
+}
+body .an-vsr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+body .an-vplot {
+  position: relative;
+  height: 170px;
+  margin: 0 0 28px 34px;
+  border-bottom: 1px solid var(--an-field-edge);
+}
+body .an-vtick {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px solid var(--an-hairline);
+}
+body .an-vtick i {
+  position: absolute;
+  left: -34px;
+  width: 28px;
+  transform: translateY(-50%);
+  text-align: right;
+  font-style: normal;
+  font-size: 0.72rem;
+  line-height: 1;
+  color: var(--an-quiet);
+  font-variant-numeric: tabular-nums;
+}
+body .an-vbars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 2px;                    /* the surface gap between touching bars */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+body .an-vbars.is-dense { gap: 1px; }
+body .an-vbars li {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  outline: none;
+}
+body .an-vbar {
+  display: block;
+  width: 100%;
+  max-width: 24px;
+  height: var(--h);
+  background: var(--an-chart-bar);
+  border-radius: 4px 4px 0 0;  /* rounded at the data end, square on the baseline */
+}
+body .an-vbars li.is-today .an-vbar { background: var(--an-chart-today); }
+/* days before the counting began are not days with nobody — they are shaded
+   as no data at all, and their tooltip says so */
+body .an-vbars li.is-uncounted { background: var(--an-well); }
+body .an-vbars li:hover, body .an-vbars li:focus { background: var(--an-tint); }
+body .an-vbars li:hover .an-vbar, body .an-vbars li:focus .an-vbar { filter: brightness(1.2); }
+
+/* a figure printed over its bar: the busiest day, and today */
+body .an-vval {
+  position: absolute;
+  bottom: calc(var(--h) + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--an-ink);
+  font-variant-numeric: tabular-nums;
+}
+/* a date under the bar; at either end it starts or finishes with the plot */
+body .an-vx {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.72rem;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--an-quiet);
+}
+body .an-vbars li.x-start .an-vx { left: 0; transform: none; }
+body .an-vbars li.x-end .an-vx { left: auto; right: 0; transform: none; }
+
+/* the tooltip: the value first, then the day. Inverted ink, so it reads on
+   either theme; pinned to the column's outer edge near the ends. */
+body .an-vtip {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  bottom: calc(var(--h) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 9px;
+  background: var(--an-ink);
+  color: var(--an-panel);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+}
+body .an-vtip b { color: inherit; }
+body .an-vbars li.tip-start .an-vtip { left: 0; transform: none; }
+body .an-vbars li.tip-end .an-vtip { left: auto; right: 0; transform: none; }
+body .an-vbars li:hover .an-vtip, body .an-vbars li:focus .an-vtip { display: block; }
+
+body .an-vtable { font-size: 0.875rem; }
+/* width: fit-content keeps the click target off the full row and keeps the
+   disclosure triangle — any `display` but list-item would remove it. */
+body .an-vtable summary { width: fit-content; cursor: pointer; color: var(--an-link); }
+body .an-vtable table { width: 100%; max-width: 440px; margin-top: 8px; }
+
+/* The three lists, in the admin's own module dress. */
+body .an-vlists {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+body.dashboard #content-main .an-vlists .module { margin: 0; }
+body .an-vstack { display: grid; gap: 16px; }
+body .an-vlists table { width: 100%; }
+body .an-visits .num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+body .an-vpages th small {
+  display: block;
+  margin-top: 1px;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--an-quiet);
+  overflow-wrap: anywhere;
+}
+body .an-visits tbody th { font-weight: 400; color: var(--an-ink); }
+body .an-vsources tr.is-direct th { color: var(--an-quiet); }
+body .an-vnote {
+  max-width: 82ch;
+  margin: 14px 0 0;
+  font-size: 0.8125rem;
+  color: var(--an-quiet);
+}
+
+/* The dashboard is the one admin page whose content does not fill the window:
+   with the nav sidebar suppressed Django leaves #content at `flex: 0 1 auto`,
+   and base.css pins `.dashboard #content` to a flat 600px — on a 1400px
+   screen the whole parish sat in a 600px strip (St Nina's trap, measured
+   with this sheet disabled). Letting it grow would stretch each app module
+   into a name at one end and two links at the other, so the modules are set
+   in columns instead and the worklist spans across the top of them. */
+body.dashboard #content { width: auto; flex: 1 1 auto; }
+body.dashboard #content-main { column-width: 340px; column-gap: 16px; }
+body.dashboard #content-main .module { break-inside: avoid; margin-bottom: 16px; }
+body.dashboard .an-dash { column-span: all; }
+
+/* ══ 8. the login page ══════════════════════════════════════════════════ */
+
+body.login { background: var(--an-board); }
+body.login #container {
+  border: 1px solid var(--an-edge);
+  border-radius: 0;
+  background: var(--an-panel);
+}
+body.login #header { border-radius: 0; padding: 14px 20px; }
+body.login #content { padding: 20px 20px 24px; }
+body.login .form-row label { color: var(--an-ink); font-weight: 600; }
+body.login .submit-row { background: none; border: 0; padding: 0; }
+body.login .submit-row input { width: 100%; }
+
+/* ══ 9. narrow screens ══════════════════════════════════════════════════ */
+
+@media (max-width: 1100px) {
+  body .an-vlists { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  body .an-vpages { grid-column: 1 / -1; }
+}
+
+@media (max-width: 767px) {
+  body #header, body div.breadcrumbs { padding-left: 16px; padding-right: 16px; }
+  body .an-cards { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  body .an-vtiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  body .an-vtile-value, body .an-card b { font-size: 1.6rem; }
+  body .an-vchart { padding: 12px 10px 10px; }
+  body .an-vplot { height: 140px; }
+  body .an-vlists { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body * { transition: none !important; }
+}

@@ -8,9 +8,15 @@ gunicorn==26.0.0
 psycopg==3.3.4
 psycopg-binary==3.3.4
 whitenoise==6.12.0
-# council: AI drafts and mail help, transcription, ChMeetings sync, xlsx import, safe protocol HTML
-anthropic==2.17.0
-openai==3.64.0
-requests==2.34.2
-openpyxl==3.1.5
+# ── content ── (ImageKit CDN for the gallery; requests is listed under blog)
+imagekitio==5.13.0
+
+# ── blog ── (publish API sanitizing, image downloads, AI campaign drafts)
 bleach==6.4.0
+requests==2.34.2
+anthropic==2.17.0
+
+# ── council ── (minutes drafting and Whisper; xlsx people import; bleach, requests
+# and anthropic are listed under blog)
+openai==3.64.0
+openpyxl==3.1.5
