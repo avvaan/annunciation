@@ -66,6 +66,10 @@ INSTALLED_APPS = [
     "events",
     "gallery",
     "visits",  # ── admin ── the site's own visit counter (panel on the admin index)
+    # ── chat ── the parish chat bot
+    "chat",
+    # ── chat ── the phone app's JSON API (/api/v1/) and its push notices
+    "api",
 ]
 
 MIDDLEWARE = [
@@ -97,6 +101,8 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "django.template.context_processors.i18n",
                 "core.context_processors.site_settings",
+                # ── chat ── whether to show the floating chat (chat/_widget.html)
+                "chat.context_processors.chat_bot",
             ],
         },
     },
@@ -354,3 +360,30 @@ PLEDGES_API_TOKEN_SHA256 = os.environ.get("PLEDGES_API_TOKEN_SHA256", "")
 # serves both; no key at all and the buttons are not shown.
 SHOP_ANTHROPIC_API_KEY = os.environ.get("SHOP_ANTHROPIC_API_KEY", "") or ANTHROPIC_API_KEY
 SHOP_AI_MODEL = os.environ.get("SHOP_AI_MODEL", "") or ANTHROPIC_MODEL
+
+# ── chat ── the parish chat bot (app `chat`) ──────────────────────────────────
+# The floating chat on the public pages answers through Claude, with the
+# ANTHROPIC_API_KEY of the blog block above; without it the chat is simply not
+# shown. The office switches it off, adds facts and reads the conversations in
+# the admin (Чат-помощник). CHAT_BOT_MODEL overrides ANTHROPIC_MODEL for the
+# chat only.
+CHAT_BOT_MODEL = os.environ.get("CHAT_BOT_MODEL", "") or ANTHROPIC_MODEL
+# low | medium | high — how hard the model thinks before answering. A chat
+# answer is short, so "low" keeps it quick and cheap; blank sends no effort.
+CHAT_BOT_EFFORT = os.environ.get("CHAT_BOT_EFFORT", "low")
+# orthocal.info's Julian feed gives the saints and readings of the day (best
+# effort, cached). Blank switches it off; the calendar then comes from the
+# parish schedule and the offline computation only.
+CHAT_ORTHOCAL_URL = os.environ.get(
+    "CHAT_ORTHOCAL_URL", "https://orthocal.info/api/julian/{year}/{month}/{day}/"
+)
+# The parish's patronal feast in church (old-style) dates: the Annunciation,
+# 25 March, kept on 7 April of the civil calendar.
+PARISH_PATRONAL_FEAST = (3, 25)
+# ── chat ── the phone app's API (app `api`, /api/v1/) ─────────────────────────
+# MOBILE_APP_KEY: when set, the API's writes (names for the Liturgy, treba
+# requests, registering a phone) ask for it in the X-App-Key header. Reads stay
+# public. EXPO_ACCESS_TOKEN: only if "enhanced push security" is on for the
+# app's project at expo.dev; push notices go out through Expo either way.
+MOBILE_APP_KEY = os.environ.get("MOBILE_APP_KEY", "")
+EXPO_ACCESS_TOKEN = os.environ.get("EXPO_ACCESS_TOKEN", "")

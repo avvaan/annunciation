@@ -56,3 +56,22 @@ class HomeParishLifeTests(TestCase):
     def test_first_visit_links_to_the_newcomer_card(self):
         html = self.client.get(reverse("core:first_visit")).content.decode()
         self.assertIn(reverse("requests:newcomer"), html)
+
+
+class ChatWidgetTests(TestCase):
+    """base.html carries the chat widget; it renders only with a key."""
+
+    def test_hidden_without_a_key(self):
+        with self.settings(ANTHROPIC_API_KEY=""):
+            self.assertNotIn('id="pchat"', self.client.get("/").content.decode())
+
+    def test_shown_with_a_key_and_switched_on(self):
+        from chat.models import ChatSettings
+
+        cfg = ChatSettings.load()
+        cfg.enabled = True
+        cfg.save()
+        with self.settings(ANTHROPIC_API_KEY="test-key"):
+            html = self.client.get("/").content.decode()
+        self.assertIn('id="pchat"', html)
+        self.assertIn("/static/js/chat.js", html)

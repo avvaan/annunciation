@@ -27,6 +27,12 @@ def _setting(name):
     return lambda: bool(getattr(settings, name, ""))
 
 
+def _phones_registered():
+    from api.models import Device
+
+    return Device.objects.exists()
+
+
 @dataclass(frozen=True)
 class Job:
     name: str
@@ -61,6 +67,12 @@ JOBS = (
         "sync_chmeetings", "17 3 * * *", ("sync_chmeetings",),
         enabled=_setting("CHMEETINGS_API_KEY"),
         note="ChMeetings people → site accounts, only with CHMEETINGS_API_KEY.",
+    ),
+    Job(
+        "send_feast_reminders", "10 15 * * *", ("send_feast_reminders",),
+        catch_up_hours=6, enabled=_phones_registered,
+        note="Eve of a great feast: one push notice to the phones that asked for it. "
+             "Idempotent; runs only once a phone has registered.",
     ),
 )
 
