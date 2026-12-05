@@ -57,6 +57,8 @@ INSTALLED_APPS = [
     "ministries",
     "council",
     "commemorations",
+    # ── content: news, events, photo gallery + videos ──
+    "news",
 ]
 
 MIDDLEWARE = [
