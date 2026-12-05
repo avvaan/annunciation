@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.shortcuts import redirect
 from modeltranslation.admin import TranslationAdmin
 
 from .models import (
@@ -37,7 +38,6 @@ class SiteSettingsAdmin(TranslationAdmin):
 
     def changelist_view(self, request, extra_context=None):
         obj = SiteSettings.get_solo()
-        from django.shortcuts import redirect
         return redirect("admin:core_sitesettings_change", obj.pk)
 
 
