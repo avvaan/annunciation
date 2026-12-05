@@ -1,0 +1,42 @@
+{% load i18n ministries_portal %}
+{% comment %}
+Строка дела служения (поручение совета с указанным служением). Флажок
+слева закрывает дело; метка появляется, только когда со сроком что-то
+не так. Поручения самого совета отмечаются в портале совета.
+{% endcomment %}
+<li class="prow">
+  {% if t.ministry_id and t.ministry %}
+    {% if can_toggle or t.assignee_id == user.id %}
+      <form method="post" action="{% url 'ministries:task_toggle' pk=t.pk %}" class="pcheck-form prow__lead">
+        {% csrf_token %}{% if from_dashboard %}<input type="hidden" name="next" value="dashboard">{% endif %}
+        <button type="submit" class="pcheck" data-done="{% if t.status == 'done' %}true{% else %}false{% endif %}"
+          aria-label="{% if t.status == 'done' %}{% blocktrans with title=t.title %}Вернуть в работу: {{ title }}{% endblocktrans %}{% else %}{% blocktrans with title=t.title %}Отметить выполненным: {{ title }}{% endblocktrans %}{% endif %}"></button>
+      </form>
+    {% endif %}
+  {% else %}
+    <span class="prow__lead">{% include "_icons.html" with icon="diamond" %}</span>
+  {% endif %}
+  <span class="prow__title">
+    {{ t.title }}
+    <span class="prow__sub">
+      {% if t.ministry_id and t.ministry and show_ministry %}<a href="{% url 'ministries:ministry_detail' slug=t.ministry.slug %}">{{ t.ministry.name }}</a>{% if t.ministry_project %} · {% endif %}{% endif %}
+      {% if t.ministry_project %}{{ t.ministry_project.title }}{% endif %}
+      {% if not t.ministry_id %}{% trans "поручение совета" %}{% if t.meeting %} · {% trans "по заседанию" %} {{ t.meeting.date|date:"d.m.Y" }}{% endif %}{% endif %}
+      {% if t.description and not show_ministry %}{{ t.description|truncatewords:16 }}{% endif %}
+    </span>
+  </span>
+  <span class="prow__meta">
+    {% if t.is_overdue %}
+      <span class="tag tag--overdue">{% trans "просрочено" %}</span>
+    {% elif t.is_due_soon %}
+      <span class="tag tag--soon">{% if t.days_left == 0 %}{% trans "сегодня" %}{% else %}{% blocktrans count n=t.days_left %}{{ n }} день{% plural %}{{ n }} дн.{% endblocktrans %}{% endif %}</span>
+    {% endif %}
+    {% if show_assignee and t.assignee %}<span class="prow__who">{{ t.assignee|person_name }}</span>{% endif %}
+    <span class="prow__date">{% if t.due_date %}{{ t.due_date|date:"d.m.Y" }}{% else %}—{% endif %}</span>
+    {% if can_delete %}
+      <form method="post" action="{% url 'ministries:task_delete' pk=t.pk %}" onsubmit="return confirm('{% trans "Удалить это дело?" %}')">
+        {% csrf_token %}<button type="submit" class="mlink-btn">{% trans "Удалить" %}</button>
+      </form>
+    {% endif %}
+  </span>
+</li>

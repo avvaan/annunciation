@@ -1,0 +1,19 @@
+{% extends "ministries/_portal.html" %}
+{% load i18n ministries_portal %}
+{% block title %}{{ report.title }} — {{ block.super }}{% endblock %}
+{% block page_title %}{{ report.title }}{% endblock %}
+{% block page_lede %}<p class="phead__lede">{{ ministry.name }}{% if report.period %} · {{ report.period }}{% endif %} · {{ report.created_at|date:"j E Y" }}{% if report.created_by %} · {{ report.created_by|person_name }}{% endif %}</p>{% endblock %}
+{% block page_actions %}
+  {% if report.file %}<a href="{% url 'ministries:report_download' pk=report.pk %}" class="pbtn">{% include "_icons.html" with icon="document" %}{% trans "Файл отчёта" %}</a>{% endif %}
+  {% if is_leader %}
+    <form method="post" action="{% url 'ministries:report_delete' pk=report.pk %}" onsubmit="return confirm('{% trans "Удалить отчёт?" %}')">
+      {% csrf_token %}<button type="submit" class="pbtn pbtn--quiet">{% trans "Удалить" %}</button>
+    </form>
+  {% endif %}
+{% endblock %}
+{% block page_content %}
+<div class="mreading">
+  {% if report.body %}{{ report.body|linebreaks }}{% else %}<p class="pempty">{% trans "Текста нет — отчёт во вложенном файле." %}</p>{% endif %}
+</div>
+<p class="psection"><a href="{% url 'ministries:ministry_detail' slug=ministry.slug %}#library" class="link-more">{% trans "Ко всем файлам служения" %}{% include "_icons.html" with icon="arrow" %}</a></p>
+{% endblock %}

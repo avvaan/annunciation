@@ -3,12 +3,17 @@
 Разделы служения — якоря внутри одной страницы, а не отдельные адреса:
 работа служения помещается на один экран прокрутки, и разносить её по
 шести страницам значило бы заставить старосту хора кликать там, где
-достаточно пролистать.
+достаточно пролистать. Отдельные страницы — только у того, что само по
+себе большое: участники, фотоальбом, спонсоры.
 {% endcomment %}
+{% if user.is_authenticated %}<a href="{% url 'ministries:dashboard' %}">{% trans "Мой портал" %}</a>{% endif %}
 <a href="{% url 'ministries:ministry_list' %}">{% trans "Все служения" %}</a>
 <a href="#schedule">{% trans "График" %}</a>
-<a href="#work">{% trans "Дела" %}</a>
+{% if show_catechumens %}<a href="#catechumens">{% trans "Оглашаемые" %}</a>{% endif %}
+{% if is_followup %}<a href="#attendance">{% trans "Посещаемость" %}</a>{% endif %}
+<a href="#tasks">{% trans "Дела" %}</a>
 <a href="#library">{% trans "Файлы" %}</a>
-<a href="#photos">{% trans "Фото" %}</a>
 <a href="#discussion">{% trans "Обсуждение" %}</a>
-{% if is_leader %}<a href="#members">{% trans "Участники" %}</a>{% endif %}
+<a href="{% url 'ministries:ministry_gallery' slug=ministry.slug %}">{% trans "Фото" %}</a>
+{% if show_sponsors %}<a href="{% url 'ministries:sponsors' slug=ministry.slug %}">{% trans "Спонсоры" %}</a>{% endif %}
+<a href="{% url 'ministries:ministry_members' slug=ministry.slug %}">{% trans "Участники" %}</a>

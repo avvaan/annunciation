@@ -1,0 +1,99 @@
+{% load i18n ministries_portal %}
+{% comment %}
+Оглашаемые и обратившиеся — только у служения катехизаторов и только для
+его участников. Обратившийся становится оглашаемым, когда над ним
+прочитана молитва; с датой Крещения запись уходит в отдельный список.
+{% endcomment %}
+<section id="catechumens" class="psection">
+  {% if inquirers %}
+    <div class="psection__head">
+      <h2>{% trans "Обращения о Крещении" %}</h2>
+      <span class="phead__count" style="margin-left:auto">{{ inquirers|length }}</span>
+    </div>
+    <ul class="prows">
+      {% for q in inquirers %}
+        <li class="prow">
+          <span class="prow__title">{{ q.name }}{% if q.age %}, {{ q.age }}{% endif %}
+            <span class="prow__sub">{% if q.phone %}{{ q.phone }}{% endif %}{% if q.email %} · {{ q.email }}{% endif %}{% if q.address %} · {{ q.address }}{% endif %}{% if q.message %} — {{ q.message|truncatewords:20 }}{% endif %}</span>
+          </span>
+          <span class="prow__meta">
+            <span class="tag{% if q.status == 'new' %} tag--soon{% elif q.status == 'catechumen' %} tag--done{% endif %}">{{ q.get_status_display }}</span>
+            <span class="prow__date">{{ q.created_at|date:"d.m.Y" }}</span>
+            {% if is_leader %}
+              {% if q.status == "new" %}
+                <form method="post" action="{% url 'ministries:inquirer_contacted' pk=q.pk %}">{% csrf_token %}<button type="submit" class="pbtn pbtn--quiet">{% trans "Связались" %}</button></form>
+              {% endif %}
+              {% if not q.is_catechumen %}
+                <form method="post" action="{% url 'ministries:inquirer_receive' pk=q.pk %}">{% csrf_token %}<button type="submit" class="pbtn pbtn--primary">{% trans "Принять в оглашаемые" %}</button></form>
+              {% endif %}
+              <form method="post" action="{% url 'ministries:inquirer_archive' pk=q.pk %}">{% csrf_token %}<button type="submit" class="mlink-btn">{% trans "В архив" %}</button></form>
+            {% endif %}
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <div class="psection__head"{% if inquirers %} style="margin-top:var(--sp-4)"{% endif %}>
+    <h2>{% trans "Оглашаемые" %}</h2>
+    <span class="phead__count" style="margin-left:auto">{{ catechumens|length }}</span>
+  </div>
+  <ul class="prows">
+    {% for c in catechumens %}
+      <li class="prow" id="catechumen-{{ c.pk }}">
+        <span class="prow__title">{{ c.name }}
+          <span class="prow__sub">{% blocktrans with since=c.since|date:"d.m.Y" %}оглашаемый с {{ since }}{% endblocktrans %}{% if c.mentor %} · {% trans "наставник" %}: {{ c.mentor|person_name }}{% endif %}{% if c.note %} · {{ c.note }}{% endif %}</span>
+        </span>
+        {% if is_leader %}
+          <span class="prow__meta">
+            <details class="mfold mfold--inline">
+              <summary>{% trans "Изменить" %}</summary>
+              <form method="post" action="{% url 'ministries:catechumen_update' pk=c.pk %}" class="pform">
+                {% csrf_token %}{{ catechumen_update_forms|get_item:c.pk }}
+                <button type="submit">{% trans "Сохранить" %}</button>
+              </form>
+              <form method="post" action="{% url 'ministries:catechumen_delete' pk=c.pk %}" onsubmit="return confirm('{% trans "Удалить запись?" %}')">
+                {% csrf_token %}<button type="submit" class="mlink-btn">{% trans "Удалить запись" %}</button>
+              </form>
+            </details>
+          </span>
+        {% endif %}
+      </li>
+    {% empty %}
+      <li class="pempty"><strong>{% trans "Оглашаемых пока нет." %}</strong>
+        {% trans "Добавьте человека, когда над ним прочитана молитва оглашения." %}</li>
+    {% endfor %}
+  </ul>
+  <details style="margin-top:var(--sp-3)">
+    <summary class="link-more" style="cursor:pointer">{% trans "Добавить оглашаемого" %}</summary>
+    <form method="post" action="{% url 'ministries:catechumen_add' slug=ministry.slug %}" class="pform" style="margin-top:var(--sp-3)">
+      {% csrf_token %}{{ catechumen_form.as_p }}
+      <button type="submit">{% trans "Добавить" %}</button>
+    </form>
+  </details>
+
+  {% if baptized_catechumens %}
+    <details class="mfold">
+      <summary>{% trans "Крещены" %} <span class="phead__count">{{ baptized_catechumens|length }}</span></summary>
+      <ul class="prows">
+        {% for c in baptized_catechumens %}
+          <li class="prow">
+            <span class="prow__title">{{ c.name }}{% if c.mentor %}<span class="prow__sub">{% trans "наставник" %}: {{ c.mentor|person_name }}</span>{% endif %}</span>
+            <span class="prow__meta">
+              <span class="prow__date">{{ c.baptized_on|date:"d.m.Y" }}</span>
+              {% if is_leader %}
+                <details class="mfold mfold--inline">
+                  <summary>{% trans "Изменить" %}</summary>
+                  <form method="post" action="{% url 'ministries:catechumen_update' pk=c.pk %}" class="pform">
+                    {% csrf_token %}{{ catechumen_update_forms|get_item:c.pk }}
+                    <button type="submit">{% trans "Сохранить" %}</button>
+                  </form>
+                </details>
+              {% endif %}
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    </details>
+  {% endif %}
+</section>

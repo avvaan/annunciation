@@ -1,0 +1,148 @@
+{% load i18n %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'ru' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% comment %}Имена прихожан и — для участников — телефоны: не для поисковиков.{% endcomment %}
+<meta name="robots" content="noindex, nofollow">
+<title>{% trans "Трапеза" %} {{ sheet.range_ru }}</title>
+<link rel="stylesheet" href="/static/css/base.css">
+<link rel="stylesheet" href="/static/css/ministries.css">
+{% comment %}
+График трапезы на ОДНОЙ странице — от четырёх до восьми воскресений, сразу
+на двух языках, для доски объявлений в зале.
+
+Как он помещается на страницу: лист — фиксированная коробка 7.3 × 10 дюймов
+(влезает и в Letter, и в A4), у @page нет полей (поэтому браузер не печатает
+свой колонтитул), строки делят оставшуюся высоту поровну, а скрипт внизу
+уменьшает кегль, пока ничего не вылезает. На экране — та же коробка того же
+размера: что видно, то и напечатается. Воскресенья под одним постом делят
+одну ячейку (fast_span).
+
+Двуязычный по данным, а не через gettext — как и памятка: один лист на весь
+приход. Языку страницы следует только панель над листом, которая не печатается.
+{% endcomment %}
+</head>
+<body class="msheet-page">
+
+<form class="msheet-bar" method="get" action="">
+  <a href="{% url 'ministries:coffee_hour_schedule' %}">{% trans "К графику" %}</a>
+  <label>{% trans "Воскресений" %}
+    <select name="weeks" onchange="this.form.submit()">
+      {% for n in week_choices %}<option value="{{ n }}"{% if n == sheet.weeks %} selected{% endif %}>{{ n }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>{% trans "Начиная с" %}
+    <select name="from" onchange="this.form.submit()">
+      {% for value, label in start_choices %}<option value="{{ value }}"{% if value == sheet.start_iso %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+  {% if can_see_phones %}
+  <label>{% trans "Телефоны" %}
+    <select name="phones" onchange="this.form.submit()">
+      <option value="1">{% trans "показывать" %}</option>
+      <option value="0"{% if not with_phones %} selected{% endif %}>{% trans "скрыть" %}</option>
+    </select>
+  </label>
+  {% endif %}
+  <noscript><button type="submit">{% trans "Показать" %}</button></noscript>
+  <button type="button" class="msheet-bar__print" onclick="window.print()">{% trans "Печать" %}</button>
+  <p class="msheet-bar__hint">{% trans "Один лист Letter или A4. Что видно ниже, то и напечатается." %}{% if can_see_phones %} {% trans "Вешаете в зале? Сначала скройте телефоны." %}{% endif %}</p>
+</form>
+
+<div class="msheet-wrap">
+<div class="msheet-paper">
+<article class="msheet-one" data-sheet>
+  <header class="msheet-one__head">
+    <div>
+      <div class="msheet-one__parish">{{ site_settings.parish_name }}</div>
+      <h1>{% trans "Трапеза после Литургии" %} <span>· Coffee Hour</span></h1>
+    </div>
+    <p class="msheet-one__range"><b>{{ sheet.range_ru }}</b><span>{{ sheet.range_en }}</span></p>
+  </header>
+
+  <div class="msheet-one__grid" data-sheet-grid style="grid-template-rows: auto repeat({{ sheet.rows|length }}, 1fr);">
+    <div class="msheet-one__h msheet-one__c1">{% trans "Воскресенье" %}<span>Sunday</span></div>
+    <div class="msheet-one__h msheet-one__c2">{% trans "Дежурят" %}<span>Serving</span></div>
+    <div class="msheet-one__h msheet-one__c3">{% trans "Пост · что принести" %}<span>Fasting · what to bring</span></div>
+    {% for row in sheet.rows %}
+      <div class="msheet-one__date" style="grid-row: {{ row.line }};"><b>{{ row.ru_day }}</b><span>{{ row.en_day }}</span></div>
+      <div class="msheet-one__team" style="grid-row: {{ row.line }};">
+        {% if row.people %}
+          <ul>{% for person in row.people %}<li><span class="n">{{ person.name }}</span>{% if with_phones and person.phone %}<span class="p">{{ person.phone }}</span>{% endif %}</li>{% endfor %}</ul>
+        {% else %}
+          <p class="msheet-one__open">{% trans "Пока не назначено" %} · Not yet assigned</p>
+        {% endif %}
+      </div>
+      {% if row.fast_span %}
+        <div class="msheet-one__fast{% if row.fasting.is_fast %} msheet-one__fast--on{% endif %}" style="grid-row: {{ row.line }} / span {{ row.fast_span }};">
+          <b>{{ row.fasting.label_ru }}</b>
+          {% if row.fasting.label_en != row.fasting.label_ru %}<b class="en">{{ row.fasting.label_en }}</b>{% endif %}
+          <p>{{ row.fasting.note_ru }}</p>
+          {% if row.fasting.note_en != row.fasting.note_ru %}<p class="en">{{ row.fasting.note_en }}</p>{% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <section class="msheet-one__duties">
+    <div>
+      <h2>{% trans "Что делают дежурные" %}</h2>
+      <ol>{% for duty in sheet.duties %}<li>{{ duty.ru }}</li>{% endfor %}</ol>
+    </div>
+    <div>
+      <h2>The team's duties</h2>
+      <ol>{% for duty in sheet.duties %}<li>{{ duty.en|default:duty.ru }}</li>{% endfor %}</ol>
+    </div>
+  </section>
+
+  <footer class="msheet-one__foot">
+    <p>
+      <b>{% trans "Не можете прийти в своё воскресенье?" %}</b> {% trans "Договоритесь о замене и сообщите" %}
+      {% if sheet.leaders %}{% for leader in sheet.leaders %}<b>{{ leader.name }}</b>{% if with_phones and leader.phone %} ({{ leader.phone }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}{% trans "руководителю служения" %}{% endif %}.
+      <br><b>Can’t serve on your Sunday?</b> Arrange a swap and tell the ministry leader.
+    </p>
+    <p class="msheet-one__online">
+      {% trans "Всегда актуально" %} · Always current: <b>{{ online_url }}</b><br>
+      {% trans "Напечатано" %} {{ printed_on_ru }} · Printed {{ printed_on_en }}
+    </p>
+  </footer>
+</article>
+</div>
+</div>
+
+<script>
+/* Уменьшать кегль, пока лист не вместит всё: по четверти пункта, от 12.5 до 7. */
+(function () {
+  var sheet = document.querySelector('[data-sheet]');
+  if (!sheet) return;
+  var paper = sheet.parentNode;
+  var grid = sheet.querySelector('[data-sheet-grid]');
+  var MAX = 12.5, MIN = 7, PAPER_PX = 8.1 * 96;
+  function overflows() {
+    return sheet.scrollHeight > sheet.clientHeight + 1 ||
+      (grid && grid.scrollHeight > grid.clientHeight + 1);
+  }
+  function preview() {
+    var room = document.documentElement.clientWidth - 24;
+    paper.style.zoom = room < PAPER_PX ? (room / PAPER_PX).toFixed(3) : '';
+  }
+  function fit() {
+    paper.style.zoom = '';
+    var pt = MAX;
+    sheet.style.fontSize = pt + 'pt';
+    while (overflows() && pt > MIN) {
+      pt = Math.round((pt - 0.25) * 100) / 100;
+      sheet.style.fontSize = pt + 'pt';
+    }
+    sheet.setAttribute('data-fitted', pt);
+    preview();
+  }
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  window.addEventListener('beforeprint', fit);
+  window.addEventListener('resize', preview);
+})();
+</script>
+</body>
+</html>

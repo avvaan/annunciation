@@ -1,0 +1,51 @@
+{% load i18n ministries_portal %}
+{% comment %}
+График служения: ближайшие даты сверху, прошедшие — под сгибом. У
+катехизаторов это субботние занятия: кто ведёт и какая тема, а прошедшие
+читаются как «уже пройдено» — чтобы не повторить тему.
+{% endcomment %}
+<section id="schedule" class="psection">
+  <div class="psection__head">
+    <h2>{% if is_catechists %}{% trans "Занятия" %}{% else %}{% trans "График" %}{% endif %}</h2>
+    {% if is_leader %}<a href="{% url 'ministries:schedule_add' slug=ministry.slug %}" class="link-more">{% trans "Добавить в график" %}</a>{% endif %}
+  </div>
+  <ul class="prows">
+    {% for e in schedule %}
+      <li class="prow">
+        <span class="prow__title">
+          {% if is_catechists %}{{ e.note|default:"—" }}<span class="prow__sub">{{ e.person_label|default:"—" }}</span>
+          {% else %}{{ e.team_label|default:"—" }}{% if e.note %}<span class="prow__sub">{{ e.note }}</span>{% endif %}{% endif %}
+        </span>
+        <span class="prow__meta">
+          <span class="prow__date">{{ e.date|date:"D, d.m.Y" }}</span>
+          {% if is_leader %}
+            <a href="{% url 'ministries:schedule_edit' pk=e.pk %}" class="ptoolbar__link">{% trans "Изменить" %}</a>
+            <form method="post" action="{% url 'ministries:schedule_delete' pk=e.pk %}" onsubmit="return confirm('{% trans "Удалить запись из графика?" %}')">
+              {% csrf_token %}<button type="submit" class="mlink-btn">{% trans "Удалить" %}</button>
+            </form>
+          {% endif %}
+        </span>
+      </li>
+    {% empty %}
+      <li class="pempty"><strong>{% trans "График пока не составлен." %}</strong>
+        {% if is_catechists %}{% trans "Здесь расписывают субботние занятия: кто ведёт и какая тема." %}{% else %}{% trans "Здесь расписывают, кто на какой службе." %}{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% if past_schedule %}
+    <details class="mfold">
+      <summary>{% if is_catechists %}{% trans "Уже пройдено" %}{% else %}{% trans "Ранее" %}{% endif %} <span class="phead__count">{{ past_schedule|length }}</span></summary>
+      <table class="mtable">
+        <thead><tr><th>{% trans "Дата" %}</th><th>{% if is_catechists %}{% trans "Тема" %}{% else %}{% trans "Кто" %}{% endif %}</th><th>{% if is_catechists %}{% trans "Катехизатор" %}{% else %}{% trans "Комментарий" %}{% endif %}</th></tr></thead>
+        <tbody>
+          {% for e in past_schedule %}
+            <tr>
+              <td>{{ e.date|date:"d.m.Y" }}</td>
+              {% if is_catechists %}<td>{{ e.note }}</td><td>{{ e.person_label }}</td>
+              {% else %}<td>{{ e.team_label }}</td><td>{{ e.note }}</td>{% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </details>
+  {% endif %}
+</section>
