@@ -1,0 +1,58 @@
+"""The home page's parish-life sections and the footer's links to them."""
+
+import datetime
+
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone, translation
+
+from blog.models import BlogPost
+from events.models import Event
+from news.models import NewsPost
+
+
+class HomeParishLifeTests(TestCase):
+    def setUp(self):
+        # A request to /en/ leaves English active in this thread; titles
+        # given in a create() must land in the Russian source fields.
+        translation.activate("ru")
+        self.addCleanup(translation.activate, "ru")
+
+    def test_empty_sections_are_left_out(self):
+        html = self.client.get("/").content.decode()
+        self.assertNotIn("Из жизни прихода", html)
+        self.assertNotIn("Скоро в приходе", html)
+        self.assertNotIn("Слово с амвона", html)
+        self.assertNotIn("Недавние альбомы", html)
+
+    def test_news_events_and_sermons_are_shown(self):
+        now = timezone.now()
+        news = NewsPost.objects.create(title="Освящение колокола", published_at=now)
+        NewsPost.objects.create(title="Черновик новости", published_at=now, is_published=False)
+        Event.objects.create(title="Приходская ярмарка",
+                             date=timezone.localdate() + datetime.timedelta(days=5))
+        sermon = BlogPost.objects.create(title="Слово в неделю о мытаре",
+                                         category=BlogPost.CATEGORY_SERMON, published_at=now,
+                                         slug="slovo-o-mytare")
+        html = self.client.get("/").content.decode()
+        self.assertIn("Освящение колокола", html)
+        self.assertIn(news.get_absolute_url(), html)
+        self.assertNotIn("Черновик новости", html)
+        self.assertIn("Приходская ярмарка", html)
+        self.assertIn("Слово в неделю о мытаре", html)
+        self.assertIn(sermon.get_absolute_url(), html)
+        self.assertIn("/static/css/home.css", html)
+
+    def test_english_home(self):
+        NewsPost.objects.create(title="Освящение колокола", published_at=timezone.now())
+        self.assertEqual(self.client.get("/en/").status_code, 200)
+
+    def test_footer_links_to_the_new_sections(self):
+        html = self.client.get(reverse("core:about")).content.decode()
+        for name in ("news:list", "events:list", "sermons:list", "blog:list",
+                     "gallery:list", "videos:list", "newsletter:subscribe"):
+            self.assertIn(f'href="{reverse(name)}"', html, name)
+
+    def test_first_visit_links_to_the_newcomer_card(self):
+        html = self.client.get(reverse("core:first_visit")).content.decode()
+        self.assertIn(reverse("requests:newcomer"), html)

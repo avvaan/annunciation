@@ -104,7 +104,7 @@ Keleynik. **Render** — прежний дом, приостановлен; ег
 
    ```bash
    docker compose up -d --build --wait
-   docker compose ps                             # web и db "healthy", cloudflared "running"
+   docker compose ps                             # web, db и scheduler "healthy", cloudflared "running"
    docker compose exec web python manage.py createsuperuser
    docker compose exec web python manage.py create_secretary_group
    ```
@@ -248,6 +248,27 @@ git rev-parse HEAD > ~/annunciation-deploy.ok       # теперь это пос
 
 Время от времени обновляйте Postgres 18 и cloudflared:
 `docker compose pull db cloudflared && docker compose up -d`.
+
+### Регулярные задачи сайта (scheduler)
+
+Задачи самого сайта — расшифровка записей совета и черновики протоколов,
+напоминания совету, субботняя пачка записок и т. д. — запускает контейнер
+`scheduler` (тот же образ, что `web`, команда `manage.py run_scheduler`).
+Список и время — в `core/scheduler.py`, время по Нью-Йорку. Новая задача
+приезжает с обычным обновлением: crontab на mimi править не нужно (в нём
+остаются только `autodeploy.sh` и `backup.sh`). Задача без нужного ключа
+(например, синхронизация ChMeetings без `CHMEETINGS_API_KEY`) пропускается.
+Если контейнер перезапустился в момент задачи с `catch_up_hours`, она
+выполнится сразу после старта.
+
+```bash
+docker compose logs --tail 50 scheduler                              # что запускалось и чем кончилось
+docker compose exec scheduler python manage.py run_scheduler --list  # задачи и ближайший запуск
+docker compose exec scheduler python manage.py run_scheduler --run send_council_reminders   # одну сейчас
+```
+
+Отключить задачу, не трогая код: `SCHEDULER_DISABLED_JOBS=имя1,имя2` в
+`deploy/.env.prod`, затем `docker compose up -d`.
 
 ### Бэкапы и восстановление
 

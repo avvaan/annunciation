@@ -1,0 +1,53 @@
+/* ==========================================================================
+   Home page: parish-life sections (news, events, photographs, sermons and
+   video), fed by the apps ported from St Nina. Linked only from
+   core/home.html; reuses base.css tokens and the hairline-and-flat language.
+   ========================================================================== */
+
+.home-life { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6); }
+.home-life--single { grid-template-columns: minmax(0, 1fr); max-width: 52rem; }
+.home-life .section-head { margin-bottom: var(--sp-3); }
+
+.home-list { list-style: none; padding: 0; margin: 0; }
+.home-list__item {
+  display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--sp-3);
+  margin: 0; padding: var(--sp-3) 0; border-top: 1px solid var(--line);
+}
+.home-list__item:last-child { border-bottom: 1px solid var(--line); }
+.home-list__date {
+  font-family: var(--font-display); font-weight: 700; color: var(--deep-2);
+  font-variant-numeric: tabular-nums; line-height: 1.25;
+}
+.home-list__date span {
+  display: block; margin-top: 0.2rem;
+  font-family: var(--font-body); font-size: var(--fs-eyebrow); font-weight: 600;
+  letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--ink-2);
+}
+.home-list__title { font-size: var(--fs-lg); margin: 0 0 0.25em; }
+.home-list__title a { color: var(--deep-2); text-decoration: none; }
+.home-list__title a:hover, .home-list__title a:focus-visible { color: var(--accent-bright); text-decoration: underline; }
+.home-list__text { color: var(--ink-2); font-size: var(--fs-sm); margin: 0; }
+.home-list__time { font-weight: 700; color: var(--deep-2); font-variant-numeric: tabular-nums; }
+
+.home-photos {
+  list-style: none; padding: 0; margin: 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3);
+}
+.home-photos li { margin: 0; }
+.home-photos__item { display: block; position: relative; overflow: hidden; border-radius: var(--radius-md); text-decoration: none; }
+.home-photos__item img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; transition: transform 0.4s ease; }
+.home-photos__item:hover img, .home-photos__item:focus-visible img { transform: scale(1.04); }
+.home-photos__album {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: var(--sp-4) var(--sp-3) var(--sp-2);
+  background: linear-gradient(to top, rgba(0,0,0,0.62), rgba(0,0,0,0));
+  color: #fff; font-size: var(--fs-sm); font-weight: 600;
+}
+
+@media (max-width: 60rem) {
+  .home-life { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
+  .home-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 40rem) {
+  .home-list__item { grid-template-columns: 5rem minmax(0, 1fr); }
+}

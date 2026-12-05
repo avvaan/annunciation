@@ -4758,3 +4758,39 @@ msgstr "Full transcript"
 #: templates/council/protocol_detail.html
 msgid "Сводка amanu"
 msgstr "amanu summary"
+
+#: templates/core/home.html templates/base.html
+msgid "Новости и события"
+msgstr "News and events"
+
+#: templates/core/home.html templates/base.html
+msgid "Из жизни прихода"
+msgstr "From the life of the parish"
+
+#: templates/core/home.html templates/base.html
+msgid "Скоро в приходе"
+msgstr "Coming up in the parish"
+
+#: templates/core/home.html templates/base.html
+msgid "Все события"
+msgstr "All events"
+
+#: templates/core/home.html templates/base.html
+msgid "Недавние альбомы"
+msgstr "Recent albums"
+
+#: templates/core/home.html templates/base.html
+msgid "Проповеди и видео"
+msgstr "Sermons and video"
+
+#: templates/core/home.html templates/base.html
+msgid "Слово с амвона"
+msgstr "From the ambo"
+
+#: templates/core/home.html templates/base.html
+msgid "Смотреть"
+msgstr "Watch"
+
+#: templates/core/home.html templates/base.html
+msgid "Подписаться на рассылку"
+msgstr "Subscribe to the newsletter"
