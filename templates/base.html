@@ -118,6 +118,20 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
           <a href="{% url 'core:contact' %}">{% trans "Как нас найти" %}</a>
         </p>
       </div>
+
+      {# Разделы, перенесённые с сайта St Nina: новости, события, медиа, рассылка. #}
+      <div>
+        <p class="eyebrow">{% trans "Жизнь прихода" %}</p>
+        <p class="site-footer__quick">
+          <a href="{% url 'news:list' %}">{% trans "Новости" %}</a>
+          <a href="{% url 'events:list' %}">{% trans "События" %}</a>
+          <a href="{% url 'sermons:list' %}">{% trans "Проповеди" %}</a>
+          <a href="{% url 'blog:list' %}">{% trans "Блог" %}</a>
+          <a href="{% url 'gallery:list' %}">{% trans "Фотогалерея" %}</a>
+          <a href="{% url 'videos:list' %}">{% trans "Видео" %}</a>
+          <a href="{% url 'newsletter:subscribe' %}">{% trans "Подписаться на рассылку" %}</a>
+        </p>
+      </div>
     </div>
     <p class="site-footer__legal">
       {{ site_settings.parish_name }} · {{ site_settings.city }} · {% trans "Православная Церковь в Америке" %}

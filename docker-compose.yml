@@ -15,6 +15,9 @@ x-logging: &logging
 services:
   web:
     build: .
+    # The name Compose gives this build anyway; spelled out so that the
+    # scheduler below runs the very same image instead of building its own.
+    image: annunciation-web
     restart: unless-stopped
     env_file: deploy/.env.prod
     environment:
@@ -37,6 +40,34 @@ services:
     # docker-compose.override.yml (git-ignored), not here — see DEPLOY.md.
     # Taken on mimi: 8020 ethnicfestivals, 8030 luckyladybloom,
     # 8040 keleinik-web, 8787 the fleet console. This site: 8050.
+    logging: *logging
+
+  # The site's own scheduled jobs (core/scheduler.py: council recordings →
+  # minutes, reminders, the Saturday commemoration batch…). Same image as
+  # web, so a job runs the code that is live and a feature that adds a job
+  # needs no crontab change on mimi. Starts after web is healthy, i.e. after
+  # web has run the migrations. Log: docker compose logs scheduler.
+  scheduler:
+    image: annunciation-web
+    pull_policy: never
+    restart: unless-stopped
+    env_file: deploy/.env.prod
+    environment:
+      MIGRATE_ON_START: "0"
+      DATA_DIR: /data
+    volumes:
+      - data:/data
+    command: ["python", "manage.py", "run_scheduler"]
+    depends_on:
+      web:
+        condition: service_healthy
+    healthcheck:
+      # The loop touches this file every second.
+      test: ["CMD", "python", "-c", "import os, sys, time; sys.exit(time.time() - os.path.getmtime('/data/scheduler-heartbeat') > 120)"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
     logging: *logging
 
   db:
