@@ -42,7 +42,7 @@
               <div class="meta"><strong>{% blocktrans with count=product.stock %}Осталось только {{ count }} шт.{% endblocktrans %}</strong></div>
             {% endif %}
           </td>
-          <td class="shop-cart__num">${{ item.unit_price }}</td>
+          <td class="shop-cart__num" data-label="{% trans "Цена" %}">${{ item.unit_price }}</td>
           <td>
             <form method="post" action="{% url 'shop:cart_update' product.pk %}">
               {% csrf_token %}
@@ -55,7 +55,7 @@
               <button type="submit" class="btn shop-linkbtn">{% trans "Убрать" %}</button>
             </form>
           </td>
-          <td class="shop-cart__num">${{ item.line_total }}</td>
+          <td class="shop-cart__num" data-label="{% trans "Сумма" %}">${{ item.line_total }}</td>
         </tr>
         {% endwith %}
         {% endfor %}

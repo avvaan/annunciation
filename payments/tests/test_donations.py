@@ -848,9 +848,13 @@ class DonationCancelTests(TestCase):
         self.assertEqual(record.square_customer_id, "cust-9")
         message = mail.outbox[-1]
         self.assertEqual(message.to, ["new@example.com"])
-        link = cancel.cancel_url(record)
-        self.assertTrue(link.startswith("https://parish.example/donate/cancel/"))
-        self.assertIn(link, message.body)
+        # The link is read from the letter, not signed again here: a second
+        # signature would carry a different timestamp once a second ticks over.
+        links = set(re.findall(r"https://parish\.example/donate/cancel/(\S+)/", message.body))
+        self.assertEqual(len(links), 1, message.body)
+        token = links.pop()
+        self.assertEqual(cancel.record_for_token(token), record)
+        link = "https://parish.example/donate/cancel/%s/" % token
         self.assertIn("Сохраните это письмо", message.body)
         self.assertIn("Please keep this e-mail", message.body)
         # …and the link in it actually opens the page for that gift.
