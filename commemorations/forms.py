@@ -43,7 +43,7 @@ class NoteFieldsMixin:
         if len(name_list) > limit:
             if limit < MAX_NAMES_PER_LIST:
                 raise forms.ValidationError(
-                    _("За это пожертвование можно вписать не больше %(limit)d имён в каждый список.")
+                    _("За это пожертвование можно вписать не больше %(limit)s имён в каждый список.")
                     % {"limit": limit}
                 )
             raise forms.ValidationError(
