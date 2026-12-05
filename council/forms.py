@@ -102,7 +102,7 @@ class MailingForm(forms.Form):
         return cleaned
 
 
-# ── ported from the St Nina portal ───────────────────────────────────────────
+# ── council page, meeting files, projects ─────────────────────────────────────
 
 class MeetingDocumentForm(forms.ModelForm):
     """A council member uploads a document, report or photo to a meeting."""

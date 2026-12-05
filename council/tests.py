@@ -1,4 +1,4 @@
-"""Tests for the council portal, ported and adapted from St Nina's.
+"""Tests for the council portal.
 
 Every outside service (OpenAI, Anthropic, AssemblyAI, Modulate, ChMeetings,
 orthocal.info, the mail server) is mocked: nothing here leaves the machine.
