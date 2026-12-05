@@ -8604,3 +8604,7 @@ msgstr "Watch"
 #: templates/core/home.html templates/base.html
 msgid "Подписаться на рассылку"
 msgstr "Subscribe to the newsletter"
+
+#: templates/base.html
+msgid "Портал прихожан"
+msgstr "Parishioners' portal"

@@ -97,3 +97,24 @@ class ShopLinkTests(TestCase):
         config.is_open = False
         config.save()
         self.assertNotIn('href="/shop/"', self.client.get("/").content.decode())
+
+
+class PortalLinkTests(TestCase):
+    def setUp(self):
+        translation.activate("ru")
+        self.addCleanup(translation.activate, "ru")
+
+    def test_footer_links_to_the_parishioners_portal(self):
+        html = self.client.get("/").content.decode()
+        self.assertIn(f'href="{reverse("ministries:dashboard")}"', html)
+
+    def test_coffee_hour_linked_only_with_a_public_coffee_ministry(self):
+        from ministries.models import Ministry
+
+        coffee = reverse("ministries:coffee_hour_schedule")
+        self.assertNotIn(f'href="{coffee}"', self.client.get("/").content.decode())
+        ministry = Ministry.objects.create(name="Трапеза", slug="trapeza", tracks_coffee_hour=True)
+        self.assertIn(f'href="{coffee}"', self.client.get("/").content.decode())
+        ministry.is_private = True
+        ministry.save()
+        self.assertNotIn(f'href="{coffee}"', self.client.get("/").content.decode())

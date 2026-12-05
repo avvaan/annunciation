@@ -37,7 +37,7 @@
       <span class="pnav__spacer"></span>
       {% if user.is_authenticated %}
         <span class="pnav__who">
-          <strong>{{ user.get_full_name|default:user.username }}</strong>
+          <a href="{% url 'ministries:dashboard' %}" class="pnav__me"><strong>{{ user.get_full_name|default:user.username }}</strong></a>
           <form method="post" action="{% url 'ministries:logout' %}" style="display:inline">
             {% csrf_token %}<button type="submit" class="pnav__out">{% trans "Выйти" %}</button>
           </form>
