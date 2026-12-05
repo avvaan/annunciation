@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% comment %}
+Две страницы на одном шаблоне: блог (/blog/) и, когда SermonListView
+ставит sermons_page, воскресные проповеди (/sermons/).
+{% endcomment %}
+{% block title %}{% if sermons_page %}{% trans "Проповеди" %}{% else %}{% trans "Блог" %}{% endif %} — {{ block.super }}{% endblock %}
+{% block meta_description %}{% if sermons_page %}{% trans "Проповеди, сказанные в нашем храме." %}{% else %}{% trans "Новости прихода и письма нашей рассылки." %}{% endif %} {{ site_settings.parish_name }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/blog.css">{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    {% if sermons_page %}
+      <h1>{% trans "Проповеди" %}</h1>
+      <p>{% trans "Слово, сказанное за богослужением, — для тех, кто не смог прийти, и для тех, кто хочет перечитать." %}</p>
+    {% else %}
+      <h1>{% trans "Блог" %}</h1>
+      <p>{% trans "Новости прихода, объявления и письма нашей рассылки." %}</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell">
+    {% if posts %}
+      <ol class="post-list">
+        {% for post in posts %}
+          <li class="post-card{% if post.image_src %} post-card--media{% endif %}">
+            {% if post.image_src %}
+              <a class="post-card__media" href="{{ post.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+                <img src="{{ post.image_src }}" alt="" loading="lazy">
+              </a>
+            {% endif %}
+            <div class="post-card__body">
+              <p class="eyebrow"><time datetime="{{ post.published_at|date:"c" }}">{{ post.published_at|date:"j E Y" }}</time></p>
+              <h2 class="post-card__title"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
+              {% if post.excerpt %}<p class="post-card__excerpt">{{ post.excerpt|truncatewords:40 }}</p>{% endif %}
+              <a class="link-more" href="{{ post.get_absolute_url }}">{% if post.is_sermon %}{% trans "Читать проповедь" %}{% else %}{% trans "Читать" %}{% endif %}</a>
+            </div>
+          </li>
+        {% endfor %}
+      </ol>
+
+      {% if is_paginated %}
+        <nav class="post-pager" aria-label="{% trans "Страницы" %}">
+          {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" rel="prev">{% trans "← Новее" %}</a>
+          {% else %}<span></span>{% endif %}
+          <span class="meta">{% blocktrans with n=page_obj.number total=paginator.num_pages %}Страница {{ n }} из {{ total }}{% endblocktrans %}</span>
+          {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" rel="next">{% trans "Старее →" %}</a>
+          {% else %}<span></span>{% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <p class="empty">{% if sermons_page %}{% trans "Проповедей пока нет." %}{% else %}{% trans "Записей пока нет." %}{% endif %}</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="band band--cream">
+  <div class="shell post-subscribe">
+    <div>
+      <h2>{% trans "Новости прихода — на почту" %}</h2>
+      <p class="meta">{% trans "Объявления о службах и жизни прихода, не чаще нескольких раз в месяц. Отписаться можно в любой момент." %}</p>
+    </div>
+    <a class="btn btn--accent" href="{% url 'newsletter:subscribe' %}">{% trans "Подписаться" %}</a>
+  </div>
+</section>
+
+{% endblock %}

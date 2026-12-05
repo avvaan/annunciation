@@ -1,0 +1,100 @@
+/* ==========================================================================
+   Блог и проповеди (/blog/, /sermons/) — ported from St Nina, drawn in
+   this site's vocabulary: the dark page head, cream/white bands, cards with
+   the 3px accent top rule, Lora headings and the link-more underline. Only
+   what base.css does not already have lives here.
+   ========================================================================== */
+
+/* -- The list ------------------------------------------------------------ */
+.post-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--sp-4); max-width: 52rem; }
+.post-list > li { margin: 0; }
+
+.post-card {
+  display: grid;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.post-card--media { grid-template-columns: 15rem 1fr; }
+.post-card__media { display: block; background: var(--paper-deep); }
+.post-card__media img { width: 100%; height: 100%; min-height: 11rem; object-fit: cover; }
+.post-card__body { padding: var(--sp-4); }
+.post-card__body .eyebrow { margin-bottom: var(--sp-1); }
+.post-card__title { font-size: var(--fs-xl); margin-bottom: var(--sp-2); }
+.post-card__title a { color: var(--deep-2); text-decoration: none; }
+.post-card__title a:hover, .post-card__title a:focus-visible { color: var(--accent-deep); text-decoration: underline; }
+.post-card__excerpt { color: var(--ink); margin-bottom: var(--sp-3); }
+
+.post-pager {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3);
+  max-width: 52rem; margin-top: var(--sp-5); padding-top: var(--sp-3);
+  border-top: 1px solid var(--line);
+}
+.post-pager a { font-weight: 600; text-decoration: none; min-height: var(--tap); display: inline-flex; align-items: center; }
+
+.post-subscribe {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--sp-3) var(--sp-5);
+}
+.post-subscribe h2 { margin-bottom: var(--sp-1); }
+.post-subscribe .meta { max-width: var(--measure); margin: 0; }
+
+/* -- One post ------------------------------------------------------------ */
+.post-draft-note { max-width: 46rem; margin: 0 auto var(--sp-4); border-color: var(--accent); background: var(--accent-tint); }
+
+.post-article {
+  max-width: 46rem; margin: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.post-figure { margin: 0; background: var(--deep); text-align: center; }
+.post-figure img { display: block; margin: 0 auto; max-width: 100%; max-height: 40rem; width: auto; height: auto; }
+.post-figure figcaption {
+  background: var(--surface); color: var(--ink-2);
+  font-size: var(--fs-xs); line-height: 1.55;
+  padding: var(--sp-2) var(--sp-4) 0; text-align: center;
+}
+.post-figure figcaption a { color: var(--accent-deep); }
+
+.post-prose { padding: var(--sp-4) var(--sp-5) var(--sp-5); }
+.post-prose > :first-child { margin-top: 0; }
+.post-prose p { margin: 0 0 1.1em; }
+.post-prose h2 { font-size: var(--fs-xl); margin: 1.8em 0 0.5em; }
+.post-prose h3 { font-size: var(--fs-lg); margin: 1.5em 0 0.4em; }
+.post-prose blockquote {
+  margin: 1.4em 0; padding: var(--sp-3) var(--sp-4);
+  background: var(--paper); border-left: 3px solid var(--accent);
+  font-family: var(--font-display); font-style: italic;
+}
+.post-prose blockquote p:last-child { margin-bottom: 0; }
+.post-prose ul, .post-prose ol { margin: 0 0 1.1em 1.3em; padding: 0; }
+.post-prose hr { height: 2px; width: 54px; margin: 2em auto; background: var(--accent); }
+.post-prose img { max-width: 100%; height: auto; }
+.post-prose table { border-collapse: collapse; margin: 0 0 1.1em; }
+.post-prose td, .post-prose th { border-bottom: 1px solid var(--line); padding: 0.4em 0.8em 0.4em 0; text-align: left; }
+
+/* A mailing, in a frame, exactly as it was sent. */
+.post-email {
+  max-width: 46rem; margin: 0 auto;
+  border: 1px solid var(--line); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm); overflow: hidden; background: var(--paper);
+}
+.post-email__frame { display: block; width: 100%; min-height: 25rem; border: 0; }
+
+.post-nav {
+  max-width: 46rem; margin: var(--sp-5) auto 0;
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-3);
+}
+
+@media (max-width: 40rem) {
+  .post-card--media { grid-template-columns: 1fr; }
+  .post-card__media img { aspect-ratio: 16 / 9; min-height: 0; }
+  .post-prose { padding: var(--sp-3) var(--sp-3) var(--sp-4); }
+}
