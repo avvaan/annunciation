@@ -1,15 +1,14 @@
 """Who is asking, and how often — the cost and abuse guard for the chat and the API.
 
-**Where the visitor's address is.** The site runs behind a Cloudflare Tunnel:
-``cloudflared`` connects to the web container from inside the Docker network,
+**Where the visitor's address is.** The site runs behind a Cloudflare Tunnel,
 so ``REMOTE_ADDR`` is always a private Docker address and the real visitor is
-in Cloudflare's ``CF-Connecting-IP`` header. That header is trusted **only
-when the peer itself is private or loopback** — i.e. the request really came
-through the tunnel. A request that reaches the container any other way is
-counted by its own address, and whatever headers it sends are ignored, so a
-forged ``CF-Connecting-IP`` or ``X-Forwarded-For`` cannot buy a fresh
+in ``CF-Connecting-IP``. The site has one reader for that,
+``visits.middleware.client_ip``: it trusts the header **only when the peer
+itself is private or loopback** (the request really came through the tunnel)
+and never reads ``X-Forwarded-For``, so a forged header cannot buy a fresh
 allowance. (St Nina learnt this the hard way: reading the first
-``X-Forwarded-For`` entry let a script send a new one every time.)
+``X-Forwarded-For`` entry let a script send a new one every time.) This module
+uses it rather than keeping a second copy.
 
 IPv6 visitors are counted by their **/64**, which is what one household or
 phone gets. A missing or unreadable address goes into one shared ``unknown``
@@ -38,15 +37,10 @@ def _parse(raw):
 
 
 def client_ip(request):
-    """The visitor's address as a string, or '' when it cannot be told."""
-    peer = _parse(request.META.get("REMOTE_ADDR"))
-    if peer is None:
-        return ""
-    if peer.is_private or peer.is_loopback:
-        forwarded = _parse(request.META.get("HTTP_CF_CONNECTING_IP"))
-        if forwarded is not None:
-            return str(forwarded)
-    return str(peer)
+    """The visitor's address as the site's visit counter reads it."""
+    from visits.middleware import client_ip as visitor_ip
+
+    return visitor_ip(request)
 
 
 def client_key(request):

@@ -4,7 +4,6 @@ public site — and that nothing private is reachable."""
 from datetime import date, time, timedelta
 from unittest.mock import patch
 
-from django.test import override_settings
 from django.utils import timezone, translation
 
 from building.models import BuildingProject, BuildingProjectUpdate
@@ -13,9 +12,7 @@ from core.models import Announcement, ClergyMember, ContactMessage, Inquiry, Pag
 from ministries.models import Ministry
 from services.models import RecurringServiceItem, RecurringServiceRule, ServiceDay, ServiceItem, ServiceType
 
-from chat import integrations
-from chat.knowledge import (MAX_ARTICLE_CHARS, events_by_date, live_context, parish_facts,
-                            read_article, search_site)
+from chat.knowledge import MAX_ARTICLE_CHARS, live_context, parish_facts, read_article, search_site
 
 from .helpers import OfflineTestCase
 
@@ -183,85 +180,3 @@ class LiveContextTests(OfflineTestCase):
         with patch("chat.knowledge._announcement_lines", side_effect=RuntimeError("boom")):
             ctx = live_context()
         self.assertIn("о. Иоанн Пример", ctx)
-
-    def test_missing_apps_are_simply_absent(self):
-        for key in ("news", "events", "blog", "albums", "photos", "campaigns"):
-            self.assertIsNone(integrations.model(key), key)
-        self.assertNotIn("Recent parish news", live_context())
-        self.assertEqual(events_by_date(timezone.localdate(), 7), {})
-
-
-# The guarded sources, exercised against models that do exist: pointing a
-# source at a real table proves the code reads through the assumed field names
-# and nothing else.
-ANNOUNCEMENT_AS_NEWS = {
-    "model": "core.Announcement",
-    "public": {"is_active": True},
-    "order": ("-created_at",),
-    "fields": {"title": "title", "body": "content", "slug": "slug", "date": "created_at"},
-    "detail": (),
-    "index": ("core:home",),
-}
-SERVICEDAY_AS_EVENTS = {
-    "model": "services.ServiceDay",
-    "public": {"is_published": True},
-    "order": ("date",),
-    "fields": {"title": "feast_title", "body": "note", "date": "date",
-               "time": "no_such_field", "location": "no_such_field"},
-    "detail": (),
-    "detail_arg": "pk",
-    "index": ("services:schedule",),
-}
-ANNOUNCEMENT_AS_CAMPAIGNS = {
-    "model": "core.Announcement",
-    "public": {"is_active": True},
-    "order": ("-created_at",),
-    "fields": {"title": "title", "preheader": "link_text", "body": "content",
-               "date": "created_at", "created": "created_at", "blog_post": "no_such_relation"},
-    "index": ("newsletter:subscribe",),
-}
-
-
-class GuardedSourceTests(OfflineTestCase):
-    def test_a_news_source_is_searched_and_read(self):
-        Announcement.objects.create(title="Освящение колоколов", content="<p>Колокола освятят.</p>")
-        Announcement.objects.create(title="Черновик колоколов", content="—", is_active=False)
-        with patch.dict(integrations.SOURCES, {"news": ANNOUNCEMENT_AS_NEWS}):
-            results = search_site("колоколов")
-            news = [r for r in results if r["kind"] == "news"]
-            self.assertEqual([r["title"] for r in news], ["Освящение колоколов"])
-            self.assertEqual(news[0]["url"], "/")
-            out = read_article(news[0]["ref"])
-            self.assertIn("Колокола освятят.", out["text"])
-            self.assertIn("Recent parish news", live_context())
-
-    def test_an_events_source_reaches_the_calendar(self):
-        day = timezone.localdate() + timedelta(days=3)
-        ServiceDay.objects.create(date=day, feast_title="Приходской праздник")
-        with patch.dict(integrations.SOURCES, {"events": SERVICEDAY_AS_EVENTS}):
-            self.assertEqual(events_by_date(timezone.localdate(), 7), {day: ["Приходской праздник"]})
-            from chat.church_calendar import describe_days
-
-            days = describe_days(timezone.localdate(), 7, with_orthocal=False)
-            self.assertEqual(days[3]["parish_events"], ["Приходской праздник"])
-            self.assertIn("Upcoming parish events", live_context())
-
-    def test_a_campaign_source_is_searchable(self):
-        Announcement.objects.create(title="Письмо к Рождеству", content="Поздравляем приход.",
-                                    link_text="Рождественское письмо")
-        with patch.dict(integrations.SOURCES, {"campaigns": ANNOUNCEMENT_AS_CAMPAIGNS}):
-            results = [r for r in search_site("поздравляем") if r["kind"] == "newsletter"]
-            self.assertEqual(results[0]["summary"], "Рождественское письмо")
-            self.assertIn("Поздравляем приход.", read_article(results[0]["ref"])["text"])
-
-    def test_wrong_field_names_cost_only_that_source(self):
-        broken = dict(ANNOUNCEMENT_AS_NEWS, public={"no_such_field": True})
-        with patch.dict(integrations.SOURCES, {"news": broken}):
-            self.assertIn("page:schedule", [r["ref"] for r in search_site("расписание")])
-            self.assertIn("Church (old-style) date", live_context())
-
-    @override_settings()
-    def test_an_absent_app_is_none_not_an_error(self):
-        with patch.dict(integrations.SOURCES, {"news": dict(ANNOUNCEMENT_AS_NEWS, model="nope.Thing")}):
-            self.assertIsNone(integrations.public("news"))
-            self.assertFalse(integrations.available("news"))

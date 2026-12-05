@@ -12,8 +12,9 @@ phone and e-mail, never a pretend answer.
 
 Notes on the API, since the defaults matter here:
 
-* The model is ``settings.CHAT_BOT_MODEL`` (``claude-sonnet-5-5`` unless the
-  environment says otherwise). It thinks adaptively by default; thinking
+* The model is ``settings.CHAT_BOT_MODEL``, which defaults to the site's
+  shared ``ANTHROPIC_MODEL`` (``claude-sonnet-5-5`` unless the environment
+  says otherwise). It thinks adaptively by default; thinking
   counts against ``max_tokens``, hence the generous :data:`MAX_TOKENS`, and
   the ``effort`` setting (``CHAT_BOT_EFFORT``, default ``low``) keeps simple
   questions quick.
@@ -325,7 +326,8 @@ def _text_of(response):
 
 
 def _model():
-    return getattr(settings, "CHAT_BOT_MODEL", "") or "claude-sonnet-5-5"
+    return (getattr(settings, "CHAT_BOT_MODEL", "") or getattr(settings, "ANTHROPIC_MODEL", "")
+            or "claude-sonnet-5-5")
 
 
 def generate_reply(messages, persona=None, extra_knowledge="", page_language=""):

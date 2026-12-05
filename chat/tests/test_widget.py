@@ -58,9 +58,16 @@ class WidgetRenderTests(OfflineTestCase):
 
     @override_settings(ANTHROPIC_API_KEY="test-key")
     def test_the_photo_button_only_with_a_gallery(self):
+        self.assertIn('id="pchat-file"', _render())
+        with patch("chat.photos.gallery_available", return_value=False):
+            self.assertNotIn('id="pchat-file"', _render())
+
+    @override_settings(ANTHROPIC_API_KEY="test-key")
+    def test_the_photo_button_can_be_switched_off(self):
+        cfg = ChatSettings.load()
+        cfg.photo_uploads_enabled = False
+        cfg.save()
         self.assertNotIn('id="pchat-file"', _render())
-        with patch("chat.photos.gallery_available", return_value=True):
-            self.assertIn('id="pchat-file"', _render())
 
     def test_the_include_works_from_a_plain_context(self):
         html = _render(chat_bot_enabled=True, chat_photos_enabled=True)
@@ -76,7 +83,9 @@ class ContextProcessorTests(OfflineTestCase):
     def test_on_with_a_key(self):
         ctx = chat_bot(RequestFactory().get("/"))
         self.assertTrue(ctx["chat_bot_enabled"])
-        self.assertFalse(ctx["chat_photos_enabled"])  # no gallery installed
+        self.assertTrue(ctx["chat_photos_enabled"])
+        with patch("chat.photos.gallery_available", return_value=False):
+            self.assertFalse(chat_bot(RequestFactory().get("/"))["chat_photos_enabled"])
 
     @override_settings(ANTHROPIC_API_KEY="")
     def test_off_without_a_key(self):

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Прислать фотографии" %} — {{ block.super }}{% endblock %}
+{% block meta_description %}{% trans "Поделитесь снимками с праздников и приходской жизни." %}{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/content.css">
+<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    <p class="eyebrow"><a href="{% url 'gallery:list' %}" class="link-more link-more--on-deep">{% trans "Фотогалерея" %}</a></p>
+    <h1>{% trans "Прислать фотографии" %}</h1>
+    <p>{% trans "Снимки с богослужений, праздников и приходских дел. Перед тем как появиться в галерее, их посмотрит кто-то из прихода." %}</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell">
+    <div class="form-split">
+
+      <form method="post" enctype="multipart/form-data" class="upload-form" novalidate>
+        {% csrf_token %}
+        {{ form.ts }}
+        {% if form.non_field_errors %}{{ form.non_field_errors }}{% endif %}
+        {% if form.ts.errors %}{{ form.ts.errors }}{% endif %}
+
+        <fieldset>
+          <legend>{% trans "Фотографии" %}</legend>
+          {% include "gallery/_field.html" with field=form.images %}
+          {% include "gallery/_field.html" with field=form.caption %}
+        </fieldset>
+
+        <fieldset>
+          <legend>{% trans "Куда добавить" %}</legend>
+          {% include "gallery/_field.html" with field=form.album %}
+          <p class="upload-or">{% trans "или" %}</p>
+          {% include "gallery/_field.html" with field=form.new_album %}
+        </fieldset>
+
+        <fieldset>
+          <legend>{% trans "Кто прислал" %}</legend>
+          <div class="upload-form__pair">
+            {% include "gallery/_field.html" with field=form.uploader_name %}
+            {% include "gallery/_field.html" with field=form.uploader_email %}
+          </div>
+        </fieldset>
+
+        <div class="honeypot-wrap" aria-hidden="true">{{ form.website }}</div>
+
+        <button type="submit">{% trans "Отправить" %}</button>
+      </form>
+
+      <aside class="form-split__side">
+        <div class="side-card">
+          <h2>{% trans "Как это устроено" %}</h2>
+          <p>{% trans "Фотографии не появляются на сайте сразу: их сначала посмотрит кто-то из прихода." %}</p>
+          <p>{% trans "Ваше имя будет указано под альбомом. Адрес почты не публикуется." %}</p>
+          <p>{% trans "Пожалуйста, присылайте только свои снимки и не снимайте людей, которые этого не хотели бы, — особенно детей и во время таинств." %}</p>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,56 @@
+{% load i18n %}{% comment %}
+The parish's branded card for a campaign written as a bare fragment (typed in
+the admin, sent as text through the API, drafted by AI). Built from tables
+and inline styles because Gmail drops <style> and ignores flex/grid; the
+<style> block below only refines clients that keep it. Colours are the
+site's palette (DESIGN.md): --deep band, --accent rules, --paper ground.
+The unsubscribe placeholder is filled in per recipient by email_utils.
+{% endcomment %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:"ru" }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<title>{{ site.parish_name }}</title>
+<style>
+body{margin:0;padding:0;background:#eef4fa;}
+*{box-sizing:border-box;}
+{{ responsive_css|safe }}
+.nl-body h1,.nl-body h2,.nl-body h3{font-family:Georgia,'Times New Roman',serif;color:#1d4470;line-height:1.3;margin:0 0 12px;}
+.nl-body h1{font-size:26px;}
+.nl-body h2{font-size:21px;margin-top:24px;}
+.nl-body h3{font-size:18px;margin-top:20px;}
+.nl-body p{margin:0 0 14px;}
+.nl-body a{color:#2a6f9e;}
+.nl-body blockquote{margin:18px 0;padding:4px 0 4px 16px;border-left:3px solid #5b8fc0;color:#555555;font-style:italic;}
+.nl-body ul,.nl-body ol{margin:0 0 14px;padding-left:22px;}
+.nl-body hr{border:0;border-top:1px solid #cfe0ef;margin:22px 0;}
+</style>
+</head>
+<body style="margin:0;padding:0;background:#eef4fa;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;background:#eef4fa;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;margin:0 auto;border-collapse:separate;background:#ffffff;border:1px solid #cfe0ef;border-radius:6px;">
+<tr><td style="background:#15375f;border-bottom:3px solid #5b8fc0;border-radius:6px 6px 0 0;padding:22px 28px 18px;text-align:left;">
+<div style="font-family:Georgia,'Times New Roman',serif;font-size:20px;line-height:1.3;font-weight:bold;color:#ffffff;">{{ site.parish_name }}</div>
+{% if site.city %}<div style="font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:1.5;letter-spacing:2px;text-transform:uppercase;color:#b9c9dc;margin-top:6px;">{{ site.city }}</div>{% endif %}
+</td></tr>
+<tr><td class="nl-body" style="padding:28px 28px 12px;text-align:left;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.65;color:#444444;word-break:break-word;">
+{{ content|safe }}
+</td></tr>
+<tr><td style="padding:4px 28px 0;"><div style="height:2px;width:54px;background:#5b8fc0;line-height:2px;font-size:2px;">&nbsp;</div></td></tr>
+<tr><td style="padding:14px 28px 24px;text-align:left;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#666666;">
+<strong style="color:#1d4470;">{{ site.parish_name }}</strong><br>
+{% if site.address %}{{ site.address }}, {% endif %}{{ site.city }}
+{% if site.phone or site.email %}<br>{% if site.phone %}{{ site.phone }}{% endif %}{% if site.phone and site.email %} · {% endif %}{% if site.email %}<a href="mailto:{{ site.email }}" style="color:#2a6f9e;">{{ site.email }}</a>{% endif %}{% endif %}
+{% if site_url %}<br><a href="{{ site_url }}/" style="color:#2a6f9e;">{{ site_url|cut:"https://"|cut:"http://" }}</a>{% endif %}
+</td></tr>
+</table>
+<p style="margin:16px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#666666;">
+{% trans "Вы получили это письмо, потому что подписались на рассылку прихода." %}<br>
+<a href="{{ unsubscribe_placeholder }}" style="color:#666666;">{% trans "Отписаться от рассылки" %}</a> · <a href="{{ unsubscribe_placeholder }}" style="color:#666666;">{% language "en" %}{% trans "Отписаться от рассылки" %}{% endlanguage %}</a>
+</p>
+</td></tr>
+</table>
+</body>
+</html>

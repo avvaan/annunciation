@@ -1,14 +1,18 @@
-"""Content from apps that are being built in parallel and may not be installed.
+"""Content from the parish's other apps: news, events, the photo gallery, the
+blog with its sermons, and the newsletters that were sent.
 
-The chat bot (and the phone app's API) read parish news, events, the photo
-gallery, the blog and the sent newsletters. Those apps are not on ``main``
-yet. Every read of them goes through this module, which:
+The chat bot (and the phone app's API) read them. They were built in
+parallel with this app, so every read still goes through this module, which:
 
 * checks ``apps.is_installed(...)`` and ``apps.get_model(...)`` inside a
-  ``try``, so a missing app is simply an empty source, never an error;
-* keeps the **field names it assumes in one place** — ``SOURCES`` below.
-  They are taken from St Nina's models. When an app lands with different
-  names, adjust its entry here and nothing else has to change.
+  ``try``, so an app that is switched off is simply an empty source, never an
+  error;
+* keeps the **field names it relies on in one place** — ``SOURCES`` below,
+  checked against the real models (``chat/tests/test_integrations.py`` fails
+  when one of them is renamed);
+* asks each app for its own idea of "public" (``queryset``: the app's own
+  queryset method, e.g. ``NewsPost.objects.published()``), so a post held back
+  until next week or the event of a closed ministry never reaches the bot.
 
 A source whose table is not migrated yet, or whose fields differ from what is
 written here, fails only its own lines: callers wrap each source in a guard
@@ -26,7 +30,9 @@ logger = logging.getLogger(__name__)
 
 # ── The assumptions, in one place ──────────────────────────────────────────
 # ``model``     app_label.ModelName
-# ``public``    the filter that keeps only what the public site shows
+# ``queryset``  the app's own queryset method that keeps what the public site
+#               shows (called first, when the model has it)
+# ``public``    an extra filter on top of it
 # ``order``     newest / soonest first
 # ``fields``    our name → the model's field name
 # ``detail``    URL names to try for one item, first that reverses wins
@@ -35,49 +41,54 @@ logger = logging.getLogger(__name__)
 # ``index``     URL names to try for the list page
 SOURCES = {
     "news": {
+        # NewsPost.objects.published(): ticked and already due.
         "model": "news.NewsPost",
-        "public": {"published": True},
-        "order": ("-created_at",),
-        "fields": {"title": "title", "body": "content", "slug": "slug",
-                   "date": "created_at", "image": "image", "author": "author"},
-        "detail": ("news:detail", "news:news_detail", "news:post", "news_detail"),
+        "queryset": "published",
+        "order": ("-published_at", "-created_at"),
+        "fields": {"title": "title", "summary": "summary", "body": "content",
+                   "slug": "slug", "date": "published_at", "image": "image",
+                   "author": "author"},
+        "detail": ("news:detail",),
         "detail_arg": "slug",
-        "index": ("news:list", "news:news_list", "news:index", "news_list"),
+        "index": ("news:list",),
     },
     "events": {
+        # Event.objects.public(): shown, and not a closed ministry's event.
         "model": "events.Event",
-        "public": {"is_active": True},
+        "queryset": "public",
         "order": ("date", "time"),
         "fields": {"title": "title", "body": "description", "date": "date",
                    "time": "time", "location": "location"},
-        "detail": ("events:detail", "events:event_detail"),
-        "detail_arg": "pk",
-        "index": ("events:list", "events:event_list", "events:index", "event_list"),
+        # Events have no page of their own: one list.
+        "index": ("events:list",),
     },
     "blog": {
+        # BlogPost.objects.published(): ticked and already due. Sermons are
+        # the same model with category "sermon" and live under /sermons/.
         "model": "blog.BlogPost",
-        "public": {"is_published": True},
+        "queryset": "published",
         "order": ("-published_at",),
         "fields": {"title": "title", "excerpt": "excerpt", "body": "html_content",
                    "slug": "slug", "date": "published_at", "category": "category"},
-        # BlogPost.category: 'post' or 'sermon' (St Nina's CATEGORY_SERMON).
         "sermon_value": "sermon",
-        "detail": ("blog:post", "blog:detail", "blog:post_detail"),
+        "detail": ("blog:post",),
         "detail_arg": "slug",
-        "index": ("blog:list", "blog:index", "blog_list"),
+        "index": ("blog:list",),
     },
     "albums": {
+        # Album.objects.public(): shown, and with an approved photo or a cover.
         "model": "gallery.Album",
-        "public": {"is_active": True},
+        "queryset": "public",
         "order": ("order", "-created_at"),
-        "fields": {"title": "title", "body": "description"},
-        "detail": ("gallery:album", "gallery:album_detail", "gallery_album"),
-        "detail_arg": "pk",
-        "index": ("gallery:list", "gallery:index", "gallery:gallery_list", "gallery_list"),
+        "fields": {"title": "title", "body": "description", "slug": "slug"},
+        "detail": ("gallery:album",),
+        "detail_arg": "slug",
+        "index": ("gallery:list",),
     },
     "photos": {
         # Photo.is_approved is the gallery's own moderation flag: an
-        # unapproved photo waits in the office's queue and is not shown.
+        # unapproved photo waits in the office's queue and is not shown. The
+        # image field carries the gallery's storage (ImageKit when set up).
         "model": "gallery.Photo",
         "public": {"is_approved": True},
         "order": ("-created_at",),
@@ -93,11 +104,12 @@ SOURCES = {
         "fields": {"title": "subject", "preheader": "preheader",
                    "body": "html_content", "date": "sent_at",
                    "created": "created_at",
-                   # The reverse one-to-one St Nina's BlogPost.campaign makes:
-                   # a mailing also published as a blog post is indexed once,
-                   # as the post.
+                   # BlogPost.campaign's reverse one-to-one: a mailing also
+                   # published as a blog post is indexed once, as the post.
                    "blog_post": "blog_post"},
-        "index": ("blog:list", "newsletter:archive"),
+        # A mailing the office chose not to publish in the blog has no page
+        # of its own: the bot points to where one signs up for the next.
+        "index": ("newsletter:subscribe",),
     },
 }
 
@@ -165,7 +177,11 @@ def public(key):
     if cls is None:
         return None
     spec = SOURCES[key]
-    return cls._default_manager.filter(**spec.get("public", {})).order_by(*spec.get("order", ()))
+    qs = cls._default_manager.all()
+    method = spec.get("queryset")
+    if method and callable(getattr(qs, method, None)):
+        qs = getattr(qs, method)()
+    return qs.filter(**spec.get("public", {})).order_by(*spec.get("order", ()))
 
 
 def first_url(names, args=None):

@@ -1,0 +1,32 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Начало</a>
+  &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+  &rsaquo; <a href="{% url 'admin:newsletter_emailcampaign_changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+  &rsaquo; <a href="{% url 'admin:newsletter_emailcampaign_change' campaign.pk %}">{{ campaign.title }}</a>
+  &rsaquo; Тестовое письмо
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main" style="max-width:44rem;">
+  <p>Письмо уйдёт на один адрес с темой «{{ subject }}». В статистику рассылки оно не попадёт, и сама рассылка останется черновиком.</p>
+  <form method="post">
+    {% csrf_token %}
+    <fieldset class="module aligned">
+      <div class="form-row">
+        {{ form.to.errors }}
+        <label for="{{ form.to.id_for_label }}" class="required">{{ form.to.label }}:</label>
+        {{ form.to }}
+        <div class="help">{{ form.to.help_text }}</div>
+      </div>
+    </fieldset>
+    <div class="submit-row">
+      <input type="submit" class="default" value="Отправить тестовое письмо">
+      <a href="{% url 'admin:newsletter_emailcampaign_change' campaign.pk %}" class="closelink">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

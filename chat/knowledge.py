@@ -578,9 +578,10 @@ def _iter_news_docs():
         return
     for n in qs[:100]:
         body = plain_text(integrations.value("news", n, "body"))
+        summary = plain_text(integrations.value("news", n, "summary")) or body[:200]
         yield {
             "ref": f"news:{integrations.value('news', n, 'slug') or n.pk}", "kind": "news",
-            "title": integrations.value("news", n, "title"), "summary": body[:200],
+            "title": integrations.value("news", n, "title"), "summary": summary[:200],
             "url": integrations.detail_url("news", n),
             "body": f"новости news {integrations.both_languages('news', n, 'title')} "
                     f"{plain_text(integrations.both_languages('news', n, 'body'))[:2000]}",

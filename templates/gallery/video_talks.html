@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% if talks_shelf %}{{ talks_shelf.title }}{% else %}{% trans "Беседы и изучение Писания" %}{% endif %} — {{ block.super }}{% endblock %}
+{% block meta_description %}{% trans "Записи бесед и занятий по Священному Писанию — новые сверху." %}{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/content.css">
+<script src="/static/js/content.js" defer></script>{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    <p class="eyebrow"><a href="{% url 'videos:list' %}" class="link-more link-more--on-deep">{% trans "Видео" %}</a></p>
+    <h1>{% if talks_shelf %}{{ talks_shelf.title }}{% else %}{% trans "Беседы и изучение Писания" %}{% endif %}</h1>
+    <p>{% if talks_shelf.description %}{{ talks_shelf.description }} {% endif %}{% trans "Записи собраны здесь, новые сверху." %}</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell">
+
+    {% if playlist_embed %}
+      <div class="vid-talks-player">
+        <div class="vid-frame">
+          <a href="{% if playlist_url %}{{ playlist_url }}{% else %}{{ talks.0.get_absolute_url }}{% endif %}" class="vid-poster-btn"
+             data-embed="{{ playlist_embed }}"
+             data-title="{% trans "Беседы подряд" %}"
+             aria-label="{% trans "Смотреть все беседы подряд" %}">
+            {% if playlist_poster %}
+              <img src="{{ playlist_poster }}" alt="" loading="lazy" decoding="async" width="480" height="360">
+            {% endif %}
+            <span class="vid-play" aria-hidden="true"></span>
+          </a>
+        </div>
+        <p class="vid-talks-note">
+          {% trans "Все беседы подряд, начиная с новой." %}
+          {% if playlist_url %}<a href="{{ playlist_url }}" target="_blank" rel="noopener">{% trans "Плейлист на YouTube" %}</a>{% endif %}
+          <a href="{% url 'services:schedule' %}">{% trans "Расписание" %}</a>
+        </p>
+      </div>
+    {% endif %}
+
+    {% if talks %}
+      <ol class="vid-talks">
+        {% for video in talks %}{% include "gallery/_talk_row.html" %}{% endfor %}
+      </ol>
+    {% else %}
+      <p class="empty">{% trans "Записей бесед пока нет." %}</p>
+    {% endif %}
+
+    {% if lectures %}
+      <div class="section-head">
+        <h2>{% if lectures_shelf %}{{ lectures_shelf.title }}{% else %}{% trans "Лекции" %}{% endif %}</h2>
+        {% if lectures_shelf.description %}<p class="section-head__lede">{{ lectures_shelf.description }}</p>{% endif %}
+      </div>
+      <ol class="vid-talks">
+        {% for video in lectures %}{% include "gallery/_talk_row.html" %}{% endfor %}
+      </ol>
+    {% endif %}
+
+    {% if site_settings.youtube_url %}
+      <p><a href="{{ site_settings.youtube_url }}" target="_blank" rel="noopener" class="btn btn--navy">{% trans "Подписаться на канал YouTube" %}</a></p>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

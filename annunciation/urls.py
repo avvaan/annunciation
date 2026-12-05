@@ -20,6 +20,10 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("ckeditor5/", include("django_ckeditor_5.urls")),
     path("i18n/", include("django.conf.urls.i18n")),
+    # Machine endpoints of the blog and the newsletter (bearer token, JSON):
+    # one path each, no /en/ twin. Ahead of the i18n pages below.
+    path("blog/api/", include("blog.api_urls")),
+    path("newsletter/api/", include("newsletter.api_urls")),
     # ── chat ── the chat widget's two endpoints: one URL for both languages
     # (the widget sends the page language), so outside i18n_patterns.
     path("chat/", include("chat.urls")),
@@ -44,8 +48,15 @@ urlpatterns += i18n_patterns(
     path("russian-school/", include("school.urls")),
     path("history/", include("history.urls")),
     path("newsletter/", include("newsletter.urls")),
+    path("blog/", include("blog.urls")),
+    path("sermons/", include("blog.sermon_urls")),
     path("commemorations/", include("commemorations.urls")),
     path("ministries/", include("ministries.urls")),
     path("council/", include("council.urls")),
+    # ── content ──
+    path("news/", include("news.urls")),
+    path("events/", include("events.urls")),
+    path("gallery/", include("gallery.urls")),
+    path("videos/", include("gallery.video_urls")),
     prefix_default_language=False,
 )

@@ -1,14 +1,12 @@
 # -*- coding: utf-8 -*-
 """Photos sent through the chat: the bot decides, a person can overturn it.
 
-The gallery app is being built in parallel. The flow tests below stand in for
-it (``_store_photo`` and ``gallery_available`` are patched); the tests at the
-end run against the real gallery and are skipped until it is installed.
+The flow tests below stand in for the gallery (``_store_photo`` and
+``gallery_available`` are patched) to look at the chat's side alone; the
+tests at the end run the whole way into the real gallery.
 """
-import unittest
 from unittest.mock import patch
 
-from django.apps import apps
 from django.test import override_settings
 from django.urls import reverse
 
@@ -212,10 +210,9 @@ class PhotoReviewCallTests(OfflineTestCase):
         self.assertIsNone(parse_json_verdict('{"verdict": "maybe"}'))
 
 
-@unittest.skipUnless(apps.is_installed("gallery"), "the gallery app is not installed yet")
 @override_settings(ANTHROPIC_API_KEY="test-key")
 class GalleryIntegrationTests(OfflineTestCase):
-    """Against the real gallery, once the content area's app is installed."""
+    """Against the real gallery."""
 
     def setUp(self):
         super().setUp()
@@ -271,24 +268,9 @@ class GalleryIntegrationTests(OfflineTestCase):
         self.assertEqual(integrations.value("albums", album, "title"), "Престольный праздник")
 
 
-# The storing code, run against real tables: the building project's photo
-# list has the same shape as a gallery (a parent with a title, a child with
-# an image and a caption), so pointing the two sources at it exercises the
-# real file save and the translated-title handling through the assumed names.
-PROJECT_AS_ALBUMS = {
-    "model": "building.BuildingProject", "public": {}, "order": ("pk",),
-    "fields": {"title": "title", "body": "description"},
-    "detail": (), "detail_arg": "pk", "index": ("building:project",),
-}
-PROJECT_PHOTO_AS_PHOTOS = {
-    "model": "building.BuildingProjectPhoto", "public": {}, "order": ("pk",),
-    "fields": {"album": "project", "image": "image", "caption": "caption",
-               "approved": "no_such_field", "uploader_name": "no_such_field",
-               "uploader_email": "no_such_field", "uploaded_by": "no_such_field"},
-}
+class StoreIntoTheGalleryTests(OfflineTestCase):
+    """``_store_photo`` itself, against the gallery's own models and storage."""
 
-
-class StoreThroughAssumedNamesTests(OfflineTestCase):
     def setUp(self):
         super().setUp()
         import shutil
@@ -299,33 +281,55 @@ class StoreThroughAssumedNamesTests(OfflineTestCase):
         media_override = override_settings(MEDIA_ROOT=media)
         media_override.enable()
         self.addCleanup(media_override.disable)
-        from chat import integrations
-
-        sources = patch.dict(integrations.SOURCES, {"albums": PROJECT_AS_ALBUMS,
-                                                    "photos": PROJECT_PHOTO_AS_PHOTOS})
-        sources.start()
-        self.addCleanup(sources.stop)
 
     def test_the_file_is_saved_in_the_album_named_in_both_languages(self):
-        from building.models import BuildingProject, BuildingProjectPhoto
+        from gallery.models import Album, Photo
+
         from chat.photos import _store_photo, gallery_available
 
         self.assertTrue(gallery_available())
         photo_id, url = _store_photo(ChatSettings.load(), PNG_BYTES, "liturgy.png", "Литургия",
-                                     approved=True, uploader_name="Гость")
-        photo = BuildingProjectPhoto.objects.get(pk=photo_id)
+                                     approved=True, uploader_name="Гость",
+                                     uploader_email="guest@example.org")
+        photo = Photo.objects.get(pk=photo_id)
         self.assertTrue(photo.image.name.endswith(".png"))
-        self.assertEqual(photo.caption, "Литургия")
-        album = BuildingProject.objects.get(pk=photo.project_id)
+        self.assertTrue(photo.image.storage.exists(photo.image.name))
+        self.assertEqual(photo.caption_ru, "Литургия")
+        self.assertTrue(photo.is_approved)
+        self.assertEqual((photo.uploader_name, photo.uploader_email), ("Гость", "guest@example.org"))
+        album = Album.objects.get(pk=photo.album_id)
         self.assertEqual(album.title_ru, "От наших прихожан")
         self.assertEqual(album.title_en, "From our parishioners")
-        self.assertEqual(url, reverse("building:project"))
+        self.assertTrue(album.is_active)
+        self.assertEqual(url, album.get_absolute_url())
+        # An approved photo makes the album public.
+        self.assertIn(album, Album.objects.public())
+
+    def test_a_photo_set_aside_keeps_the_album_off_the_gallery_page(self):
+        from gallery.models import Album
+
+        from chat.photos import _store_photo
+
+        _store_photo(ChatSettings.load(), PNG_BYTES, "a.png", "", approved=False)
+        self.assertFalse(Album.objects.public().exists())
 
     def test_the_album_is_reused(self):
-        from building.models import BuildingProjectPhoto
+        from gallery.models import Photo
+
         from chat.photos import _store_photo
 
         cfg = ChatSettings.load()
         _store_photo(cfg, PNG_BYTES, "a.png", "", approved=False)
         _store_photo(cfg, PNG_BYTES, "b.png", "", approved=False)
-        self.assertEqual(len(set(BuildingProjectPhoto.objects.values_list("project", flat=True))), 1)
+        self.assertEqual(len(set(Photo.objects.values_list("album", flat=True))), 1)
+
+    def test_an_album_the_office_renamed_in_english_is_still_found(self):
+        from gallery.models import Album, Photo
+
+        from chat.photos import _store_photo
+
+        Album.objects.create(title_ru="От наших прихожан", title_en="Parishioners' photos",
+                             slug="from-parishioners")
+        _store_photo(ChatSettings.load(), PNG_BYTES, "a.png", "", approved=True)
+        self.assertEqual(Album.objects.count(), 1)
+        self.assertEqual(Photo.objects.get().album.slug, "from-parishioners")
