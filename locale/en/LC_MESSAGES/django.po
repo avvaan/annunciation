@@ -2328,3 +2328,178 @@ msgstr "Calendar as PDF"
 #: templates/services/schedule.html:88
 msgid "Двунадесятый праздник"
 msgstr "Great Feast"
+
+# ── blog ── (blog, sermons, newsletter subscribe/unsubscribe and e-mails)
+#: templates/blog/list.html:7 templates/blog/list.html:16
+msgid "Проповеди"
+msgstr "Sermons"
+
+#: templates/blog/list.html:7 templates/blog/list.html:19
+msgid "Блог"
+msgstr "Blog"
+
+#: templates/blog/list.html:8
+msgid "Проповеди, сказанные в нашем храме."
+msgstr "Sermons preached in our church."
+
+#: templates/blog/list.html:8
+msgid "Новости прихода и письма нашей рассылки."
+msgstr "Parish news and our newsletters."
+
+#: templates/blog/list.html:17
+msgid "Слово, сказанное за богослужением, — для тех, кто не смог прийти, и для тех, кто хочет перечитать."
+msgstr "The word preached at the services — for those who could not come and for those who want to read it again."
+
+#: templates/blog/list.html:20
+msgid "Новости прихода, объявления и письма нашей рассылки."
+msgstr "Parish news, announcements and our newsletters."
+
+#: templates/blog/list.html:40
+msgid "Читать проповедь"
+msgstr "Read the sermon"
+
+#: templates/blog/list.html:40
+msgid "Читать"
+msgstr "Read"
+
+#: templates/blog/list.html:47
+msgid "Страницы"
+msgstr "Pages"
+
+#: templates/blog/list.html:49
+msgid "← Новее"
+msgstr "← Newer"
+
+#: templates/blog/list.html:51
+#, python-format
+msgid "Страница %(n)s из %(total)s"
+msgstr "Page %(n)s of %(total)s"
+
+#: templates/blog/list.html:53
+msgid "Старее →"
+msgstr "Older →"
+
+#: templates/blog/list.html:58
+msgid "Проповедей пока нет."
+msgstr "No sermons yet."
+
+#: templates/blog/list.html:58
+msgid "Записей пока нет."
+msgstr "No posts yet."
+
+#: templates/blog/list.html:66
+msgid "Новости прихода — на почту"
+msgstr "Parish news by e-mail"
+
+#: templates/blog/list.html:67
+msgid "Объявления о службах и жизни прихода, не чаще нескольких раз в месяц. Отписаться можно в любой момент."
+msgstr "Announcements of services and parish life, no more than a few times a month. You can unsubscribe at any time."
+
+#: templates/blog/post.html:14
+msgid "Проповедь"
+msgstr "Sermon"
+
+#: templates/blog/post.html:24
+msgid "Эта запись ещё не видна посетителям: она не опубликована или её дата впереди."
+msgstr "Visitors cannot see this post yet: it is unpublished or dated in the future."
+
+#: templates/blog/post.html:71
+msgid "Навигация по разделу"
+msgstr "Section navigation"
+
+#: templates/blog/post.html:73
+msgid "Все проповеди"
+msgstr "All sermons"
+
+#: templates/blog/post.html:75
+msgid "Все записи блога"
+msgstr "All blog posts"
+
+#: templates/blog/post.html:77
+msgid "Подписаться на новости прихода"
+msgstr "Subscribe to parish news"
+
+#: templates/newsletter/unsubscribe.html:3 templates/newsletter/unsubscribe.html:10
+msgid "Отписка от рассылки"
+msgstr "Unsubscribe from the newsletter"
+
+#: templates/newsletter/unsubscribe.html:18
+#, python-format
+msgid "Адрес %(email)s больше не получит писем рассылки."
+msgstr "%(email)s will no longer receive the newsletter."
+
+#: templates/newsletter/unsubscribe.html:19
+msgid "Передумали? Подпишитесь снова — понадобится только подтвердить адрес."
+msgstr "Changed your mind? Subscribe again — you will only need to confirm your address."
+
+#: templates/newsletter/unsubscribe.html:20 templates/newsletter/unsubscribe.html:23
+msgid "Подписаться снова"
+msgstr "Subscribe again"
+
+#: templates/newsletter/unsubscribe.html:22
+#, python-format
+msgid "Адрес %(email)s уже не получает писем рассылки."
+msgstr "%(email)s is already not receiving the newsletter."
+
+#: templates/newsletter/unsubscribe.html:25
+#, python-format
+msgid "Отписать адрес %(email)s от рассылки прихода?"
+msgstr "Unsubscribe %(email)s from the parish newsletter?"
+
+#: templates/newsletter/unsubscribe.html:28
+msgid "Отписаться"
+msgstr "Unsubscribe"
+
+#: templates/newsletter/emails/campaign.html:50
+msgid "Вы получили это письмо, потому что подписались на рассылку прихода."
+msgstr "You received this e-mail because you subscribed to the parish newsletter."
+
+#: templates/newsletter/emails/campaign.html:51
+#: templates/newsletter/emails/unsubscribe_line.html:1
+msgid "Отписаться от рассылки"
+msgstr "Unsubscribe"
+
+#: templates/newsletter/emails/confirmation.txt:1
+msgid "Здравствуйте!"
+msgstr "Hello!"
+
+#: templates/newsletter/emails/confirmation.txt:3
+#, python-format
+msgid "Ваш адрес указали при подписке на новости прихода «%(parish)s». Чтобы подтвердить подписку, откройте ссылку:"
+msgstr "Your address was given to subscribe to the news of the parish “%(parish)s”. To confirm the subscription, open this link:"
+
+#: templates/newsletter/emails/confirmation.txt:7
+msgid "Если вы не подписывались, ничего делать не нужно: без подтверждения мы не пришлём ни одного письма."
+msgstr "If you did not subscribe, there is nothing to do: without confirmation we will not send a single e-mail."
+
+#: templates/newsletter/emails/confirmation_subject.txt:1
+msgid "Подтвердите подписку на новости прихода"
+msgstr "Confirm your subscription to parish news"
+
+#: newsletter/forms.py:31
+msgid "Оставьте это поле пустым"
+msgstr "Leave this field empty"
+
+#: newsletter/forms.py:42
+msgid "Не удалось принять заявку."
+msgstr "The request could not be accepted."
+
+#: newsletter/forms.py:51
+msgid "Страница была открыта слишком долго. Пожалуйста, отправьте форму ещё раз."
+msgstr "The page was open for too long. Please send the form again."
+
+#: newsletter/forms.py:55
+msgid "Не удалось проверить форму. Пожалуйста, отправьте её ещё раз."
+msgstr "The form could not be verified. Please send it again."
+
+#: newsletter/forms.py:59
+msgid "Форма отправлена слишком быстро. Подождите немного и отправьте её ещё раз."
+msgstr "The form was sent too quickly. Please wait a moment and send it again."
+
+#: newsletter/views.py:48
+msgid "Спасибо! Проверьте почту: если подписка ещё не подтверждена, мы прислали письмо со ссылкой для подтверждения."
+msgstr "Thank you! Check your e-mail: if your subscription is not confirmed yet, we have sent you a confirmation link."
+
+#: newsletter/views.py:64
+msgid "Подписка подтверждена. Спасибо!"
+msgstr "Subscription confirmed. Thank you!"
