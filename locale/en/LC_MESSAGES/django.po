@@ -2328,3 +2328,369 @@ msgstr "Calendar as PDF"
 #: templates/services/schedule.html:88
 msgid "Двунадесятый праздник"
 msgstr "Great Feast"
+
+# ── admin ──
+# The parish AdminSite, its worklist and the visits panel (core/admin_site.py,
+# templates/admin/, visits/). The plural entries are the English side of
+# core.plurals.ru_plural: msgid is the Russian 'one' form, msgid_plural the
+# 'many' form; they are looked up at run time, so makemessages cannot find
+# them — keep them by hand.
+
+#: core/admin_site.py:71
+msgid "фотография ждёт проверки"
+msgid_plural "фотографий ждут проверки"
+msgstr[0] "photo awaits review"
+msgstr[1] "photos await review"
+
+#: core/admin_site.py:74
+msgid "непрочитанное письмо с сайта"
+msgid_plural "непрочитанных писем с сайта"
+msgstr[0] "unread message from the site"
+msgstr[1] "unread messages from the site"
+
+#: core/admin_site.py:77
+msgid "обращение новичка ждёт ответа"
+msgid_plural "обращений новичков ждут ответа"
+msgstr[0] "newcomer inquiry awaits a reply"
+msgstr[1] "newcomer inquiries await a reply"
+
+#: core/admin_site.py:80
+msgid "записка ждёт печати"
+msgid_plural "записок ждут печати"
+msgstr[0] "commemoration note awaits printing"
+msgstr[1] "commemoration notes await printing"
+
+#: core/admin_site.py:82
+msgid "пачка записок не отмечена напечатанной"
+msgid_plural "пачек записок не отмечены напечатанными"
+msgstr[0] "batch of notes not marked as printed"
+msgstr[1] "batches of notes not marked as printed"
+
+#: core/admin_site.py:86
+msgid "пачка записок с ошибкой PDF"
+msgid_plural "пачек записок с ошибкой PDF"
+msgstr[0] "batch of notes with a PDF error"
+msgstr[1] "batches of notes with a PDF error"
+
+#: core/admin_site.py:101
+msgid "заявка в портал совета ждёт решения"
+msgid_plural "заявок в портал совета ждут решения"
+msgstr[0] "council portal request awaits a decision"
+msgstr[1] "council portal requests await a decision"
+
+#: core/admin_site.py:104
+msgid "заявка в служение ждёт решения"
+msgid_plural "заявок в служения ждут решения"
+msgstr[0] "ministry request awaits a decision"
+msgstr[1] "ministry requests await a decision"
+
+#: core/admin_site.py:107
+msgid "регистрация ждёт одобрения"
+msgid_plural "регистраций ждут одобрения"
+msgstr[0] "sign-up awaits approval"
+msgstr[1] "sign-ups await approval"
+
+#: core/admin_site.py:192
+msgid "Приход Благовещения Пресвятой Богородицы"
+msgstr "Annunciation of the Most Holy Theotokos Parish"
+
+#: core/admin_site.py:193
+msgid "Благовещение"
+msgstr "Annunciation"
+
+#: core/admin_site.py:194
+msgid "Приходская канцелярия"
+msgstr "Parish office"
+
+#: core/admin_site.py:90
+msgid "просьба о требе ждёт ответа"
+msgid_plural "просьб о требах ждут ответа"
+msgstr[0] "service request awaits a reply"
+msgstr[1] "service requests await a reply"
+
+#: core/admin_site.py:96
+msgid "новичок ждёт приветствия"
+msgid_plural "новичков ждут приветствия"
+msgstr[0] "newcomer awaits a welcome"
+msgstr[1] "newcomers await a welcome"
+
+#: core/apps.py:9
+msgid "Сайт и приход"
+msgstr "Site and parish"
+
+#: services/apps.py:9
+msgid "Богослужения"
+msgstr "Services"
+
+#: publications/apps.py:9
+msgid "Издания"
+msgstr "Publications"
+
+#: school/apps.py:9
+msgid "Школа"
+msgstr "School"
+
+#: history/apps.py:9
+msgid "История"
+msgstr "History"
+
+#: visits/apps.py:8 templates/admin/_site_visits.html:23
+msgid "Посещения сайта"
+msgstr "Site visits"
+
+#: visits/models.py:23
+msgid "Когда"
+msgstr "When"
+
+#: visits/models.py:27 templates/admin/_site_visits.html:72
+msgid "День"
+msgstr "Day"
+
+#: visits/models.py:30
+msgid "Адрес страницы"
+msgstr "Page address"
+
+#: visits/models.py:31
+msgid "Заголовок"
+msgstr "Title"
+
+#: visits/models.py:32
+msgid "Язык"
+msgstr "Language"
+
+#: visits/models.py:33
+msgid "Код посетителя"
+msgstr "Visitor code"
+
+#: visits/models.py:37 templates/admin/_site_visits.html:103
+msgid "Откуда пришли"
+msgstr "Where they came from"
+
+#: visits/models.py:38 templates/admin/_site_visits.html:126
+msgid "Устройство"
+msgstr "Device"
+
+#: visits/models.py:43
+msgid "просмотр страницы"
+msgstr "page view"
+
+#: visits/models.py:44
+msgid "просмотры страниц"
+msgstr "page views"
+
+#: visits/models.py:19
+msgid "Планшет"
+msgstr "Tablet"
+
+#: visits/models.py:20
+msgid "Компьютер"
+msgstr "Computer"
+
+#: visits/stats.py:34
+msgid "Напрямую — набрали адрес, закладка или приложение"
+msgstr "Direct — typed address, bookmark or app"
+
+#: visits/stats.py:35
+msgid "Русский"
+msgstr "Russian"
+
+#: visits/stats.py:35
+msgid "Английский"
+msgstr "English"
+
+#: visits/stats.py:133
+msgid "Сегодня, пока"
+msgstr "Today, so far"
+
+#: visits/stats.py:135
+msgid "Вчера"
+msgstr "Yesterday"
+
+#: visits/stats.py:137
+msgid "За 7 дней"
+msgstr "Last 7 days"
+
+#: visits/stats.py:139
+msgid "за предыдущие 7 дней"
+msgstr "the previous 7 days"
+
+#: visits/stats.py:140
+msgid "За 30 дней"
+msgstr "Last 30 days"
+
+#: visits/stats.py:142
+msgid "за предыдущие 30 дней"
+msgstr "the previous 30 days"
+
+#: templates/admin/_site_visits.html:28
+msgid ""
+"Пока ничего не подсчитано. С этой минуты здесь будет каждая страница "
+"открытого сайта — без поисковиков и других роботов и без тех, кто вошёл в эту"
+" админку."
+msgstr ""
+"Nothing counted yet. From now on every page of the public site will be "
+"counted here — except search engines and other robots, and anyone signed in "
+"to this admin."
+
+#: templates/admin/_site_visits.html:38
+msgid "столько же, сколько"
+msgstr "the same as"
+
+#: templates/admin/_site_visits.html:44
+msgid "Сколько дней показано ниже"
+msgstr "How many days are shown below"
+
+#: templates/admin/_site_visits.html:45
+msgid "Ниже — последние"
+msgstr "Below, the last"
+
+#: templates/admin/_site_visits.html:52
+msgid "Посетители по дням"
+msgstr "Visitors by day"
+
+#: templates/admin/_site_visits.html:53
+msgid "В таблице под графиком — каждый день."
+msgstr "The table under the chart lists every day."
+
+#: templates/admin/_site_visits.html:64
+msgid "Ещё не считали"
+msgstr "Not counted yet"
+
+#: templates/admin/_site_visits.html:64 templates/admin/_site_visits.html:75
+msgid "пока"
+msgstr "so far"
+
+#: templates/admin/_site_visits.html:70
+msgid "То же по дням"
+msgstr "The same, day by day"
+
+#: templates/admin/_site_visits.html:72 templates/admin/_site_visits.html:86
+msgid "Посетители"
+msgstr "Visitors"
+
+#: templates/admin/_site_visits.html:72 templates/admin/_site_visits.html:86
+msgid "Просмотры"
+msgstr "Views"
+
+#: templates/admin/_site_visits.html:85
+msgid "Самые читаемые страницы"
+msgstr "Most read pages"
+
+#: templates/admin/_site_visits.html:86
+msgid "Страница"
+msgstr "Page"
+
+#: templates/admin/_site_visits.html:95
+msgid "За эти дни страниц не читали."
+msgstr "No pages were read in these days."
+
+#: templates/admin/_site_visits.html:104
+msgid "Откуда"
+msgstr "From"
+
+#: templates/admin/_site_visits.html:104
+msgid "Визиты"
+msgstr "Visits"
+
+#: templates/admin/_site_visits.html:104
+msgid "Доля"
+msgstr "Share"
+
+#: templates/admin/_site_visits.html:109
+msgid "За эти дни визитов не было."
+msgstr "No visits in these days."
+
+#: templates/admin/_site_visits.html:118
+msgid "Язык прочитанных страниц"
+msgstr "Language of the pages read"
+
+#: templates/admin/_site_visits.html:24
+#, python-format
+msgid "Считаем с %(since)s."
+msgstr "Counting since %(since)s."
+
+#: templates/admin/_site_visits.html:38
+#, python-format
+msgid "на %(pct)s%% больше, чем"
+msgstr "%(pct)s%% more than"
+
+#: templates/admin/_site_visits.html:38
+#, python-format
+msgid "на %(pct)s%% меньше, чем"
+msgstr "%(pct)s%% fewer than"
+
+#: templates/admin/_site_visits.html:52
+#, python-format
+msgid "считаем с %(since)s"
+msgstr "counting since %(since)s"
+
+#: templates/admin/_site_visits.html:53
+#, python-format
+msgid "За последние %(days)s %(days_word)s — %(visits)s %(visits_word)s."
+msgstr "In the last %(days)s %(days_word)s: %(visits)s %(visits_word)s."
+
+#: templates/admin/_site_visits.html:53
+#, python-format
+msgid "Больше всего было %(day)s: %(visitors)s %(visitors_word)s."
+msgstr "The busiest day was %(day)s: %(visitors)s %(visitors_word)s."
+
+#: templates/admin/_site_visits.html:135
+#, python-format
+msgid ""
+"Визит — это один человек за один день: кто читал в субботу и снова в "
+"воскресенье, засчитан дважды, потому что никого не отслеживают изо дня в "
+"день. Ни cookie, ни сторонних сервисов: каждую страницу считает сам сайт, "
+"когда её отдаёт. Поисковики, превью ссылок и другие роботы не считаются, как "
+"и все, кто вошёл в эту админку. Подробные записи хранятся %(keep)s "
+"%(keep_word)s."
+msgstr ""
+"A visit is one person on one day: someone who read on Saturday and again on "
+"Sunday counts twice, because nobody is followed from one day to the next. No "
+"cookies, no outside services: the site counts each page itself as it serves "
+"it. Search engines, link previews and other robots are not counted, nor is "
+"anyone signed in to this admin. Detailed records are kept for %(keep)s "
+"%(keep_word)s."
+
+#: templates/admin/_site_visits.html:36 templates/admin/_site_visits.html:53
+#: templates/admin/_site_visits.html:64
+msgid "посетитель"
+msgid_plural "посетителей"
+msgstr[0] "visitor"
+msgstr[1] "visitors"
+
+#: templates/admin/_site_visits.html:36 templates/admin/_site_visits.html:53
+msgid "визит"
+msgid_plural "визитов"
+msgstr[0] "visit"
+msgstr[1] "visits"
+
+#: templates/admin/_site_visits.html:36 templates/admin/_site_visits.html:64
+msgid "просмотр"
+msgid_plural "просмотров"
+msgstr[0] "view"
+msgstr[1] "views"
+
+#: templates/admin/_site_visits.html:47 templates/admin/_site_visits.html:53
+#: templates/admin/_site_visits.html:135
+msgid "день"
+msgid_plural "дней"
+msgstr[0] "day"
+msgstr[1] "days"
+
+#: templates/admin/base_site.html:40
+msgid "Управление сайтом"
+msgstr "Site administration"
+
+#: templates/admin/index.html:35
+msgid "Ждёт вашего внимания"
+msgstr "Waiting for you"
+
+#: templates/admin/index.html:36
+msgid "Подсчитано сейчас, при открытии страницы."
+msgstr "Counted just now, when this page opened."
+
+#: templates/admin/index.html:50
+msgid "Ничего не ждёт: записки, письма, обращения и заявки — всё разобрано."
+msgstr ""
+"Nothing is waiting: notes, messages, inquiries and requests are all dealt "
+"with."
