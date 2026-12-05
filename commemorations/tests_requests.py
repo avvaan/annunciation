@@ -424,7 +424,9 @@ class NewcomerViewTests(TestCase):
         self.assertContains(response, "Спасибо, мы получили вашу карточку")
 
     def test_a_wish_for_catechesis_is_told_to_the_office_even_without_the_list(self):
-        self._post(wants_catechesis="on")
+        # ministries.Inquirer now exists; its absence is simulated.
+        with patch("commemorations.newcomers._inquirer_model", return_value=None):
+            self._post(wants_catechesis="on")
         record = Newcomer.objects.get()
         self.assertTrue(record.wants_catechesis)
         self.assertIsNone(record.inquirer_id)
@@ -460,7 +462,9 @@ class MakeInquirerTests(TestCase):
             return make_inquirer(self.newcomer)
 
     def test_without_the_model_nothing_happens(self):
-        self.assertIsNone(make_inquirer(self.newcomer))
+        # ministries.Inquirer now exists; its absence is simulated.
+        with patch("commemorations.newcomers._inquirer_model", return_value=None):
+            self.assertIsNone(make_inquirer(self.newcomer))
         self.newcomer.refresh_from_db()
         self.assertIsNone(self.newcomer.inquirer_id)
 
@@ -524,7 +528,9 @@ class NewcomerAdminTests(TestCase):
         self.assertNotIn("Другой", shown)
 
     def test_without_the_catechesis_list_the_action_says_so(self):
-        with patch.object(self.model_admin, "message_user") as message_user:
+        # ministries.Inquirer now exists; its absence is simulated.
+        with patch.object(self.model_admin, "message_user") as message_user, \
+                patch("commemorations.newcomers._inquirer_model", return_value=None):
             self.model_admin.send_to_catechesis(self.request, Newcomer.objects.all())
         self.assertEqual(message_user.call_args.kwargs["level"], messages.WARNING)
 

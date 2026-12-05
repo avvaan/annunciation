@@ -1,0 +1,22 @@
+{% load i18n %}
+{% comment %}
+Поля публичной формы входа и регистрации. Поле-приманка для роботов
+(website) выводится отдельно и спрятано от людей: и стилем, и для
+экранного диктора.
+{% endcomment %}
+{% if form.non_field_errors %}<div class="merrors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+{% comment %}Ошибки скрытых полей (метка времени формы) иначе не увидел бы никто.{% endcomment %}
+{% for field in form.hidden_fields %}{% if field.errors %}<div class="merrors" role="alert">{{ field.errors }}</div>{% endif %}{% endfor %}
+{% for field in form.visible_fields %}
+  {% if field.name == "website" %}
+    <div class="mhp" aria-hidden="true">{{ field.label_tag }}{{ field }}</div>
+  {% else %}
+    <p class="mfield{% if field.errors %} mfield--error{% endif %}">
+      {{ field.label_tag }}
+      {{ field }}
+      {% if field.help_text %}<span class="mhelp">{{ field.help_text|safe }}</span>{% endif %}
+      {% for error in field.errors %}<span class="merror">{{ error }}</span>{% endfor %}
+    </p>
+  {% endif %}
+{% endfor %}
+{% for field in form.hidden_fields %}{{ field }}{% endfor %}

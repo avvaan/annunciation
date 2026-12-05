@@ -74,6 +74,12 @@ JOBS = (
         note="Eve of a great feast: one push notice to the phones that asked for it. "
              "Idempotent; runs only once a phone has registered.",
     ),
+    Job(
+        "send_coffee_hour_reminders", "41 9 * * *", ("send_coffee_hour_reminders",),
+        catch_up_hours=10,
+        note="Ministries: one e-mail to each Sunday's meal team, 3 and 1 days ahead. "
+             "Idempotent (each reminder is recorded on the rota entry).",
+    ),
 )
 
 

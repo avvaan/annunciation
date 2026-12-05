@@ -275,6 +275,16 @@ ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
 VISITS_ENABLED = os.environ.get("VISITS_ENABLED", "1") == "1"
 VISITS_KEEP_DAYS = int(os.environ.get("VISITS_KEEP_DAYS", "400"))
 
+# ── ministries ──
+# After signing in, people land on their portal page (the day, their tasks,
+# their ministries) rather than on the list of every ministry.
+LOGIN_REDIRECT_URL = "ministries:dashboard"
+# SHA-256 hex digest of the bearer token for the Coffee Hour API
+# (/api/ministries/coffee-hour/). Blank turns the API off. Generate a token
+# with `python -c "import secrets; print(secrets.token_urlsafe(32))"` and
+# store only its digest: `printf %s TOKEN | sha256sum`.
+COFFEE_HOUR_API_TOKEN_SHA256 = os.environ.get("COFFEE_HOUR_API_TOKEN_SHA256", "").strip().lower()
+
 # ── council ──
 # Parish council portal: meeting recordings, AI drafts, amanu, the documents
 # API and the ChMeetings sync. Every outside service is optional: a blank key

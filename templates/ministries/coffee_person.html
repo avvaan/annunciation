@@ -1,0 +1,18 @@
+{% extends "ministries/_portal.html" %}
+{% load i18n ministries_portal %}
+{% block title %}{{ participant.display_name }} — {{ block.super }}{% endblock %}
+{% block page_title %}{{ participant.display_name }}{% endblock %}
+{% block page_lede %}<p class="phead__lede">{% blocktrans with name=ministry.name %}Доброволец служения «{{ name }}»{% endblocktrans %}</p>{% endblock %}
+{% block page_content %}
+<div class="ppanel mperson">
+  <ul class="prows">
+    {% for number in phones %}
+      <li class="prow"><span class="prow__title"><a href="tel:{{ number }}">{{ number }}</a></span><span class="prow__meta">{% trans "телефон" %}</span></li>
+    {% endfor %}
+    {% if email %}<li class="prow"><span class="prow__title"><a href="mailto:{{ email }}">{{ email }}</a></span><span class="prow__meta">e-mail</span></li>{% endif %}
+    {% if not phones and not email %}<li class="pempty">{% trans "Контактов не указано." %}</li>{% endif %}
+  </ul>
+  {% if participant.pairing_note %}<p class="mhelp">{{ participant.pairing_note }}</p>{% endif %}
+</div>
+<p class="psection"><a href="{% url 'ministries:ministry_detail' slug=ministry.slug %}#schedule" class="link-more">{% trans "К графику трапезы" %}{% include "_icons.html" with icon="arrow" %}</a></p>
+{% endblock %}

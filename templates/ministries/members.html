@@ -1,0 +1,69 @@
+{% extends "ministries/_portal.html" %}
+{% load i18n ministries_portal %}
+{% block title %}{% trans "Участники" %} — {{ ministry.name }} — {{ block.super }}{% endblock %}
+{% block page_title %}{% trans "Участники" %}{% endblock %}
+{% block page_count %}<span class="phead__count">{{ active_members|length }}</span>{% endblock %}
+{% block page_actions %}<a href="{% url 'ministries:ministry_detail' slug=ministry.slug %}" class="pbtn pbtn--quiet">{{ ministry.name }}</a>{% endblock %}
+{% block page_content %}
+
+{% if pending_members %}
+<section>
+  <div class="psection__head"><h2>{% trans "Заявки на участие" %}</h2><span class="phead__count" style="margin-left:auto">{{ pending_members|length }}</span></div>
+  <ul class="prows">
+    {% for m in pending_members %}
+      <li class="prow">
+        <span class="prow__title">{{ m.user|person_name }}{% if m.message %}<span class="prow__sub">{{ m.message }}</span>{% endif %}</span>
+        <span class="prow__meta">
+          <span class="prow__date">{{ m.created_at|date:"d.m.Y" }}</span>
+          <form method="post" action="{% url 'ministries:membership_approve' pk=m.pk %}">
+            {% csrf_token %}<input type="hidden" name="next" value="members">
+            <button type="submit" class="pbtn pbtn--primary">{% trans "Принять" %}</button>
+          </form>
+          <form method="post" action="{% url 'ministries:member_remove' pk=m.pk %}">
+            {% csrf_token %}<button type="submit" class="pbtn pbtn--quiet">{% trans "Отклонить" %}</button>
+          </form>
+        </span>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="psection">
+  <div class="psection__head"><h2>{% trans "Состав служения" %}</h2></div>
+  <ul class="prows">
+    {% for m in active_members %}
+      <li class="prow">
+        <span class="prow__title">{{ m.user|person_name }}
+          {% if is_member and m.user.email %}<span class="prow__sub"><a href="mailto:{{ m.user.email }}">{{ m.user.email }}</a></span>{% endif %}</span>
+        <span class="prow__meta">
+          {% if m.role == "leader" %}<span class="tag tag--soon">{% trans "руководитель" %}</span>{% endif %}
+          {% if is_leader and m.user_id != user.id %}
+            {% if m.role == "leader" %}
+              <form method="post" action="{% url 'ministries:member_demote' pk=m.pk %}">{% csrf_token %}<button type="submit" class="mlink-btn">{% trans "сделать участником" %}</button></form>
+            {% else %}
+              <form method="post" action="{% url 'ministries:member_promote' pk=m.pk %}">{% csrf_token %}<button type="submit" class="mlink-btn">{% trans "сделать со-руководителем" %}</button></form>
+            {% endif %}
+            <form method="post" action="{% url 'ministries:member_remove' pk=m.pk %}"
+                  onsubmit="return confirm('{% trans "Убрать из служения?" %}')">{% csrf_token %}<button type="submit" class="mlink-btn mlink-btn--danger">{% trans "убрать" %}</button></form>
+          {% endif %}
+        </span>
+      </li>
+    {% empty %}
+      <li class="pempty">{% trans "В служении пока никого нет." %}</li>
+    {% endfor %}
+  </ul>
+</section>
+
+{% if add_form %}
+<section class="psection">
+  <div class="psection__head"><h2>{% trans "Добавить участника" %}</h2></div>
+  <p class="mhelp">{% trans "Человек уже должен быть зарегистрирован в портале. Он сразу станет участником и получит письмо." %}</p>
+  <form method="post" action="{% url 'ministries:member_add' slug=ministry.slug %}" class="mrow-form">
+    {% csrf_token %}
+    {% for field in add_form %}<label>{{ field.label }} {{ field }}</label>{% endfor %}
+    <button type="submit">{% trans "Добавить" %}</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

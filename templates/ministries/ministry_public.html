@@ -44,24 +44,63 @@
   {% endif %}
 
 
+  {% if events %}
+    <section class="portal-section" id="events">
+      <h2>{% trans "Ближайшие события" %}</h2>
+      <ul class="rota">
+        {% for e in events %}
+          <li>
+            <span class="rota__date">{{ e.date|date:"j E" }}{% if e.time %}, {{ e.time|time:"H:i" }}{% endif %}</span>
+            <span>{{ e.title }}{% if e.location %} · {{ e.location }}{% endif %}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      <p><a href="{% url 'events:list' %}" class="link-more">{% trans "Все события прихода" %}{% include "_icons.html" with icon="arrow" %}</a></p>
+    </section>
+  {% endif %}
+
   <section class="portal-section">
     <h2>{% trans "Ближайший график" %}</h2>
+    {% if ministry.is_coffee_hour %}
+      <p><a href="{% url 'ministries:coffee_hour_schedule' %}" class="link-more">{% trans "Полный график трапезы после Литургии" %}{% include "_icons.html" with icon="arrow" %}</a></p>
+    {% else %}
     <ul class="rota">
       {% for e in schedule_entries %}
         <li>
           <span class="rota__date">{{ e.date|date:"d.m.Y" }}</span>
-          <span>{{ e.person.get_full_name|default:e.person|default:"—" }}</span>
+          <span>{{ e.team_label|default:"—" }}{% if e.note %} · {{ e.note }}{% endif %}</span>
         </li>
       {% empty %}<li><span class="empty">{% trans "График пока не составлен." %}</span></li>{% endfor %}
     </ul>
+    {% endif %}
   </section>
 
+  {% if documents or reports %}
+    <section class="portal-section" id="library">
+      <h2>{% trans "Материалы" %}</h2>
+      <ul class="rota">
+        {% for d in documents %}
+          <li><span class="rota__date">{{ d.uploaded_at|date:"d.m.Y" }}</span>
+            <span><a href="{% url 'ministries:document_download' pk=d.pk %}">{{ d.title }}</a>{% if d.description %} — {{ d.description }}{% endif %}</span></li>
+        {% endfor %}
+        {% for r in reports %}
+          <li><span class="rota__date">{{ r.created_at|date:"d.m.Y" }}</span>
+            <span><a href="{% url 'ministries:report_detail' pk=r.pk %}">{{ r.title }}</a>{% if r.period %} — {{ r.period }}{% endif %}</span></li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
   {% if photos %}
-    <section class="portal-section">
+    <section class="portal-section" id="photos">
       <h2>{% trans "Фотографии" %}</h2>
       <div class="photo-grid">
         {% for p in photos %}<img src="{{ p.image.url }}" alt="{{ p.caption }}" loading="lazy">{% endfor %}
       </div>
+      <p>
+        <a href="{% url 'ministries:ministry_gallery' slug=ministry.slug %}" class="link-more">{% trans "Все фотографии служения" %}{% include "_icons.html" with icon="arrow" %}</a>
+        {% if gallery_album %}&nbsp; <a href="{{ gallery_album.get_absolute_url }}" class="link-more">{% trans "Альбом в фотогалерее" %}{% include "_icons.html" with icon="arrow" %}</a>{% endif %}
+      </p>
     </section>
   {% endif %}
 

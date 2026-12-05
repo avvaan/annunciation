@@ -1,0 +1,24 @@
+{% extends "ministries/_portal.html" %}
+{% load i18n %}
+{% block title %}{% if is_edit %}{% trans "Изменить запись" %}{% else %}{% trans "Новая запись в графике" %}{% endif %} — {{ block.super }}{% endblock %}
+{% block page_title %}{% if is_edit %}{% trans "Изменить запись" %}{% elif ministry.is_catechists %}{% trans "Новое занятие" %}{% else %}{% trans "Новая запись в графике" %}{% endif %}{% endblock %}
+{% block page_lede %}<p class="phead__lede">{{ ministry.name }}{% if ministry.is_catechists %} · {% trans "занятия по субботам; занятые субботы выбрать нельзя" %}{% endif %}</p>{% endblock %}
+{% block page_content %}
+<form method="post" class="pform mform">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <div class="ppanel__actions">
+    <button type="submit">{% if is_edit %}{% trans "Сохранить" %}{% else %}{% trans "Добавить" %}{% endif %}</button>
+    <a href="{% url 'ministries:ministry_detail' slug=ministry.slug %}#schedule" class="pbtn pbtn--quiet">{% trans "Отмена" %}</a>
+  </div>
+</form>
+{% if past_topics %}
+<section class="psection">
+  <div class="psection__head"><h2>{% trans "Уже пройдено" %}</h2></div>
+  <table class="mtable">
+    <thead><tr><th>{% trans "Дата" %}</th><th>{% trans "Тема" %}</th><th>{% trans "Катехизатор" %}</th></tr></thead>
+    <tbody>{% for e in past_topics %}<tr><td>{{ e.date|date:"d.m.Y" }}</td><td>{{ e.note }}</td><td>{{ e.person_label }}</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

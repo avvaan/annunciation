@@ -1,0 +1,143 @@
+{% extends "ministries/_portal.html" %}
+{% load i18n ministries_portal plurals %}
+{% comment %}
+Первая страница портала после входа. Сначала то, ради чего сюда заходят:
+какой сегодня день и что за мной числится. Список всех служений — в
+шапке, он нужен реже.
+{% endcomment %}
+{% block title %}{% trans "Мой портал" %} — {{ block.super }}{% endblock %}
+{% block page_title %}{% blocktrans with name=user.first_name|default:user.username %}Здравствуйте, {{ name }}{% endblocktrans %}{% endblock %}
+{% block page_lede %}<p class="phead__lede">{{ today|date:"l, j E Y" }}</p>{% endblock %}
+{% block page_actions %}
+  {% if is_council %}<a href="{% url 'council:dashboard' %}" class="pbtn">{% trans "Совет прихода" %}</a>{% endif %}
+{% endblock %}
+
+{% block page_content %}
+
+{% if can_approve and pending_signups %}
+  <p class="pnotice">
+    <strong>{% blocktrans with n=pending_signups word=pending_signups|ru_plural:"новая регистрация ждёт,новые регистрации ждут,новых регистраций ждут" %}{{ n }} {{ word }} одобрения.{% endblocktrans %}</strong>
+    <a href="{% url 'ministries:account_approvals' %}" class="pbtn pbtn--primary">{% trans "Рассмотреть" %}</a>
+  </p>
+{% endif %}
+
+<section class="mday" aria-labelledby="day-title">
+  <div class="mday__main">
+    <h2 id="day-title">{% trans "День" %}</h2>
+    {% if service_day %}
+      <p class="mday__date">
+        {% if service_day.date == today %}{% trans "Сегодня" %}{% else %}{{ service_day.date|date:"l, j E" }}{% endif %}{% if service_day.feast_title %} — {{ service_day.feast_title }}{% endif %}
+      </p>
+      <ul class="mday__services">
+        {% for item in service_day.items.all %}
+          <li><span class="mday__time">{{ item.time|time:"H:i" }}</span> {{ item.service_type.name }}{% if item.note %} <span class="mday__note">{{ item.note }}</span>{% endif %}</li>
+        {% empty %}<li>{% trans "Богослужений не назначено." %}</li>{% endfor %}
+      </ul>
+      <a href="{% url 'services:schedule' %}" class="link-more">{% trans "Всё расписание" %}{% include "_icons.html" with icon="arrow" %}</a>
+    {% else %}
+      <p>{% trans "Ближайшие богослужения ещё не опубликованы." %}</p>
+    {% endif %}
+  </div>
+  <div class="mday__fast{% if fasting.is_fast %} mday__fast--on{% endif %}">
+    <h3>{% include "_icons.html" with icon="fast" %} {{ fasting.label }}</h3>
+    {% if fasting.note %}<p>{{ fasting.note }}</p>{% endif %}
+  </div>
+</section>
+
+<div class="pgrid pgrid--2 psection">
+  <section>
+    <div class="psection__head">
+      <h2>{% trans "Мои дела" %}</h2>
+      <span class="phead__count" style="margin-left:auto">{{ my_tasks|length }}</span>
+    </div>
+    <ul class="prows">
+      {% for t in my_tasks %}{% include "ministries/_task_row.html" with show_ministry=True from_dashboard=True %}{% empty %}
+        <li class="pempty"><strong>{% trans "За вами ничего не числится." %}</strong>
+          {% trans "Дела, которые поручат руководители служений или совет, появятся здесь." %}</li>
+      {% endfor %}
+    </ul>
+
+    {% if my_turns %}
+      <div class="psection__head" style="margin-top:var(--sp-4)"><h2>{% trans "Мои дежурства" %}</h2></div>
+      <ul class="prows">
+        {% for a in my_turns %}
+          <li class="prow">
+            <span class="prow__lead">{% include "_icons.html" with icon="clock" %}</span>
+            <a class="prow__title" href="{% url 'ministries:ministry_detail' slug=a.entry.ministry.slug %}#schedule">{{ a.entry.ministry.name }}
+              {% if a.entry.team_label %}<span class="prow__sub">{{ a.entry.team_label }}</span>{% endif %}</a>
+            <span class="prow__meta"><span class="prow__date">{{ a.entry.date|date:"d.m.Y" }}</span></span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </section>
+
+  <section>
+    <div class="psection__head">
+      <h2>{% trans "Мои служения" %}</h2>
+      <a href="{% url 'ministries:ministry_list' %}" class="link-more">{% trans "Все служения" %}</a>
+    </div>
+    <ul class="prows">
+      {% for row in my_ministries %}
+        <li class="prow">
+          <a class="prow__title" href="{% url 'ministries:ministry_detail' slug=row.ministry.slug %}">{{ row.ministry.name }}
+            {% if row.membership and row.membership.status == "pending" %}<span class="prow__sub">{% trans "заявка на рассмотрении" %}</span>{% endif %}</a>
+          <span class="prow__meta">
+            {% if row.pending %}<a class="tag tag--soon" href="{% url 'ministries:ministry_members' slug=row.ministry.slug %}">{{ row.pending }} {{ row.pending|ru_plural:"заявка,заявки,заявок" }}</a>{% endif %}
+            {% if row.membership.role == "leader" or not row.membership %}<span class="tag">{% trans "ведёте" %}</span>{% endif %}
+          </span>
+        </li>
+      {% empty %}
+        <li class="pempty"><strong>{% trans "Вы пока не участвуете ни в одном служении." %}</strong>
+          {% trans "Выберите служение и подайте заявку — руководитель её рассмотрит." %}
+          <a href="{% url 'ministries:ministry_list' %}" class="pbtn">{% trans "Выбрать служение" %}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<div class="pgrid pgrid--2 psection">
+  {% if is_council %}
+  <section class="ppanel mcouncil">
+    <div class="psection__head"><h2>{% trans "Совет прихода" %}</h2></div>
+    <p>{% blocktrans with n=council_open_tasks word=council_open_tasks|ru_plural:"поручение,поручения,поручений" %}{{ n }} {{ word }} совета в работе.{% endblocktrans %}</p>
+    <p class="ppanel__actions">
+      <a href="{% url 'council:dashboard' %}" class="pbtn pbtn--primary">{% trans "Сводка совета" %}</a>
+      <a href="{% url 'council:task_list' %}" class="pbtn">{% trans "Поручения" %}</a>
+    </p>
+  </section>
+  {% endif %}
+
+  <section>
+    <div class="psection__head">
+      <h2>{% trans "Дни рождения" %}</h2>
+      <span class="phead__count" style="margin-left:auto">{% blocktrans with day=birthday_start|date:"j E" %}неделя с {{ day }}{% endblocktrans %}</span>
+    </div>
+    <ul class="prows">
+      {% for b in birthdays %}
+        <li class="prow">
+          <span class="prow__title">{{ b.name }}</span>
+          <span class="prow__meta">{% if b.is_today %}<span class="tag tag--soon">{% trans "сегодня" %}</span>{% endif %}<span class="prow__date">{{ b.date|date:"j E" }}</span></span>
+        </li>
+      {% empty %}
+        <li class="pempty">{% trans "На этой неделе дней рождения нет — или даты ещё не внесены." %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section>
+    <div class="psection__head"><h2>{% trans "Новое в служениях" %}</h2></div>
+    <ul class="prows">
+      {% for item in activity %}
+        <li class="prow">
+          <span class="prow__lead">{% if item.kind == "topic" %}{% include "_icons.html" with icon="chevron" %}{% else %}{% include "_icons.html" with icon="document" %}{% endif %}</span>
+          <a class="prow__title" href="{{ item.url }}">{{ item.title }}<span class="prow__sub">{{ item.ministry.name }}</span></a>
+          <span class="prow__meta"><span class="prow__date">{{ item.when|date:"d.m.Y" }}</span></span>
+        </li>
+      {% empty %}
+        <li class="pempty">{% trans "Пока ничего нового." %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

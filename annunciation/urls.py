@@ -22,6 +22,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("ckeditor5/", include("django_ckeditor_5.urls")),
     path("i18n/", include("django.conf.urls.i18n")),
+    # Token-protected Coffee Hour API: one address in every language.
+    path("api/ministries/coffee-hour/", include("ministries.api_urls")),
     # Machine endpoints of the blog and the newsletter (bearer token, JSON):
     # one path each, no /en/ twin. Ahead of the i18n pages below.
     path("blog/api/", include("blog.api_urls")),

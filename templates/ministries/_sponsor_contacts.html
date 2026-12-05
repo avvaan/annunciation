@@ -1,0 +1,20 @@
+{% load i18n ministries_portal %}
+{% if contacts %}
+<ol class="mlist mcontacts">
+  {% for c in contacts %}
+    <li>
+      <span class="prow__date">{{ c.contacted_on|date:"d.m.Y" }}</span>
+      <span class="tag">{{ c.get_method_display }}</span>
+      <strong>{{ c.who }}</strong>
+      <div>{{ c.outcome|linebreaksbr }}</div>
+      {% if c.next_step %}<div class="mhelp">{% trans "Дальше:" %} {{ c.next_step }}</div>{% endif %}
+      {% if is_leader or c.logged_by_id == user.id %}
+        <form method="post" action="{% url 'ministries:sponsor_contact_delete' pk=c.pk %}" onsubmit="return confirm('{% trans "Удалить запись о разговоре?" %}')">
+          {% csrf_token %}
+          <button type="submit" class="mlink-btn mlink-btn--danger">{% trans "удалить" %}</button>
+        </form>
+      {% endif %}
+    </li>
+  {% endfor %}
+</ol>
+{% endif %}

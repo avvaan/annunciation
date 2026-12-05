@@ -1,0 +1,16 @@
+{% load i18n ministries_portal %}
+{% with current=request.resolver_match.url_name %}
+{% if user.is_authenticated %}
+  <a href="{% url 'ministries:dashboard' %}"{% if current == "dashboard" %} aria-current="page"{% endif %}>{% trans "Мой портал" %}</a>
+{% endif %}
+<a href="{% url 'ministries:ministry_list' %}"{% if current == "ministry_list" %} aria-current="page"{% endif %}>{% trans "Все служения" %}</a>
+{% if ministry %}
+  <a href="{% url 'ministries:ministry_detail' slug=ministry.slug %}"{% if current == "ministry_detail" %} aria-current="page"{% endif %}>{{ ministry.name }}</a>
+{% endif %}
+{% if user.is_authenticated %}
+  {% if user|can_approve_accounts %}
+    <a href="{% url 'ministries:account_approvals' %}"{% if current == "account_approvals" %} aria-current="page"{% endif %}>{% trans "Регистрации" %}</a>
+  {% endif %}
+  <a href="{% url 'ministries:profile' %}"{% if current == "profile" or current == "notification_settings" or current == "password_change" %} aria-current="page"{% endif %}>{% trans "Профиль" %}</a>
+{% endif %}
+{% endwith %}

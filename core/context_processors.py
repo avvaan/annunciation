@@ -16,8 +16,20 @@ def _shop_in_menu():
         return False
 
 
+def _coffee_in_menu():
+    """The Coffee Hour rota is linked once a public ministry keeps one."""
+    try:
+        from ministries.coffee_hour import coffee_ministry
+
+        ministry = coffee_ministry()
+        return bool(ministry is not None and not ministry.is_private)
+    except Exception:
+        return False
+
+
 def site_settings(request):
     return {
         "site_settings": SiteSettings.get_solo(),
         "shop_in_menu": SimpleLazyObject(_shop_in_menu),
+        "coffee_in_menu": SimpleLazyObject(_coffee_in_menu),
     }

@@ -1,0 +1,354 @@
+{% load i18n ministries_portal plurals %}
+{% comment %}
+Очередь дежурных трапезы — один и тот же фрагмент на странице служения и на
+открытой странице «Трапеза после Литургии». Разница только в том, сколько
+видит посетитель:
+
+  can_see_contacts — участники и руководители: телефоны, e-mail, список
+                     добровольцев, памятка для печати;
+  can_manage       — руководители: список, очередь, круги, пометки о посте,
+                     кто в какое воскресенье.
+
+Гость видит воскресенья и имена — без телефонов. Все действия — обычные
+формы, страница работает без JavaScript; перетаскивание и поиск имени
+только ускоряют.
+
+Порядок — порядок вопросов, с которыми сюда приходят: «я дежурю?», «что
+нужно сделать прежде, чем планировать?», список людей, воскресенья и
+только потом обязанности, которые дежурные и так знают.
+{% endcomment %}
+<div class="mrota" data-coffee-calendar
+     data-assign-url="{% url 'ministries:coffee_assign' slug=ministry.slug %}"
+     data-unassign-url="{% url 'ministries:coffee_unassign' slug=ministry.slug %}">
+
+  {% if my_turns %}{% with turn=my_turns.0 %}
+  <a class="mrota-mine" href="#week-{{ turn.sunday|date:'Y-m-d' }}">
+    <span class="mrota-kicker">{% trans "Ваше дежурство" %}</span>
+    <strong>
+      {% if turn.is_today %}{% trans "Сегодня" %}{% elif turn.weeks_away == 0 %}{% trans "В это воскресенье" %}{% elif turn.weeks_away == 1 %}{% trans "В следующее воскресенье" %}{% endif %}
+      {{ turn.ru_sunday }}
+    </strong>
+    {% if turn.fasting.is_fast %}<span class="mrota-mine-fast">{{ turn.fasting.label }} — {{ turn.fasting.note }}</span>{% endif %}
+    {% if my_turns|length > 1 %}
+      <span class="mrota-muted">{% trans "Ещё:" %} {% for other in my_turns|slice:"1:" %}{{ other.ru_sunday }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+    {% endif %}
+  </a>
+  {% endwith %}{% endif %}
+
+  {% if alert_shown %}
+  <form method="post" class="mrota-alert pnotice" action="{% url 'ministries:coffee_new_cycle' slug=ministry.slug %}"
+        onsubmit="return confirm('{% trans "Начать новый круг и заполнить пустые воскресенья? Все снова станут свободны; уже расписанные воскресенья не изменятся." %}');">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next_url }}">
+    <input type="hidden" name="fill" value="{{ weeks_ahead }}">
+    <span><strong>{% trans "В этом круге все уже дежурили." %}</strong>
+      {{ empty_weeks }} {{ empty_weeks|ru_plural:"воскресенье ещё пустое,воскресенья ещё пустые,воскресений ещё пустые" }}.</span>
+    <button type="submit" class="pbtn pbtn--primary">{% trans "Начать новый круг и заполнить" %}</button>
+  </form>
+  {% endif %}
+
+  {% if can_see_contacts %}
+  <section class="mrota-section" id="volunteers">
+    <details class="mrota-roster"{% if roster_open %} open{% endif %}>
+      <summary>
+        <strong>{% trans "Добровольцы трапезы" %}</strong>
+        <span class="mrota-muted">
+          {% blocktrans with active=active_count total=volunteers|length %}в очереди {{ active }} из {{ total }}{% endblocktrans %}
+          {% if one_turn_per_cycle %} · {% blocktrans with served=cycle_served size=cycle_size %}в этом круге отдежурили {{ served }} из {{ size }}{% endblocktrans %}{% if cycle_started_on %} · {% blocktrans with day=cycle_started_on|date:"j E" %}круг начат {{ day }}{% endblocktrans %}{% endif %}{% endif %}
+        </span>
+      </summary>
+
+      {% if can_manage %}
+      <details class="mfold">
+        <summary>+ {% trans "Добавить добровольца" %}</summary>
+        <form method="post" action="{% url 'ministries:coffee_volunteer_add' slug=ministry.slug %}" class="pform mform">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next_url }}">
+          {{ volunteer_form.as_p }}
+          <p class="mhelp">{% trans "Учётная запись не обязательна — в очередь можно поставить и того, кто никогда не входит в портал." %}</p>
+          <button type="submit">{% trans "Добавить" %}</button>
+        </form>
+      </details>
+
+      <details class="mfold">
+        <summary>{% trans "Настройки очереди и как это работает" %}</summary>
+        <form method="post" action="{% url 'ministries:coffee_settings' slug=ministry.slug %}" class="mrow-form">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next_url }}">
+          <label class="mcheck"><input type="checkbox" name="one_turn_per_cycle" {% if one_turn_per_cycle %}checked{% endif %}> {% trans "Каждый дежурит один раз за круг" %}</label>
+          <label>{% trans "Человек в воскресенье" %} <input type="number" name="team_size" value="{{ people_per_sunday }}" min="1" max="12"></label>
+          {% if one_turn_per_cycle %}
+            <label>{% trans "Круг начат" %} <input type="date" name="cycle_started_on" value="{{ cycle_started_on|date:'Y-m-d' }}"></label>
+          {% endif %}
+          <button type="submit">{% trans "Сохранить" %}</button>
+        </form>
+        <p class="mhelp">{% trans "Отдежуривший ждёт, пока вы не начнёте следующий круг. Сам по себе новый круг не начинается." %}</p>
+        <ol class="mlist">
+          <li>{% trans "Добавьте добровольца — достаточно имени и телефона." %}</li>
+          <li>{% trans "Поставьте его на воскресенье: перетащите имя на неделю или выберите в поле «Добавить» под неделей." %}</li>
+          <li>{% trans "Остальное можно заполнить автоматически — очередь двигается по кругу и не трогает воскресенья, расписанные вручную." %}</li>
+          <li>{% trans "Распечатайте памятку на неделю и отдайте дежурным." %}</li>
+        </ol>
+      </details>
+      {% endif %}
+
+      {% if volunteers %}
+      <div class="mtable-wrap">
+        <table class="mtable">
+          <thead><tr>
+            <th>{% trans "Имя" %}</th><th>{% trans "Телефон" %}</th><th class="mcol-wide">{% trans "E-mail" %}</th><th>{% trans "В очереди" %}</th>{% if can_manage %}<th></th>{% endif %}
+          </tr></thead>
+          <tbody>
+          {% for v in volunteers %}
+            <tr id="volunteer-{{ v.pk }}"{% if v.possible_duplicate %} class="mrota-dupe"{% endif %}>
+              <td><strong>{{ v.display_name }}</strong>
+                {% if v.possible_duplicate %}<span class="tag tag--soon" title="{% trans "У другого добровольца то же имя, e-mail или телефон. Если это один человек, удалите одну строку." %}">{% trans "возможно, дубль" %}</span>{% endif %}
+                {% if v.pairing_note %}<span class="prow__sub">{{ v.pairing_note }}</span>{% endif %}</td>
+              <td>{% if v.contact_phone %}<a href="tel:{{ v.contact_phone }}">{{ v.contact_phone }}</a>{% else %}—{% endif %}</td>
+              <td class="mcol-wide">{% if v.contact_email %}<a href="mailto:{{ v.contact_email }}">{{ v.contact_email }}</a>{% else %}—{% endif %}</td>
+              <td>
+                {% if not v.is_active %}<span class="tag tag--draft">{% trans "пауза" %}</span>
+                {% elif v.scheduled_on %}<span class="tag tag--soon">{{ v.scheduled_on|date:"j E" }}</span>
+                {% elif v.served_this_cycle %}<span class="tag tag--done">{% trans "отдежурил(а)" %}</span>
+                {% else %}<span class="tag">{% trans "ждёт" %}</span>{% endif %}
+                {% if can_manage and one_turn_per_cycle and v.is_active and not v.scheduled_on %}
+                  <form method="post" action="{% url 'ministries:coffee_volunteer_served' slug=ministry.slug pk=v.pk %}" class="minline">
+                    {% csrf_token %}<input type="hidden" name="next" value="{{ next_url }}">
+                    {% if v.served_this_cycle %}<input type="hidden" name="served" value="no"><button type="submit" class="mlink-btn">{% trans "отменить" %}</button>
+                    {% else %}<input type="hidden" name="served" value="yes"><button type="submit" class="mlink-btn">{% trans "отметить: дежурил(а)" %}</button>{% endif %}
+                  </form>
+                {% endif %}
+              </td>
+              {% if can_manage %}<td>
+                {% if editing_volunteer.pk == v.pk %}<a class="ptoolbar__link" href="{{ next_url }}?roster=open#volunteer-{{ v.pk }}">{% trans "закрыть" %}</a>
+                {% else %}<a class="ptoolbar__link" href="{{ next_url }}?edit={{ v.pk }}#volunteer-{{ v.pk }}">{% trans "изменить" %}</a>{% endif %}
+              </td>{% endif %}
+            </tr>
+            {% if editing_volunteer.pk == v.pk %}
+            <tr class="mrota-edit"><td colspan="5">
+              <form method="post" action="{% url 'ministries:coffee_volunteer_edit' slug=ministry.slug pk=v.pk %}" class="pform mform">
+                {% csrf_token %}<input type="hidden" name="next" value="{{ next_url }}">
+                {{ volunteer_edit_form.as_p }}
+                <div class="ppanel__actions">
+                  <button type="submit">{% trans "Сохранить" %}</button>
+                  <a class="pbtn pbtn--quiet" href="{{ next_url }}?roster=open#volunteer-{{ v.pk }}">{% trans "Отмена" %}</a>
+                </div>
+              </form>
+              <form method="post" action="{% url 'ministries:coffee_volunteer_delete' slug=ministry.slug pk=v.pk %}"
+                    onsubmit="return confirm('{% blocktrans with name=v.display_name %}Удалить {{ name }} из списка? Его будущие воскресенья освободятся.{% endblocktrans %}');">
+                {% csrf_token %}<input type="hidden" name="next" value="{{ next_url }}">
+                <button type="submit" class="mlink-btn mlink-btn--danger">{% trans "удалить из списка" %}</button>
+              </form>
+            </td></tr>
+            {% endif %}
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <p class="pempty">{% trans "Добровольцев пока нет." %}</p>
+      {% endif %}
+    </details>
+  </section>
+  {% endif %}
+
+  <section class="mrota-section" id="coffee-weeks">
+    <div class="psection__head">
+      <h2>{% trans "Ближайшие воскресенья" %}</h2>
+      <div class="mrota-actions">
+        {% if not rota_public %}<a class="pbtn" href="{% url 'ministries:coffee_hour_schedule_print' %}" target="_blank" rel="noopener">{% trans "Печать — одна страница" %}</a>{% endif %}
+        {% if can_see_contacts %}<a class="pbtn pbtn--quiet" href="{% url 'ministries:coffee_handout' slug=ministry.slug %}?weeks=4" target="_blank" rel="noopener">{% trans "Памятки на 4 воскресенья" %}</a>{% endif %}
+        <a class="pbtn pbtn--quiet" href="{% url 'ministries:schedule_pdf' slug=ministry.slug %}">PDF</a>
+      </div>
+    </div>
+
+    {% if weeks %}
+    <div class="mrota-find" data-rota-find hidden>
+      <label for="rota-find-input">{% trans "Найти имя" %}</label>
+      <input type="search" id="rota-find-input" autocomplete="off" placeholder="{% trans "Начните вводить имя…" %}">
+      <p class="mrota-muted" aria-live="polite" data-none="{% trans "Этого имени нет в ближайших воскресеньях." %}" data-found="{% trans "Дежурит:" %}"></p>
+    </div>
+    {% endif %}
+
+    {% if can_manage %}
+    <details class="mfold">
+      <summary>{% trans "Заполнить или очистить воскресенья" %}</summary>
+      <div class="mrow-form">
+        <form method="post" action="{% url 'ministries:schedule_generate' slug=ministry.slug %}" class="mrow-form"
+              onsubmit="return confirm('{% trans "Заполнить пустые воскресенья по очереди? Уже расписанные не изменятся." %}');">
+          {% csrf_token %}<input type="hidden" name="next" value="{{ next_url }}">
+          <label>{% trans "Недель" %} <input type="number" name="weeks" value="{{ weeks_ahead }}" min="1" max="52"></label>
+          <button type="submit">{% trans "Заполнить по очереди" %}</button>
+        </form>
+        <form method="post" action="{% url 'ministries:schedule_clear' slug=ministry.slug %}"
+              onsubmit="return confirm('{% trans "Удалить все предстоящие воскресенья? Прошедшие останутся." %}');">
+          {% csrf_token %}<input type="hidden" name="next" value="{{ next_url }}">
+          <button type="submit" class="pbtn pbtn--quiet">{% trans "Очистить предстоящие" %}</button>
+        </form>
+      </div>
+      <p class="mhelp">{% trans "«Заполнить» трогает только пустые воскресенья. «Очистить» удаляет весь план вперёд, и вернуть его нельзя." %}
+        {% if one_turn_per_cycle and cycle_complete %}<strong>{% trans "В этом круге все уже дежурили — пока не начат новый круг, заполнять некем." %}</strong>{% endif %}</p>
+    </details>
+    {% endif %}
+
+    <div class="mrota-board{% if can_manage %} mrota-board--pool{% endif %}">
+      {% if can_manage %}
+      <aside class="mrota-pool">
+        <h3>{% trans "Свободные добровольцы" %}</h3>
+        <p class="mrota-muted">{% trans "Перетащите имя на воскресенье или выберите его под неделей." %}</p>
+        {% if one_turn_per_cycle and not alert_shown %}
+          <form method="post" action="{% url 'ministries:coffee_new_cycle' slug=ministry.slug %}"
+                onsubmit="return confirm('{% trans "Начать новый круг? Все снова станут свободны. Расписанные воскресенья не изменятся." %}');">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ next_url }}">
+            <p class="mrota-muted">{% if cycle_complete %}{% trans "В этом круге отдежурили все." %}{% else %}{% blocktrans with left=cycle_remaining %}ещё ждут очереди в этом круге: {{ left }}{% endblocktrans %}{% endif %}</p>
+            <button type="submit" class="pbtn{% if cycle_complete %} pbtn--primary{% endif %}">{% trans "Начать новый круг" %}</button>
+          </form>
+        {% endif %}
+        {% if pool_available %}
+          <div class="mrota-chips">
+            {% for v in pool_available %}<span class="mrota-chip" draggable="true" data-participant="{{ v.pk }}" data-name="{{ v.display_name }}" title="{{ v.pairing_note|default:v.display_name }}">{{ v.display_name }}</span>{% endfor %}
+          </div>
+        {% elif volunteers %}
+          <p class="mrota-muted">{% trans "Сейчас ставить некого." %}</p>
+        {% else %}
+          <p class="mrota-muted">{% trans "Сначала добавьте добровольцев в список выше." %}</p>
+        {% endif %}
+        {% if pool_unavailable %}
+          <details class="mfold">
+            <summary>{{ pool_unavailable|length }} {{ pool_unavailable|length|ru_plural:"уже стоит или на паузе,уже стоят или на паузе,уже стоят или на паузе" }}</summary>
+            <div class="mrota-chips">
+              {% for v in pool_unavailable %}
+                <span class="mrota-chip mrota-chip--off" aria-disabled="true">{{ v.display_name }}{% if not v.is_active %} <small>{% trans "пауза" %}</small>{% elif v.scheduled_on %} <small>{{ v.scheduled_on|date:"j.m" }}</small>{% else %} <small>{% trans "отдежурил(а)" %}</small>{% endif %}</span>
+              {% endfor %}
+            </div>
+          </details>
+        {% endif %}
+      </aside>
+      {% endif %}
+
+      <div class="mrota-weeks">
+        {% for w in weeks %}
+        {% if can_manage or w.is_planned %}
+        <article class="mrota-week{% if w.fasting.is_fast %} mrota-week--fast{% endif %}{% if w.mine %} mrota-week--mine{% endif %}"
+                 id="week-{{ w.sunday|date:'Y-m-d' }}" data-week="{{ w.sunday|date:'Y-m-d' }}" data-drop-zone>
+          <header class="mrota-week__head">
+            <div>
+              {% if w.is_today %}<span class="mrota-kicker">{% trans "Сегодня" %}</span>
+              {% elif w.weeks_away == 0 %}<span class="mrota-kicker">{% trans "В это воскресенье" %}</span>
+              {% elif w.weeks_away == 1 %}<span class="mrota-kicker">{% trans "В следующее воскресенье" %}</span>{% endif %}
+              <h3>{{ w.ru_sunday }}</h3>
+            </div>
+            <span class="tag{% if w.fasting.is_fast %} tag--closed{% else %} tag--draft{% endif %}">{% include "_icons.html" with icon="fast" %}{{ w.fasting.label }}</span>
+          </header>
+          {% if w.fasting.is_fast and w.fasting.note %}<p class="mrota-fast-note">{{ w.fasting.note }}</p>{% endif %}
+
+          <div class="mrota-people" data-people>
+            {% for p in w.people %}
+              <span class="mrota-chip mrota-chip--set{% if p.mine %} mrota-chip--mine{% endif %}" data-participant="{{ p.participant.pk }}">
+                {% if can_see_contacts and p.participant.user_id %}<a href="{% url 'ministries:coffee_person' slug=ministry.slug user_id=p.participant.user_id %}">{{ p.name }}</a>{% else %}{{ p.name }}{% endif %}{% if p.mine %} <span class="mrota-you">{% trans "вы" %}</span>{% endif %}{% if p.phone %} <a class="mrota-phone" href="tel:{{ p.phone }}">{{ p.phone }}</a>{% endif %}
+                {% if can_manage %}
+                <form method="post" action="{% url 'ministries:coffee_unassign' slug=ministry.slug %}" class="minline">
+                  {% csrf_token %}<input type="hidden" name="next" value="{{ next_url }}">
+                  <input type="hidden" name="date" value="{{ w.sunday|date:'Y-m-d' }}">
+                  <input type="hidden" name="participant" value="{{ p.participant.pk }}">
+                  <button type="submit" class="mrota-remove" aria-label="{% blocktrans with name=p.name %}Снять {{ name }} с этого воскресенья{% endblocktrans %}">&times;</button>
+                </form>
+                {% endif %}
+              </span>
+            {% empty %}
+              {% if w.entry and w.entry.team_label %}<span class="mrota-chip">{{ w.entry.team_label }}</span>
+              {% else %}<span class="mrota-muted">{% trans "Пока никто не записан" %}</span>{% endif %}
+            {% endfor %}
+          </div>
+
+          {% if can_manage %}
+          <form method="post" action="{% url 'ministries:coffee_assign' slug=ministry.slug %}" class="mrow-form">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ next_url }}">
+            <input type="hidden" name="date" value="{{ w.sunday|date:'Y-m-d' }}">
+            <label class="mvh" for="add-{{ w.sunday|date:'Y-m-d' }}">{% trans "Добавить" %}</label>
+            <select name="participant" id="add-{{ w.sunday|date:'Y-m-d' }}">
+              <option value="">{% trans "Добавить…" %}</option>
+              {% for v in volunteers %}{% if v.pk not in w.assigned_ids and not v.served_this_cycle %}<option value="{{ v.pk }}">{{ v.display_name }}</option>{% endif %}{% endfor %}
+              {% if one_turn_per_cycle %}
+              <optgroup label="{% trans "Уже дежурили в этом круге" %}">
+                {% for v in volunteers %}{% if v.pk not in w.assigned_ids and v.served_this_cycle %}<option value="{{ v.pk }}">{{ v.display_name }}</option>{% endif %}{% endfor %}
+              </optgroup>
+              {% endif %}
+            </select>
+            <button type="submit" class="pbtn pbtn--quiet">{% trans "Добавить" %}</button>
+          </form>
+          {% endif %}
+
+          {% if can_see_contacts %}
+          <div class="mrota-week__actions">
+            <a class="ptoolbar__link" href="{% url 'ministries:coffee_handout' slug=ministry.slug %}?date={{ w.sunday|date:'Y-m-d' }}" target="_blank" rel="noopener">{% trans "Памятка" %}</a>
+            {% if can_manage and w.entry %}
+              <form method="post" action="{% url 'ministries:schedule_remind' pk=w.entry.pk %}" class="minline"
+                    onsubmit="return confirm('{% trans "Отправить одно напоминание всем дежурным этого воскресенья? Они получат одно письмо и смогут ответить друг другу." %}');">
+                {% csrf_token %}<input type="hidden" name="next" value="{{ next_url }}">
+                <button type="submit" class="mlink-btn">{% trans "Напомнить дежурным" %}</button>
+              </form>
+            {% endif %}
+          </div>
+          {% endif %}
+
+          {% if can_manage %}
+          <details class="mfold">
+            <summary>{% if w.fasting.is_custom %}{% trans "Ещё — пост (изменено вручную), очистить неделю" %}{% else %}{% trans "Ещё — пост, очистить неделю" %}{% endif %}</summary>
+            {% with d=w.sunday|date:'Y-m-d' %}
+            <form method="post" action="{% url 'ministries:coffee_fasting_note' slug=ministry.slug %}" class="pform mform">
+              {% csrf_token %}<input type="hidden" name="next" value="{{ next_url }}">
+              <input type="hidden" name="date" value="{{ d }}">
+              <p><label class="mcheck"><input type="checkbox" name="is_fast" {% if w.fasting.is_fast %}checked{% endif %}> {% trans "Постная седмица" %}</label></p>
+              <p><label for="flr-{{ d }}">{% trans "Заголовок" %}</label><input type="text" id="flr-{{ d }}" name="label_ru" value="{{ w.fasting.label_ru }}"></p>
+              <p><label for="fnr-{{ d }}">{% trans "Что можно принести" %}</label><textarea id="fnr-{{ d }}" name="note_ru" rows="2">{{ w.fasting.note_ru }}</textarea></p>
+              <p><label for="fl-{{ d }}">{% trans "Заголовок (англ.)" %}</label><input type="text" id="fl-{{ d }}" name="label_en" value="{{ w.fasting.label_en }}"></p>
+              <p><label for="fn-{{ d }}">{% trans "Что можно принести (англ.)" %}</label><textarea id="fn-{{ d }}" name="note_en" rows="2">{{ w.fasting.note_en }}</textarea></p>
+              <div class="ppanel__actions">
+                <button type="submit">{% trans "Сохранить пометку" %}</button>
+                {% if w.fasting.is_custom %}<button type="submit" name="reset" value="1" class="mlink-btn">{% trans "вернуть по календарю" %}</button>{% endif %}
+              </div>
+            </form>
+            {% endwith %}
+            {% if w.entry %}
+            <form method="post" action="{% url 'ministries:schedule_delete' pk=w.entry.pk %}" onsubmit="return confirm('{% trans "Очистить эту неделю полностью?" %}');">
+              {% csrf_token %}<input type="hidden" name="next" value="{{ next_url }}">
+              <button type="submit" class="mlink-btn mlink-btn--danger">{% trans "очистить неделю" %}</button>
+            </form>
+            {% endif %}
+          </details>
+          {% endif %}
+        </article>
+        {% endif %}
+        {% empty %}
+          <p class="pempty">{% trans "График трапезы пока не опубликован." %}</p>
+        {% endfor %}
+
+        {% if not can_manage and empty_weeks %}
+          <p class="mrota-unplanned">{% trans "Пока не расписаны:" %}
+            {% for w in weeks %}{% if not w.is_planned %}<span>{{ w.ru_sunday }}{% if w.fasting.is_fast %} <small>· {{ w.fasting.label }}</small>{% endif %}</span>{% endif %}{% endfor %}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if past_weeks %}
+    <details class="mfold">
+      <summary>{% trans "Прошедшие воскресенья" %}</summary>
+      <table class="mtable">
+        <thead><tr><th>{% trans "Воскресенье" %}</th><th>{% trans "Дежурили" %}</th></tr></thead>
+        <tbody>{% for e in past_weeks %}<tr><td>{{ e.date|date:"d.m.Y" }}</td><td>{{ e.team_label|default:"—" }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </details>
+    {% endif %}
+  </section>
+
+  <section class="mrota-section">
+    <details class="mfold"{% if not can_see_contacts %} open{% endif %}>
+      <summary><strong>{% trans "Что делают дежурные" %}</strong>
+        <span class="mrota-muted">{% blocktrans with n=people_per_sunday word=people_per_sunday|ru_plural:"человек дежурит,человека дежурят,человек дежурят" %}В воскресенье после Литургии {{ n }} {{ word }}.{% endblocktrans %}</span></summary>
+      <ol class="mlist">{% for duty in duties %}<li>{{ duty }}</li>{% endfor %}</ol>
+      <p class="mhelp">{% trans "Постные недели отмечены, с короткой подсказкой, что можно принести. Даты — по старому стилю." %}</p>
+    </details>
+  </section>
+</div>
+<script src="/static/js/ministries-rota.js" defer></script>

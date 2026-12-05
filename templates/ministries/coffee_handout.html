@@ -1,0 +1,72 @@
+{% extends "ministries/_portal.html" %}
+{% load i18n %}
+{% comment %}
+Памятка, которую руководитель печатает и отдаёт дежурным. На одном листе
+сразу два языка — русский и английский, — чтобы один лист годился всему
+приходу; поэтому английский текст здесь берётся из данных (обязанности,
+пометка о посте), а не из активного языка. При печати шапка портала
+скрыта, каждое воскресенье начинается с нового листа.
+{% endcomment %}
+{% block title %}{% trans "Памятка дежурным" %} — {{ block.super }}{% endblock %}
+{% block page_title %}{% trans "Памятка дежурным" %}{% endblock %}
+{% block page_actions %}
+  <button type="button" class="pbtn pbtn--primary" onclick="window.print()">{% trans "Печать" %}</button>
+  <a class="pbtn pbtn--quiet" href="{% url 'ministries:ministry_detail' slug=ministry.slug %}#schedule">{% trans "К служению" %}</a>
+{% endblock %}
+{% block page_content %}
+{% for w in weeks %}
+<article class="msheet">
+  <header class="msheet__head">
+    <span class="msheet__parish">{{ site_settings.parish_name }}</span>
+    <h2>{% trans "Трапеза после Литургии" %} <span class="msheet__en">· Coffee Hour</span></h2>
+    <p class="msheet__when"><b>{{ w.ru_sunday }}</b> · {{ w.sunday|date:"F j, Y" }}</p>
+  </header>
+
+  <section class="msheet__fast{% if w.fasting.is_fast %} msheet__fast--on{% endif %}">
+    <h3>{{ w.fasting.label_ru }}{% if w.fasting.label_en and w.fasting.label_en != w.fasting.label_ru %} · <span class="msheet__en">{{ w.fasting.label_en }}</span>{% endif %}</h3>
+    <p>{{ w.fasting.note_ru }}</p>
+    {% if w.fasting.note_en and w.fasting.note_en != w.fasting.note_ru %}<p class="msheet__en">{{ w.fasting.note_en }}</p>{% endif %}
+  </section>
+
+  <section class="msheet__team">
+    <h3>{% trans "Дежурят в это воскресенье" %} <span class="msheet__en">· Serving this Sunday</span></h3>
+    <ul>
+      {% for a in w.assignments %}
+        <li>{{ a.participant.display_name }}{% if a.participant.contact_phone %}<small>{{ a.participant.contact_phone }}</small>{% endif %}</li>
+      {% empty %}
+        {% if w.entry and w.entry.team_label %}<li>{{ w.entry.team_label }}</li>
+        {% else %}<li>______________________ <small>{% trans "пока не назначено" %} · not yet assigned</small></li>{% endif %}
+      {% endfor %}
+    </ul>
+  </section>
+
+  <div class="msheet__cols">
+    <div>
+      <h3>{% trans "Обязанности" %}</h3>
+      {% if intro_ru %}<p>{{ intro_ru }}</p>{% endif %}
+      <ol>{% for duty in duties %}<li>{{ duty.ru }}</li>{% endfor %}</ol>
+    </div>
+    <div class="msheet__en">
+      <h3>Responsibilities</h3>
+      {% if intro_en %}<p>{{ intro_en }}</p>{% endif %}
+      <ol>{% for duty in duties %}<li>{{ duty.en|default:duty.ru }}</li>{% endfor %}</ol>
+    </div>
+  </div>
+
+  {% if todo_items %}
+  <section class="msheet__todo">
+    <h3>{% trans "Отметить в этот день" %} <span class="msheet__en">· On the day</span></h3>
+    <ul>{% for item in todo_items %}<li><span class="msheet__box"></span> {{ item.ru }}{% if item.en %} <span class="msheet__en">/ {{ item.en }}</span>{% endif %}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+
+  <p class="msheet__foot">
+    {% trans "Не можете прийти в своё воскресенье? Договоритесь о замене и сообщите руководителю служения." %}
+    {% for l in leaders %}{% if forloop.first %} — {% endif %}{{ l.name }}{% if l.phone %} {{ l.phone }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}
+    <span class="msheet__en">Cannot serve on your Sunday? Please arrange a swap and tell the ministry leader.</span>
+  </p>
+</article>
+{% empty %}
+  <p class="pempty">{% trans "Печатать нечего." %}</p>
+{% endfor %}
+{% endblock %}

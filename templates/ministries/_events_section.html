@@ -1,0 +1,33 @@
+{% load i18n %}
+{% comment %}
+События служения — строки приложения events (Event.ministry). Участники видят
+все; на сайте они в общем списке событий, если служение не закрытое.
+{% endcomment %}
+{% if events or can_add_events %}
+<section id="events" class="psection">
+  <div class="psection__head">
+    <h2>{% trans "События служения" %}</h2>
+    {% if can_add_events %}<a href="{% url 'ministries:event_add' slug=ministry.slug %}" class="link-more">{% trans "Добавить событие" %}</a>{% endif %}
+  </div>
+  <ul class="prows">
+    {% for e in events %}
+      <li class="prow">
+        <span class="prow__lead mdate"><strong>{{ e.date|date:"j" }}</strong><span>{{ e.date|date:"b" }}</span></span>
+        <span class="prow__title">{{ e.title }}
+          <span class="prow__sub">{{ e.date|date:"l" }}{% if e.time %}, {{ e.time|time:"H:i" }}{% if e.end_time %}–{{ e.end_time|time:"H:i" }}{% endif %}{% endif %}{% if e.location %} · {{ e.location }}{% endif %}</span></span>
+        <span class="prow__meta">
+          {% if not e.is_active or ministry.is_private %}<span class="tag tag--closed">{% trans "не на сайте" %}</span>{% endif %}
+          {% if is_leader %}
+            <a href="{% url 'ministries:event_edit' pk=e.pk %}" class="mlink-btn">{% trans "изменить" %}</a>
+            <form method="post" action="{% url 'ministries:event_delete' pk=e.pk %}" onsubmit="return confirm('{% trans "Удалить событие?" %}')">
+              {% csrf_token %}<button type="submit" class="mlink-btn mlink-btn--danger">{% trans "удалить" %}</button>
+            </form>
+          {% endif %}
+        </span>
+      </li>
+    {% empty %}
+      <li class="pempty">{% trans "Ближайших событий нет. Добавленное событие появится и в общем списке событий на сайте." %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}

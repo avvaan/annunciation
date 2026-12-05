@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% comment %}
+Открытая страница трапезы — один адрес для всего прихода. Гость видит
+обязанности, воскресенья и имена; участники и руководители, войдя, видят
+здесь же телефоны и все кнопки — это тот же фрагмент, что на странице
+служения.
+{% endcomment %}
+{% block title %}{% trans "Трапеза после Литургии" %} — {{ block.super }}{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/ministries.css">{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="shell">
+    <h1>{% trans "Трапеза после Литургии" %}</h1>
+    <p>{% trans "После воскресной Литургии приход остаётся за общим столом. Здесь — кто дежурит в ближайшие воскресенья и что нужно сделать." %}</p>
+    {% if ministry and not ministry_hidden %}
+    <p class="mpage-actions">
+      <a href="{% url 'ministries:coffee_hour_schedule_print' %}" class="btn btn--light" target="_blank" rel="noopener">{% trans "Печать — одна страница" %}</a>
+      {% if not user.is_authenticated %}<a href="{% url 'ministries:login' %}?next={{ request.path|urlencode }}" class="btn btn--light">{% trans "Войти" %}</a>{% endif %}
+    </p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="band mpublic-rota">
+  <div class="shell">
+    {% if messages %}<ul class="messages">{% for message in messages %}<li class="message message--{{ message.tags }}">{{ message }}</li>{% endfor %}</ul>{% endif %}
+    {% if ministry and not ministry_hidden %}
+      <div id="schedule">{% include "ministries/_coffee_rota.html" %}</div>
+      <p class="mhelp"><a href="{% url 'ministries:ministry_detail' slug=ministry.slug %}" class="link-more">{{ ministry.name }}{% include "_icons.html" with icon="arrow" %}</a></p>
+    {% else %}
+      <p class="empty">{% trans "График трапезы пока не опубликован." %}</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

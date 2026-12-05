@@ -1,0 +1,14 @@
+{% extends "ministries/_portal.html" %}
+{% load i18n %}
+{% block title %}{% trans "Уведомления" %} — {{ block.super }}{% endblock %}
+{% block page_title %}{% trans "Уведомления" %}{% endblock %}
+{% block page_lede %}<p class="phead__lede">{% trans "Письма о новых темах, ответах, участниках, документах и отчётах в служениях." %}</p>{% endblock %}
+{% block page_content %}
+{% include "ministries/_profile_tabs.html" %}
+<form method="post" class="pform mform">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <p class="mhelp">{% trans "Письма о вашей заявке, о поручениях и напоминания о дежурстве приходят всегда." %}</p>
+  <div class="ppanel__actions"><button type="submit">{% trans "Сохранить" %}</button></div>
+</form>
+{% endblock %}

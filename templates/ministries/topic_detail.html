@@ -1,8 +1,10 @@
 {% extends "_portal_shell.html" %}
-{% load i18n %}
+{% load i18n ministries_portal %}
 {% block title %}{{ topic.title }} — {{ block.super }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/ministries.css">{% endblock %}
 {% block portal_area %}{% trans "Служения" %}{% endblock %}
 {% block portal_sections %}
+  <a href="{% url 'ministries:dashboard' %}">{% trans "Мой портал" %}</a>
   <a href="{% url 'ministries:ministry_list' %}">{% trans "Все служения" %}</a>
   <a href="{% url 'ministries:ministry_detail' slug=ministry.slug %}" aria-current="page">{{ ministry.name }}</a>
 {% endblock %}
@@ -11,8 +13,15 @@
 <div class="phead">
   <h1>{{ topic.title }}</h1>
   <p class="phead__lede">
-    {{ topic.author.get_full_name|default:topic.author }} · {{ topic.created_at|date:"j E Y, H:i" }}
+    {{ topic.author|person_name }} · {{ topic.created_at|date:"j E Y, H:i" }}
   </p>
+  {% if topic.author_id == user.id or is_leader %}
+  <div class="phead__actions">
+    <form method="post" action="{% url 'ministries:topic_delete' pk=topic.pk %}" onsubmit="return confirm('{% trans "Удалить тему вместе с ответами?" %}')">
+      {% csrf_token %}<button type="submit" class="pbtn pbtn--quiet">{% trans "Удалить тему" %}</button>
+    </form>
+  </div>
+  {% endif %}
 </div>
 
 {% comment %}
@@ -21,6 +30,7 @@
 {% endcomment %}
 <div style="max-width:42rem">
   {% if topic.body %}<div class="ppanel__body" style="font-size:var(--pp-base)">{{ topic.body|linebreaks }}</div>{% endif %}
+  {% include "ministries/_attachments.html" with attachments=topic.attachments.all %}
 
   <section class="psection">
     <div class="psection__head">
@@ -28,12 +38,18 @@
       <span class="phead__count" style="margin-left:auto">{{ comments|length }}</span>
     </div>
     {% for c in comments %}
-      <article class="ppanel">
+      <article class="ppanel" id="comment-{{ c.pk }}">
         <div class="ppanel__head">
-          <strong>{{ c.author.get_full_name|default:c.author }}</strong>
+          <strong>{{ c.author|person_name }}</strong>
           <span class="phead__count" style="margin-left:auto">{{ c.created_at|date:"j E, H:i" }}</span>
         </div>
-        <div class="ppanel__body">{{ c.body|linebreaks }}</div>
+        {% if c.body %}<div class="ppanel__body">{{ c.body|linebreaks }}</div>{% endif %}
+        {% include "ministries/_attachments.html" with attachments=c.attachments.all %}
+        {% if c.author_id == user.id or is_leader %}
+          <form method="post" action="{% url 'ministries:comment_delete' pk=c.pk %}" onsubmit="return confirm('{% trans "Удалить ответ?" %}')">
+            {% csrf_token %}<button type="submit" class="mlink-btn">{% trans "Удалить" %}</button>
+          </form>
+        {% endif %}
       </article>
     {% empty %}
       <p class="pempty"><strong>{% trans "Ответов пока нет." %}</strong>
@@ -41,7 +57,7 @@
     {% endfor %}
   </section>
 
-  <form method="post" class="pform psection">
+  <form method="post" enctype="multipart/form-data" class="pform psection" id="bottom">
     {% csrf_token %}
     {{ form.as_p }}
     <button type="submit">{% trans "Ответить" %}</button>

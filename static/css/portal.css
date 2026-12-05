@@ -446,3 +446,7 @@ body.portal h1, body.portal h2, body.portal .prow__title { overflow-wrap: anywhe
   .seg { flex-wrap: wrap; }
   .seg a { flex: 1 1 auto; justify-content: center; }
 }
+
+/* The signed-in name in the portal header leads to «Мой портал». */
+.pnav__me { text-decoration: none; }
+.pnav__me:hover strong, .pnav__me:focus-visible strong { text-decoration: underline; }

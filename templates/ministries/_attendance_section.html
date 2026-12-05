@@ -1,0 +1,47 @@
+{% load i18n ministries_portal plurals %}
+{% comment %}
+Посещаемость: отметки по выходным (суббота — всенощная, воскресенье —
+Литургия) и список тех, кого давно не было, — чтобы позвонить, а не
+чтобы упрекнуть.
+{% endcomment %}
+<section id="attendance" class="psection">
+  <div class="psection__head">
+    <h2>{% trans "Посещаемость" %}</h2>
+  </div>
+  {% if followup_needed %}
+    <div class="pnotice">
+      <strong>{% blocktrans with n=followup_threshold word=followup_threshold|ru_plural:"выходные,выходных,выходных" %}Не были {{ n }} {{ word }} подряд и больше — стоит позвонить:{% endblocktrans %}</strong>
+      <ul class="mlist">
+        {% for s in followup_needed %}
+          <li>{{ s.user|person_name }} — {% blocktrans with day=s.last_present|date:"d.m.Y" n=s.miss_streak %}пропущено {{ n }}, последний раз {{ day }}{% endblocktrans %}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+  {% if is_leader %}
+    <form method="post" action="{% url 'ministries:attendance_new' slug=ministry.slug %}" class="mrow-form">
+      {% csrf_token %}
+      <label>{% trans "Воскресенье" %} <input type="date" name="date"></label>
+      <label>{% trans "Пометка" %} <input type="text" name="note" maxlength="200" placeholder="{% trans "например, праздник" %}"></label>
+      <button type="submit">{% trans "Открыть отметки" %}</button>
+    </form>
+  {% endif %}
+  <ul class="prows">
+    {% for w in service_weekends %}
+      <li class="prow">
+        <a class="prow__title" href="{% url 'ministries:attendance' pk=w.pk %}">{{ w.saturday|date:"j" }}–{{ w.date|date:"j E Y" }}
+          {% if w.note %}<span class="prow__sub">{{ w.note }}</span>{% endif %}</a>
+        <span class="prow__meta">
+          {% if is_leader %}
+            <form method="post" action="{% url 'ministries:attendance_delete' pk=w.pk %}" onsubmit="return confirm('{% trans "Удалить отметки за эти выходные?" %}')">
+              {% csrf_token %}<button type="submit" class="mlink-btn">{% trans "Удалить" %}</button>
+            </form>
+          {% endif %}
+        </span>
+      </li>
+    {% empty %}
+      <li class="pempty"><strong>{% trans "Отметок пока нет." %}</strong>
+        {% trans "Откройте выходные и отметьте, кто был на службах." %}</li>
+    {% endfor %}
+  </ul>
+</section>

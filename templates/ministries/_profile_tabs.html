@@ -1,0 +1,8 @@
+{% load i18n %}
+{% with current=request.resolver_match.url_name %}
+<nav class="seg mtabs" aria-label="{% trans "Настройки" %}">
+  <a href="{% url 'ministries:profile' %}"{% if current == "profile" %} aria-current="true"{% endif %}>{% trans "Профиль" %}</a>
+  <a href="{% url 'ministries:notification_settings' %}"{% if current == "notification_settings" %} aria-current="true"{% endif %}>{% trans "Уведомления" %}</a>
+  <a href="{% url 'ministries:password_change' %}"{% if current == "password_change" %} aria-current="true"{% endif %}>{% trans "Пароль" %}</a>
+</nav>
+{% endwith %}
