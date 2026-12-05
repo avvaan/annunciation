@@ -57,8 +57,19 @@ def _client():
 
 
 def _ffmpeg():
-    """Path to the ffmpeg binary, or None if it isn't installed."""
-    return shutil.which('ffmpeg')
+    """Path to the ffmpeg binary, or None if it isn't installed.
+
+    A system ffmpeg wins; otherwise the static build that the imageio-ffmpeg
+    wheel ships (requirements.txt), which is how the Docker image gets one.
+    """
+    path = shutil.which('ffmpeg')
+    if path:
+        return path
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:  # not installed, or no binary for this platform
+        return None
 
 
 def _compress(data, ffmpeg):

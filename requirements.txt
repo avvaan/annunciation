@@ -20,6 +20,7 @@ anthropic==2.17.0
 # and anthropic are listed under blog)
 openai==3.64.0
 openpyxl==3.1.5
+imageio-ffmpeg==0.6.0
 
 # ── payments ── (Square's REST API through requests, AI product copy through
 # anthropic; both pinned above under blog)

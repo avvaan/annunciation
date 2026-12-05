@@ -11,6 +11,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # Dependencies first, so a code change does not reinstall them.
+# ffmpeg comes from PyPI (imageio-ffmpeg, a static build), not apt: council
+# recordings are compressed with it before transcription (council/ai_minutes.py).
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 
