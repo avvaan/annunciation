@@ -23,9 +23,9 @@ def slugify_title(text, max_length=180):
 
 
 def unique_slug(base, taken):
-    """``base``, or ``base-1``, ``base-2``… — the first for which
+    """``base``, or ``base-2``, ``base-3``… — the first for which
     ``taken(slug)`` is False."""
-    slug, counter = base, 1
+    slug, counter = base, 2
     while taken(slug):
         slug = f"{base}-{counter}"
         counter += 1
