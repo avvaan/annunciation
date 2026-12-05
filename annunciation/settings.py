@@ -187,7 +187,25 @@ CKEDITOR_5_CONFIGS = {
     },
 }
 
+# Mail. Without EMAIL_HOST nothing leaves the server: messages go to the
+# container log (console backend), which is how the site ran on Render.
+# With EMAIL_HOST set (e.g. smtp.gmail.com + an app password) the SMTP
+# backend is used unless EMAIL_BACKEND says otherwise.
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "1") == "1"
+EMAIL_TIMEOUT = 30
 EMAIL_BACKEND = os.environ.get(
-    "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
+    "EMAIL_BACKEND",
+    "django.core.mail.backends.smtp.EmailBackend" if EMAIL_HOST
+    else "django.core.mail.backends.console.EmailBackend",
 )
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@annunciationjax.org")
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+# Where the office's notifications go (new requests, notes, sign-ups...).
+# Blank → SiteSettings.email.
+OFFICE_EMAIL = os.environ.get("OFFICE_EMAIL", "")
+# The site's own address, for links in emails and absolute URLs.
+SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
