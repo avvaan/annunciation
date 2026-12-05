@@ -51,11 +51,6 @@ class ParishAdminSiteTests(TestCase):
         self.assertIn("core.admin_config.ParishAdminConfig", settings.INSTALLED_APPS)
         self.assertNotIn("django.contrib.admin", settings.INSTALLED_APPS)
 
-    # Their changelist_view calls redirect() without importing it — a 500 on
-    # main before this branch, in core/admin.py, which this branch was asked
-    # to leave alone. Reported; drop these from the set once it is fixed.
-    KNOWN_BROKEN_LISTS = {"core.FirstVisitPage", "core.DonationPage"}
-
     def test_every_registration_still_opens(self):
         """Replacing the site must not lose a single @admin.register: every
         registered model's list (and add form, where adding is allowed)
@@ -65,8 +60,6 @@ class ParishAdminSiteTests(TestCase):
         request.user = self.rector
         for model, model_admin in admin.site._registry.items():
             opts = model._meta
-            if opts.label in self.KNOWN_BROKEN_LISTS:
-                continue
             with self.subTest(model=opts.label):
                 url = reverse("admin:%s_%s_changelist" % (opts.app_label, opts.model_name))
                 self.assertIn(self.client.get(url).status_code, (200, 302))
