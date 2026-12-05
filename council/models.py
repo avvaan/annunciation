@@ -466,6 +466,20 @@ class AudioRecording(models.Model):
         import os
         return os.path.basename(self.file.name) if self.file else ""
 
+    @property
+    def duration_display(self):
+        """``95`` minutes → ``1 ч 35 мин``. Blank when nobody said how long."""
+        if not self.duration_seconds:
+            return ""
+        minutes = self.duration_seconds // 60
+        hours, minutes = divmod(minutes, 60)
+        return f"{hours} ч {minutes} мин" if hours else f"{minutes} мин"
+
+    @property
+    def speaker_list(self):
+        """The people amanu could name, for printing under the recording."""
+        return sorted({name for name in (self.speakers or {}).values() if name})
+
 
 class ParishProfile(models.Model):
     """Extended parishioner details imported from ChMeetings (one per user).

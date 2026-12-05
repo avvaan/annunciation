@@ -1,5 +1,5 @@
 {% extends "council/_portal_base.html" %}
-{% load i18n %}
+{% load i18n council_tags %}
 {% block title %}{{ protocol.title }} — {{ block.super }}{% endblock %}
 {% block portal_title %}{{ protocol.title }}{% endblock %}
 {% block portal_lede %}
@@ -17,6 +17,10 @@
       {% include "_icons.html" with icon="document" %}{% trans "Скачать файл" %}
     </a>
   {% endif %}
+  {% if protocol.body or protocol.decisions %}
+    <a href="{% url 'council:protocol_text' pk=protocol.pk %}" class="pbtn">{% trans "Текстом (.txt)" %}</a>
+    <button type="button" class="pbtn pbtn--quiet" onclick="window.print()">{% trans "Печать" %}</button>
+  {% endif %}
 {% endblock %}
 
 {% block portal_content %}
@@ -25,14 +29,21 @@
 книжной мерой строки: сплошной текст на всю ширину рабочего экрана не
 читается.
 {% endcomment %}
-<div class="ppanel__body" style="max-width:38rem;font-size:var(--pp-base)">
-  {% if protocol.body %}{{ protocol.body|linebreaks }}{% endif %}
+{% if is_council and recording %}
+  <p class="cn-note">
+    {% trans "Черновик составлен по записи заседания." %}
+    {% if recording.transcript %}<a href="{% url 'council:recording_transcript' pk=recording.pk %}">{% trans "Полная расшифровка" %}</a>{% endif %}
+    {% if recording.summary %} · <a href="{% url 'council:recording_summary' pk=recording.pk %}">{% trans "Сводка amanu" %}</a>{% endif %}
+  </p>
+{% endif %}
+<div class="ppanel__body cn-minutes">
+  {% if protocol.body %}{{ protocol.body|protocol_html }}{% endif %}
 </div>
 
 {% if protocol.decisions %}
   <section class="psection" style="max-width:38rem">
     <div class="psection__head"><h2>{% trans "Решения" %}</h2></div>
-    <div class="ppanel__body" style="font-size:var(--pp-base)">{{ protocol.decisions|linebreaks }}</div>
+    <div class="ppanel__body cn-minutes">{{ protocol.decisions|protocol_html }}</div>
   </section>
 {% endif %}
 

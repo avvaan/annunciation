@@ -1,0 +1,91 @@
+/* Council portal additions (St Nina features): council page, recorder,
+   drafted minutes, documents library, AI helpers. Builds on portal.css
+   tokens and classes; nothing here restyles an existing page. */
+
+/* ── council page: next meeting, roster ─────────────────────────────── */
+.cn-next {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  background: var(--surface);
+  padding: var(--sp-4);
+  border-radius: 6px;
+}
+.cn-next__when { font-size: var(--pp-lg); font-weight: 700; color: var(--deep); }
+.cn-next__where { color: var(--ink-2); font-size: var(--pp-sm); }
+.cn-next__agenda { margin-top: var(--sp-3); font-size: var(--pp-sm); }
+
+.cn-roster { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2);
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.cn-roster li { border: 1px solid var(--line); border-radius: 6px; padding: var(--sp-3);
+  background: var(--surface); font-size: var(--pp-sm); }
+.cn-roster strong { display: block; color: var(--ink); font-size: var(--pp-base); }
+.cn-roster a { color: var(--ink-2); }
+.cn-roster a:hover { color: var(--accent); }
+
+.cn-assign { margin-top: var(--sp-3); }
+.cn-assign .pform p { margin-bottom: var(--sp-2); }
+.cn-inline-form { display: inline; margin: 0; }
+.cn-linkbtn { background: none; border: 0; padding: 0; color: var(--ink-2); cursor: pointer;
+  font: inherit; font-size: var(--pp-xs); text-decoration: underline; }
+.cn-linkbtn:hover { color: var(--deep-2); }
+
+/* ── meeting: recorder and recordings ───────────────────────────────── */
+.cn-recorder { border: 1px solid var(--line); background: var(--surface); border-radius: 6px;
+  padding: var(--sp-4); margin-bottom: var(--sp-3); }
+.cn-recorder__row { display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; }
+.cn-recorder__stop { background: var(--deep-2); border-color: var(--deep-2); color: #fff; }
+.cn-recorder__msg { color: var(--ink-2); font-size: var(--pp-sm); }
+.cn-recorder__help { color: var(--ink-2); font-size: var(--pp-xs); margin: var(--sp-2) 0 0; }
+.cn-upload { margin-bottom: var(--sp-3); font-size: var(--pp-sm); }
+.cn-upload summary { cursor: pointer; color: var(--ink-2); min-height: var(--tap); display: flex; align-items: center; }
+.cn-rec__people { display: block; color: var(--ink-2); font-size: var(--pp-xs); }
+.cn-rec__error { display: block; color: var(--deep-2); font-size: var(--pp-xs); white-space: pre-line; }
+.cn-note { color: var(--ink-2); font-size: var(--pp-xs); }
+
+/* ── drafted minutes (protocol page) ────────────────────────────────── */
+.cn-minutes { max-width: 38rem; font-size: var(--pp-base); counter-reset: cn-sec; }
+.cn-minutes h3 { counter-increment: cn-sec; font-size: var(--pp-lg); margin: var(--sp-4) 0 var(--sp-2); color: var(--deep); }
+.cn-minutes h3::before { content: counter(cn-sec) ". "; color: var(--accent-deep); }
+.cn-minutes ul { padding-left: 1.2em; }
+.cn-minutes li { margin-bottom: var(--sp-1); }
+.cn-minutes .md-attend { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--sp-3); border: 1px solid var(--line); background: var(--surface);
+  padding: var(--sp-3); border-radius: 6px; margin-bottom: var(--sp-3); }
+.cn-minutes .md-attend h4 { margin: 0 0 var(--sp-1); font-size: var(--pp-xs); text-transform: uppercase;
+  letter-spacing: .04em; color: var(--ink-2); }
+.cn-minutes .md-attend p { margin: 0; font-size: var(--pp-sm); }
+.cn-minutes .md-attend .absent p { color: var(--ink-2); }
+
+@media print {
+  .pnav, .psections, .phead__actions, .pfoot, .skip-link { display: none !important; }
+  .cn-minutes { max-width: none; }
+}
+
+/* ── documents library ──────────────────────────────────────────────── */
+.cn-lib + .cn-lib { margin-top: var(--sp-5); }
+
+/* ── dashboard: This Sunday, birthdays, sermon ideas ────────────────── */
+.cn-sunday__title { font-weight: 700; color: var(--deep); }
+.cn-sunday__services { list-style: none; margin: var(--sp-2) 0; padding: 0; font-size: var(--pp-sm); }
+.cn-sunday__services li { display: flex; gap: var(--sp-2); }
+.cn-sunday__services time { font-variant-numeric: tabular-nums; min-width: 3.2em; font-weight: 700; }
+.cn-sunday__readings { font-size: var(--pp-sm); color: var(--ink-2); }
+.cn-sunday__readings dt { font-weight: 700; color: var(--ink); }
+.cn-sunday__readings dd { margin: 0 0 var(--sp-1); }
+.cn-reading { margin-top: var(--sp-2); font-size: var(--pp-sm); }
+.cn-reading summary { cursor: pointer; color: var(--ink-2); }
+.cn-reading sup { color: var(--ink-2); margin-right: .2em; }
+
+.cn-ai { border: 1px solid var(--line); border-radius: 6px; background: var(--surface);
+  padding: var(--sp-3); margin-top: var(--sp-3); }
+.cn-ai__row { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; }
+.cn-ai__out { white-space: pre-wrap; font-size: var(--pp-sm); margin-top: var(--sp-3); }
+.cn-ai__out:empty { display: none; }
+.cn-ai__turn { border-top: 1px solid var(--line); padding-top: var(--sp-2); margin-top: var(--sp-2); }
+.cn-ai__turn--user { color: var(--ink-2); font-style: italic; }
+.cn-ai textarea, .cn-ai input[type="text"] { width: 100%; }
+.cn-ai__status { color: var(--ink-2); font-size: var(--pp-xs); }
+
+/* ── mailing: audience count, AI tools, reminder ────────────────────── */
+.cn-count { color: var(--ink-2); font-size: var(--pp-sm); }
+.cn-docs { list-style: none; padding: 0; margin: var(--sp-2) 0; font-size: var(--pp-sm); }
