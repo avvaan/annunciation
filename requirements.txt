@@ -8,4 +8,13 @@ gunicorn==26.0.0
 psycopg==3.3.4
 psycopg-binary==3.3.4
 whitenoise==6.12.0
+# ── content ── (ImageKit CDN for the gallery; requests is listed under blog)
+imagekitio==5.13.0
+
+# ── blog ── (publish API sanitizing, image downloads, AI campaign drafts)
+bleach==6.4.0
 requests==2.34.2
+anthropic==2.17.0
+
+# ── payments ── (Square's REST API through requests, AI product copy through
+# anthropic; both pinned above under blog)

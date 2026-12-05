@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Просьба принята" %} — {{ block.super }}{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/commemorations.css">{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    <h1>{% trans "Просьба принята" %}</h1>
+    <p>{% trans "Секретарь прихода свяжется с вами, чтобы согласовать день и время." %}</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell">
+    <div class="accepted">
+      <h2>{{ sr.get_service_type_display }}</h2>
+      <dl class="request-summary">
+        {% if sr.address %}<div><dt>{% trans "Адрес" %}</dt><dd>{{ sr.address }}</dd></div>{% endif %}
+        {% if sr.name_list %}
+          <div><dt>{% trans "Имена" %}</dt><dd><ol class="accepted__names">{% for name in sr.name_list %}<li>{{ name }}</li>{% endfor %}</ol></dd></div>
+        {% endif %}
+        {% if sr.preferred_date %}<div><dt>{% trans "Желаемый день" %}</dt><dd>{{ sr.preferred_date|date:"l, j E Y" }}</dd></div>{% endif %}
+        {% if sr.preferred_time_notes %}<div><dt>{% trans "Удобное время" %}</dt><dd>{{ sr.preferred_time_notes }}</dd></div>{% endif %}
+        <div><dt>{% trans "Связь" %}</dt><dd>{{ sr.phone }}{% if sr.phone and sr.email %} · {% endif %}{{ sr.email }}</dd></div>
+      </dl>
+    </div>
+
+    <div class="ornament" role="presentation"></div>
+
+    <div class="prose">
+      {% if sr.email %}<p>{% trans "Мы отправили подтверждение на вашу почту. Когда день будет назначен, придёт ещё одно письмо." %}</p>{% endif %}
+      <p>{% trans "Если что-то изменилось — позвоните или напишите в приход." %}</p>
+      <p class="meta">
+        {% if site_settings.phone %}<a href="tel:{{ site_settings.phone }}">{{ site_settings.phone }}</a>{% endif %}
+        {% if site_settings.email %} · <a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a>{% endif %}
+      </p>
+      <p style="margin-top:var(--sp-4)">
+        <a href="{% url 'commemorations:submit' %}" class="link-more">{% trans "Подать записку о поминовении" %}{% include "_icons.html" with icon="arrow" %}</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

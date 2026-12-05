@@ -40,7 +40,10 @@ if not DEBUG:
 
 INSTALLED_APPS = [
     "modeltranslation",
-    "django.contrib.admin",
+    # ── admin ── the parish's own AdminSite (core/admin_site.py) in place of
+    # "django.contrib.admin": admin.site is ParishAdminSite, every
+    # @admin.register keeps working.
+    "core.admin_config.ParishAdminConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -54,9 +57,15 @@ INSTALLED_APPS = [
     "school",
     "history",
     "newsletter",
+    "blog",  # blog + sermons (port of St Nina)
     "ministries",
     "council",
     "commemorations",
+    # ── content: news, events, photo gallery + videos ──
+    "news",
+    "events",
+    "gallery",
+    "visits",  # ── admin ── the site's own visit counter (panel on the admin index)
 ]
 
 MIDDLEWARE = [
@@ -69,6 +78,9 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # ── admin ── counts public page views; keep it LAST, so request.user and
+    # the language are already set when it looks at the finished response.
+    "visits.middleware.VisitCounterMiddleware",
 ]
 
 ROOT_URLCONF = "annunciation.urls"
@@ -209,6 +221,53 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 OFFICE_EMAIL = os.environ.get("OFFICE_EMAIL", "")
 # The site's own address, for links in emails and absolute URLs.
 SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
+
+# ── commemorations ──────────────────────────────────────────────────────────
+# Online offerings with the notes (commemorations/offerings.py) use the Square
+# settings of the payments area — SQUARE_APPLICATION_ID, SQUARE_LOCATION_ID,
+# SQUARE_ENVIRONMENT, DONATION_MIN_AMOUNT — read with getattr, so the notes
+# page works (without the payment block) before or without them.
+# `process_commemoration_notes --print` sends the batch PDF to a CUPS queue:
+COMMEMORATION_PRINT_COMMAND = os.environ.get("COMMEMORATION_PRINT_COMMAND", "lp")
+COMMEMORATION_PRINTER_NAME = os.environ.get("COMMEMORATION_PRINTER_NAME", "")
+
+
+# ── content ──────────────────────────────────────────────────────────────────
+# News, events, the photo gallery and the videos section (apps news, events,
+# gallery). Both services are optional and switched on by their keys:
+# - ImageKit.io: gallery photos, album covers and video posters go to its CDN
+#   (gallery/storage.py). Blank → they are stored in MEDIA_ROOT as usual.
+# - Bunny Stream: a video *file* uploaded in the admin is sent there and
+#   transcoded (gallery/bunny_stream.py). Blank → the file is stored and served
+#   as-is; YouTube/Vimeo links work either way.
+IMAGEKIT_PRIVATE_KEY = os.environ.get("IMAGEKIT_PRIVATE_KEY", "")
+IMAGEKIT_PUBLIC_KEY = os.environ.get("IMAGEKIT_PUBLIC_KEY", "")
+IMAGEKIT_URL_ENDPOINT = os.environ.get("IMAGEKIT_URL_ENDPOINT", "")
+IMAGEKIT_UPLOAD_FOLDER = os.environ.get("IMAGEKIT_UPLOAD_FOLDER", "/annunciation")
+BUNNY_STREAM_LIBRARY_ID = os.environ.get("BUNNY_STREAM_LIBRARY_ID", "")
+BUNNY_STREAM_API_KEY = os.environ.get("BUNNY_STREAM_API_KEY", "")
+BUNNY_STREAM_CDN_HOSTNAME = os.environ.get("BUNNY_STREAM_CDN_HOSTNAME", "")
+
+# ── blog ──────────────────────────────────────────────────────────────────────
+# Blog publish API (POST /blog/api/publish/) and newsletter campaign API
+# (/newsletter/api/campaigns/). Each keeps only the SHA-256 of its bearer
+# token, never the token itself; blank switches that endpoint off. The
+# campaign API has its own token because it can e-mail every subscriber.
+BLOG_PUBLISH_TOKEN_SHA256 = os.environ.get("BLOG_PUBLISH_TOKEN_SHA256", "").strip().lower()
+BLOG_PUBLISH_MAX_IMAGE_BYTES = int(os.environ.get("BLOG_PUBLISH_MAX_IMAGE_BYTES", 8 * 1024 * 1024))
+NEWSLETTER_API_TOKEN_SHA256 = os.environ.get("NEWSLETTER_API_TOKEN_SHA256", "").strip().lower()
+NEWSLETTER_API_MAX_IMAGE_BYTES = int(os.environ.get("NEWSLETTER_API_MAX_IMAGE_BYTES", 8 * 1024 * 1024))
+# Drafting campaigns with Claude in the admin. Blank key → the page says so
+# and the button is disabled.
+ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
+
+# ── admin ──
+# The visit counter (visits/middleware.py): one anonymous row per public page
+# a browser is shown, read on the admin's first page. VISITS_ENABLED=0 turns
+# the counting off; rows older than VISITS_KEEP_DAYS are pruned once a day.
+VISITS_ENABLED = os.environ.get("VISITS_ENABLED", "1") == "1"
+VISITS_KEEP_DAYS = int(os.environ.get("VISITS_KEEP_DAYS", "400"))
 
 # ── payments ── online giving through Square (donations, recurring gifts,
 # pledges) and the parish store. Without the SQUARE_* keys the card forms are

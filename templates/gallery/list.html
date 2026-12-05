@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Фотогалерея" %} — {{ block.super }}{% endblock %}
+{% block meta_description %}{% trans "Фотографии из жизни прихода: праздники, богослужения, трапезы и общие труды." %}{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/content.css">{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    <p class="eyebrow">{% trans "Жизнь прихода" %}</p>
+    <h1>{% trans "Фотогалерея" %}</h1>
+    <p>{% trans "Праздники, богослужения, трапезы и общие труды — в снимках прихожан и прихода." %}</p>
+    <p style="margin-top:var(--sp-3)">
+      <a href="{% url 'gallery:upload' %}" class="btn btn--light">{% trans "Прислать фотографии" %}</a>
+    </p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell">
+    {% if albums %}
+      <div class="album-grid">
+        {% for album in albums %}
+          <a class="album-card" href="{{ album.get_absolute_url }}">
+            <div class="album-card__media">
+              {% with cover=album.cover_url %}
+                {% if cover %}
+                  <img src="{{ cover }}" alt="" loading="lazy" decoding="async">
+                {% else %}
+                  <div class="photo-placeholder">{% include "_icons.html" with icon="image" %}</div>
+                {% endif %}
+              {% endwith %}
+            </div>
+            <div class="album-card__body">
+              <h2>{{ album.title }}</h2>
+              {% if album.live_count %}
+                <p class="album-card__count">{% blocktrans with n=album.live_count %}Фотографий: {{ n }}{% endblocktrans %}</p>
+              {% endif %}
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">{% trans "Альбомов пока нет." %}</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="band band--cream">
+  <div class="shell share-band">
+    <div>
+      <h2>{% trans "Видео прихода" %}</h2>
+      <p class="meta">{% trans "Записи богослужений, проповеди, беседы и хор." %}</p>
+    </div>
+    <a href="{% url 'videos:list' %}" class="link-more">{% trans "Смотреть видео" %}{% include "_icons.html" with icon="arrow" %}</a>
+  </div>
+</section>
+
+{% endblock %}
