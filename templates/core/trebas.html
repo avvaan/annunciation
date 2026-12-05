@@ -39,10 +39,11 @@
 <section class="band--deep">
   <div class="shell">
     <p class="eyebrow">{% trans "Как условиться" %}</p>
-    <h2>{% trans "Это разговор, а не форма" %}</h2>
-    <p style="max-width:var(--measure)">{% trans "Позвоните или напишите в приход — согласуем день и время и скажем, что приготовить." %}</p>
-    <p style="margin-top:var(--sp-4)">
-      <a href="{% url 'core:contact' %}" class="btn btn--accent">{% trans "Связаться с приходом" %}</a>
+    <h2>{% trans "Оставьте просьбу — мы перезвоним" %}</h2>
+    <p style="max-width:var(--measure)">{% trans "Напишите, о какой требе вы просите, — секретарь свяжется с вами, согласует день и время и скажет, что приготовить. Можно и просто позвонить или написать в приход." %}</p>
+    <p style="margin-top:var(--sp-4);display:flex;flex-wrap:wrap;gap:var(--sp-2)">
+      <a href="{% url 'requests:service_request' %}" class="btn btn--accent">{% trans "Попросить о требе" %}</a>
+      <a href="{% url 'core:contact' %}" class="btn btn--light">{% trans "Связаться с приходом" %}</a>
     </p>
   </div>
 </section>

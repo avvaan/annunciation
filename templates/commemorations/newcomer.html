@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Карточка гостя" %} — {{ block.super }}{% endblock %}
+{% block meta_description %}{% trans "Впервые в приходе? Оставьте имя и телефон — с вами свяжутся, чтобы встретить." %}{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/commemorations.css">{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    <p class="eyebrow">{% trans "Впервые в приходе" %}</p>
+    <h1>{% trans "Давайте познакомимся" %}</h1>
+    <p>{% trans "Если вы у нас впервые, оставьте свои контакты — с вами свяжутся из прихода, чтобы встретить вас. Это займёт меньше минуты." %}</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell">
+    <div class="form-split">
+
+      <form method="post" class="note-form newcomer-form" novalidate>
+        {% csrf_token %}
+        {{ form.ts }}
+        {% include "commemorations/_form_errors.html" %}
+
+        <fieldset class="note-form__block">
+          <legend>{% trans "О вас" %}</legend>
+          <p>{{ form.name.errors }}<label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>{{ form.name }}</p>
+          <div class="request-form__pair">
+            <p>{{ form.email.errors }}<label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>{{ form.email }}</p>
+            <p>{{ form.phone.errors }}<label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>{{ form.phone }}</p>
+          </div>
+        </fieldset>
+
+        <fieldset class="note-form__block">
+          <legend>{% trans "По желанию" %}</legend>
+          <p>{{ form.address.errors }}<label for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>{{ form.address }}</p>
+          <p>
+            {{ form.birthday.errors }}<label for="{{ form.birthday.id_for_label }}">{{ form.birthday.label }}</label>{{ form.birthday }}
+            <span class="helptext">{{ form.birthday.help_text }}</span>
+          </p>
+          <div class="checkbox-row">
+            {{ form.wants_newsletter }}
+            <label for="{{ form.wants_newsletter.id_for_label }}">{{ form.wants_newsletter.label }}</label>
+            <p class="helptext">{{ form.wants_newsletter.help_text }}</p>
+          </div>
+          <div class="checkbox-row">
+            {{ form.wants_catechesis }}
+            <label for="{{ form.wants_catechesis.id_for_label }}">{{ form.wants_catechesis.label }}</label>
+          </div>
+        </fieldset>
+
+        <div class="honeypot-wrap" aria-hidden="true">
+          <label for="{{ form.website.id_for_label }}">{{ form.website.label }}</label>{{ form.website }}
+        </div>
+
+        <button type="submit">{% trans "Отправить" %}</button>
+        <p class="helptext" style="margin-top:var(--sp-3)">{% trans "Ваши данные видят только духовенство и канцелярия прихода." %}</p>
+      </form>
+
+      <aside class="form-split__side">
+        <div class="side-card">
+          <h2>{% trans "Пришли в первый раз?" %}</h2>
+          <p>{% trans "Не нужно быть православным и не нужно ничего знать заранее. Приходите как есть." %}</p>
+          <p><a href="{% url 'core:first_visit' %}" class="link-more">{% trans "Как проходит служба" %}{% include "_icons.html" with icon="arrow" %}</a></p>
+          <p><a href="{% url 'services:schedule' %}" class="link-more">{% trans "Расписание богослужений" %}{% include "_icons.html" with icon="arrow" %}</a></p>
+          <p><a href="{% url 'core:contact' %}" class="link-more">{% trans "Как нас найти" %}{% include "_icons.html" with icon="arrow" %}</a></p>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -48,6 +48,9 @@ urlpatterns += i18n_patterns(
     path("blog/", include("blog.urls")),
     path("sermons/", include("blog.sermon_urls")),
     path("commemorations/", include("commemorations.urls")),
+    # Заявки на требы (/trebas/request/) и карточка гостя (/welcome/) —
+    # приложение commemorations, своё пространство имён "requests".
+    path("", include("commemorations.urls_requests")),
     path("ministries/", include("ministries.urls")),
     path("council/", include("council.urls")),
     # ── content ──
