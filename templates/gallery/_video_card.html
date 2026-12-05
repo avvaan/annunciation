@@ -1,0 +1,13 @@
+<a class="vid-card" href="{{ video.get_absolute_url }}">
+  <div class="vid-card__thumb">
+    {% if video.thumb_url %}
+      <img src="{{ video.thumb_url }}" alt="" loading="lazy" decoding="async" width="640" height="360">
+    {% endif %}
+    <span class="vid-play" aria-hidden="true"></span>
+  </div>
+  <div class="vid-card__body">
+    {% if video.category %}<span class="vid-card__cat">{{ video.category.title }}</span>{% endif %}
+    <h3 class="vid-card__title">{{ video.title }}</h3>
+    {% if video.recorded_on %}<span class="vid-date">{{ video.recorded_on|date:"j E Y" }}</span>{% endif %}
+  </div>
+</a>

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Фотографии получены" %} — {{ block.super }}{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/content.css">
+<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    <h1>{% trans "Спасибо!" %}</h1>
+    <p>{% trans "Фотографии получены. Они появятся в галерее, как только их посмотрят." %}</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell">
+    <p>{% trans "Спасибо, что делитесь моментами из жизни прихода." %}</p>
+    <div class="content-actions">
+      <a href="{% url 'gallery:list' %}" class="btn btn--navy">{% trans "В галерею" %}</a>
+      <a href="{% url 'gallery:upload' %}" class="link-more">{% trans "Прислать ещё" %}{% include "_icons.html" with icon="arrow" %}</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
