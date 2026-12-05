@@ -1,0 +1,60 @@
+/* The product page in the admin: photo gallery, profit readout, AI buttons.
+   Colours come from the admin's own variables, so light and dark themes both
+   work. Behaviour: admin_product.js. */
+#shop-gallery {
+  background: var(--darkened-bg);
+  border: 1px solid var(--hairline-color);
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin: 0 0 24px;
+}
+#shop-gallery h2 { margin: 0 0 4px; font-size: 1rem; }
+.shop-gallery-hint { color: var(--body-quiet-color); font-size: 0.8rem; margin: 0 0 12px; }
+.shop-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+}
+.shop-gallery-card {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--hairline-color);
+  background: var(--body-bg);
+  cursor: grab;
+}
+.shop-gallery-card:active { cursor: grabbing; }
+.shop-gallery-card.shop-dragging { opacity: 0.5; }
+.shop-gallery-card img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; pointer-events: none;
+}
+.shop-main-badge {
+  position: absolute; top: 6px; left: 6px; z-index: 2;
+  background: var(--primary); color: var(--primary-fg);
+  padding: 2px 8px; border-radius: 10px;
+  font-size: 0.7rem; font-weight: 600;
+}
+.shop-delete-btn, .shop-rotate-btn {
+  position: absolute; z-index: 2;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: rgba(0, 0, 0, 0.7); color: #fff; border: 0;
+  font-size: 16px; line-height: 1; cursor: pointer;
+}
+.shop-delete-btn { top: 6px; right: 6px; }
+.shop-rotate-btn { bottom: 6px; left: 6px; }
+.shop-delete-btn:hover, .shop-delete-btn:focus-visible { background: var(--delete-button-bg); }
+.shop-rotate-btn:hover, .shop-rotate-btn:focus-visible { background: var(--button-hover-bg); }
+.shop-rotate-btn:disabled { opacity: 0.5; cursor: wait; }
+.shop-gallery-empty {
+  grid-column: 1 / -1;
+  padding: 24px 16px; text-align: center;
+  color: var(--body-quiet-color); font-size: 0.85rem;
+  border: 2px dashed var(--hairline-color); border-radius: 6px;
+}
+.shop-gallery-footer { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.shop-upload-status, .shop-ai-status { color: var(--body-quiet-color); font-size: 0.8rem; }
+.shop-profit { margin-top: 6px; font-size: 0.85rem; font-weight: 600; color: #1f7a33; }
+.shop-profit--loss { color: #a12121; }
+.shop-ai-bar { display: flex; align-items: center; gap: 10px; margin: 6px 0 0; flex-wrap: wrap; }

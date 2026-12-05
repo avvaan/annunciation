@@ -66,5 +66,6 @@ urlpatterns += i18n_patterns(
     path("gallery/", include("gallery.urls")),
     path("videos/", include("gallery.video_urls")),
     path("", include("payments.urls")),  # ── payments ── /donate/online/, /donate/pay/, /pledge/
+    path("shop/", include("shop.urls")),  # ── payments ── the parish store
     prefix_default_language=False,
 )

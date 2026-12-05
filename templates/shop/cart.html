@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Корзина" %} — {% trans "Церковная лавка" %} — {{ block.super }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/shop.css">
+<meta name="robots" content="noindex">{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    <p class="eyebrow shop-crumb"><a href="{% url 'shop:index' %}">{% trans "Церковная лавка" %}</a></p>
+    <h1>{% trans "Корзина" %}</h1>
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell">
+    {% if items %}
+    <table class="shop-cart">
+      <thead>
+        <tr>
+          <th scope="col"><span class="shop-sr">{% trans "Фото" %}</span></th>
+          <th scope="col">{% trans "Товар" %}</th>
+          <th scope="col">{% trans "Цена" %}</th>
+          <th scope="col">{% trans "Количество" %}</th>
+          <th scope="col" class="shop-cart__num">{% trans "Сумма" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        {% with product=item.product %}
+        <tr>
+          <td>
+            {% with image=product.primary_image %}
+            {% if image %}<img class="shop-cart__img" src="{{ image.thumb_url }}" alt="">{% else %}<span class="shop-cart__img shop-noimg">{% include "_icons.html" with icon="image" %}</span>{% endif %}
+            {% endwith %}
+          </td>
+          <td>
+            <a href="{% url 'shop:product_detail' product.slug %}">{{ product.name }}</a>
+            {% if product.author %}<div class="meta">{{ product.author }}</div>{% endif %}
+            {% if item.quantity > product.stock %}
+              <div class="meta"><strong>{% blocktrans with count=product.stock %}Осталось только {{ count }} шт.{% endblocktrans %}</strong></div>
+            {% endif %}
+          </td>
+          <td class="shop-cart__num">${{ item.unit_price }}</td>
+          <td>
+            <form method="post" action="{% url 'shop:cart_update' product.pk %}">
+              {% csrf_token %}
+              <label for="qty-{{ product.pk|stringformat:"d" }}" class="shop-sr">{% trans "Количество" %}</label>
+              <input type="number" id="qty-{{ product.pk|stringformat:"d" }}" class="shop-qty" name="quantity" min="0" max="99" value="{{ item.quantity|stringformat:"d" }}">
+              <button type="submit" class="btn btn--navy btn--sm">{% trans "Обновить" %}</button>
+            </form>
+            <form method="post" action="{% url 'shop:cart_remove' product.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn shop-linkbtn">{% trans "Убрать" %}</button>
+            </form>
+          </td>
+          <td class="shop-cart__num">${{ item.line_total }}</td>
+        </tr>
+        {% endwith %}
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="shop-summary">
+      <a href="{% url 'shop:index' %}" class="link-more">{% trans "Продолжить покупки" %}{% include "_icons.html" with icon="arrow" %}</a>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-4)">
+        <span class="shop-total">{% trans "Итого:" %} ${{ cart.subtotal }}</span>
+        <a href="{% url 'shop:checkout' %}" class="btn btn--accent">{% trans "Оформить заказ" %}</a>
+      </div>
+    </div>
+    {% else %}
+    <p class="empty">{% trans "Корзина пуста." %}</p>
+    <p><a href="{% url 'shop:index' %}" class="link-more">{% trans "Перейти в лавку" %}{% include "_icons.html" with icon="arrow" %}</a></p>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

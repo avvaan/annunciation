@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ product.effective_seo_title }} — {% trans "Церковная лавка" %} — {{ block.super }}{% endblock %}
+{% block meta_description %}{{ product.effective_seo_description }}{% endblock %}
+{% block og_image %}{% if images %}{{ images.0.full_url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/shop.css">
+{% if product.seo_keywords %}<meta name="keywords" content="{{ product.seo_keywords }}">{% endif %}{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    <p class="eyebrow shop-crumb"><a href="{% url 'shop:index' %}">{% trans "Церковная лавка" %}</a>{% if product.category %} · <a href="{% url 'shop:index' %}?category={{ product.category.slug|urlencode }}">{{ product.category.name }}</a>{% endif %}</p>
+    <h1>{{ product.name }}</h1>
+    {% if product.author %}<p>{{ product.author }}</p>{% endif %}
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell">
+    <div class="shop-bar">
+      <a href="{% url 'shop:index' %}" class="link-more">{% trans "Все товары" %}{% include "_icons.html" with icon="arrow" %}</a>
+      <a href="{% url 'shop:cart' %}" class="shop-bar__cart link-more">
+        {% if cart_count %}{% blocktrans with count=cart_count %}Корзина ({{ count }}){% endblocktrans %}{% else %}{% trans "Корзина" %}{% endif %}{% include "_icons.html" with icon="arrow" %}
+      </a>
+    </div>
+
+    <div class="shop-detail">
+      <div>
+        <div class="shop-photo">
+          {% if images %}
+            <img id="shop-main-img" src="{{ images.0.full_url }}" alt="{{ images.0.alt_text|default:product.name }}">
+          {% else %}
+            <span class="shop-noimg">{% include "_icons.html" with icon="image" %}</span>
+          {% endif %}
+        </div>
+        {% if images|length > 1 %}
+        <div class="shop-thumbs" id="shop-thumbs">
+          {% for image in images %}
+          <button type="button" class="shop-thumb" data-full="{{ image.full_url }}" data-alt="{{ image.alt_text|default:product.name }}"{% if forloop.first %} aria-current="true"{% endif %}
+                  aria-label="{% blocktrans with number=forloop.counter %}Фото {{ number }}{% endblocktrans %}">
+            <img src="{{ image.thumb_url }}" alt="">
+          </button>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <div>
+        <p class="shop-detail__price">${{ product.price }}</p>
+        {% if product.in_stock %}
+          <p class="shop-stock">{% blocktrans with count=product.stock %}В наличии: {{ count }} шт.{% endblocktrans %}</p>
+          <form method="post" action="{% url 'shop:cart_add' product.pk %}" class="shop-add">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <div>
+              <label for="shop-qty">{% trans "Количество" %}</label>
+              <input type="number" id="shop-qty" class="shop-qty" name="quantity" min="1" max="{{ product.stock|stringformat:"d" }}" value="1">
+            </div>
+            <button type="submit">{% trans "В корзину" %}</button>
+          </form>
+        {% else %}
+          <p class="shop-stock"><strong>{% trans "Нет в наличии" %}</strong></p>
+          <p class="meta">{% trans "Спросите в лавке при храме — возможно, товар скоро появится." %}</p>
+        {% endif %}
+
+        {% if product.description %}
+          <div class="prose">{{ product.description|linebreaks }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if images|length > 1 %}
+<script>
+(function () {
+  var main = document.getElementById('shop-main-img');
+  var thumbs = document.getElementById('shop-thumbs');
+  if (!main || !thumbs) return;
+  thumbs.addEventListener('click', function (e) {
+    var btn = e.target.closest('.shop-thumb');
+    if (!btn) return;
+    main.src = btn.dataset.full;
+    main.alt = btn.dataset.alt;
+    thumbs.querySelectorAll('.shop-thumb').forEach(function (b) { b.removeAttribute('aria-current'); });
+    btn.setAttribute('aria-current', 'true');
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% if active_category %}{{ active_category.name }} — {% endif %}{% trans "Церковная лавка" %} — {{ block.super }}{% endblock %}
+{% block meta_description %}{% trans "Церковная лавка прихода: иконы, книги, свечи и подарки. Заказ онлайн с получением в храме." %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/shop.css">{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    <h1>{% if active_category %}{{ active_category.name }}{% else %}{% trans "Церковная лавка" %}{% endif %}</h1>
+    <p>{% trans "Иконы, книги, свечи и подарки. Доход лавки идёт на нужды прихода." %}</p>
+  </div>
+</section>
+
+{% if closed %}
+<section class="band">
+  <div class="shell">
+    <div class="prose">
+      <p>{% trans "Лавка на сайте сейчас закрыта. Всё, что есть в продаже, можно купить в храме." %}</p>
+      <p class="meta">
+        {% if site_settings.phone %}<a href="tel:{{ site_settings.phone }}">{{ site_settings.phone }}</a>{% endif %}
+        {% if site_settings.email %}{% if site_settings.phone %} · {% endif %}<a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a>{% endif %}
+      </p>
+    </div>
+  </div>
+</section>
+{% else %}
+<section class="band">
+  <div class="shell">
+    {% if shop.intro %}<div class="prose" style="margin-bottom:var(--sp-4)">{{ shop.intro|linebreaks }}</div>{% endif %}
+
+    <div class="shop-bar">
+      <p class="meta" style="margin:0">
+        {% blocktrans with count=products|length %}Товаров: {{ count }}{% endblocktrans %}
+      </p>
+      <a href="{% url 'shop:cart' %}" class="shop-bar__cart link-more">
+        {% if cart_count %}{% blocktrans with count=cart_count %}Корзина ({{ count }}){% endblocktrans %}{% else %}{% trans "Корзина" %}{% endif %}{% include "_icons.html" with icon="arrow" %}
+      </a>
+    </div>
+
+    <div class="shop-layout">
+      {% if categories %}
+      <nav aria-label="{% trans "Разделы лавки" %}">
+        <ul class="shop-cats">
+          <li><a href="{% url 'shop:index' %}"{% if not active_category %} aria-current="page"{% endif %}>
+            {% trans "Все товары" %} <span class="shop-cats__count">{{ total_product_count }}</span></a></li>
+          {% for category in categories %}
+          <li><a href="{% url 'shop:index' %}?category={{ category.slug|urlencode }}"{% if active_category and active_category.pk == category.pk %} aria-current="page"{% endif %}>
+            {{ category.name }} <span class="shop-cats__count">{{ category.product_count }}</span></a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+      {% endif %}
+
+      <div{% if not categories %} style="grid-column:1 / -1"{% endif %}>
+        {% if products %}
+        <div class="shop-grid">
+          {% for product in products %}
+          <a class="shop-item" href="{% url 'shop:product_detail' product.slug %}">
+            <div class="shop-item__media">
+              {% with image=product.primary_image %}
+              {% if image %}
+                <img src="{{ image.thumb_url }}" alt="{{ image.alt_text|default:product.name }}" loading="lazy">
+              {% else %}
+                <span class="shop-noimg">{% include "_icons.html" with icon="image" %}</span>
+              {% endif %}
+              {% endwith %}
+            </div>
+            <div class="shop-item__body">
+              {% if product.category %}<span class="shop-item__cat">{{ product.category.name }}</span>{% endif %}
+              <span class="shop-item__name">{{ product.name }}</span>
+              {% if product.author %}<span class="shop-item__author">{{ product.author }}</span>{% endif %}
+              <span class="shop-item__foot">
+                <span class="shop-price">${{ product.price }}</span>
+                {% if not product.in_stock %}<span class="shop-out">{% trans "Нет в наличии" %}</span>{% endif %}
+              </span>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+          <p class="empty">{% if active_category %}{% trans "В этом разделе пока нет товаров." %}{% else %}{% trans "Товары скоро появятся." %}{% endif %}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

@@ -272,7 +272,7 @@ VISITS_KEEP_DAYS = int(os.environ.get("VISITS_KEEP_DAYS", "400"))
 # ── payments ── online giving through Square (donations, recurring gifts,
 # pledges) and the parish store. Without the SQUARE_* keys the card forms are
 # hidden and the donation page stays as it is (Realm links, DonationMethod).
-INSTALLED_APPS += ["payments"]
+INSTALLED_APPS += ["payments", "shop"]
 
 # Square: https://developer.squareup.com/apps . The Application ID and the
 # Location ID are public (sent to the browser); the Access Token is secret.
@@ -310,3 +310,9 @@ CLIENT_IP_TRUSTED_PROXIES = [
 # The pledges API (/payments/api/pledges/): SHA-256 of its bearer token.
 # Blank switches the API off.
 PLEDGES_API_TOKEN_SHA256 = os.environ.get("PLEDGES_API_TOKEN_SHA256", "")
+# The parish store's optional AI helper (product name, address, description
+# and SEO in the admin). Without its own key it uses the site's
+# ANTHROPIC_API_KEY / ANTHROPIC_MODEL (the newsletter drafts), so one key
+# serves both; no key at all and the buttons are not shown.
+SHOP_ANTHROPIC_API_KEY = os.environ.get("SHOP_ANTHROPIC_API_KEY", "") or ANTHROPIC_API_KEY
+SHOP_AI_MODEL = os.environ.get("SHOP_AI_MODEL", "") or ANTHROPIC_MODEL

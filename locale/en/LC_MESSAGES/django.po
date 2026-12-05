@@ -4678,3 +4678,329 @@ msgid "Ничего не ждёт: записки, письма, обращен�
 msgstr ""
 "Nothing is waiting: notes, messages, inquiries and requests are all dealt "
 "with."
+
+# ── payments: shop ────────────────────────────────────────────────────────────
+
+#: shop/models.py:257
+msgid "Самовывоз из храма"
+msgstr "Pick up at the church"
+
+#: shop/models.py:258
+msgid "Доставка"
+msgstr "Delivery"
+
+#: shop/models.py:266
+msgid "Ждёт оплаты"
+msgstr "Awaiting payment"
+
+#: shop/models.py:267
+msgid "Оплачен"
+msgstr "Paid"
+
+#: shop/models.py:268
+msgid "Выдан"
+msgstr "Handed over"
+
+#: shop/models.py:269
+msgid "Отменён"
+msgstr "Cancelled"
+
+#: shop/views.py:196
+msgid "Мы доставим заказ по указанному адресу."
+msgstr "We will deliver your order to the address you gave."
+
+#: shop/views.py:198
+msgid "Заказ можно будет забрать в храме."
+msgstr "You can collect your order at the church."
+
+#: shop/views.py:151
+msgid "Корзина пуста."
+msgstr "Your cart is empty."
+
+#: shop/views.py:214
+msgid "Храни вас Господь!"
+msgstr "May God keep you!"
+
+#: shop/views.py:233
+msgid "Лавка сейчас закрыта."
+msgstr "The store is closed at the moment."
+
+#: shop/views.py:235
+msgid "Оплата онлайн пока не настроена."
+msgstr "Online payment is not set up yet."
+
+#: shop/views.py:257
+msgid "Пожалуйста, укажите ваше имя."
+msgstr "Please enter your name."
+
+#: shop/views.py:266
+msgid "Пожалуйста, выберите, как получить заказ."
+msgstr "Please choose how to receive your order."
+
+#: shop/views.py:268
+msgid "Пожалуйста, укажите адрес доставки."
+msgstr "Please enter the delivery address."
+
+#: shop/views.py:287
+msgid "Сумма заказа должна быть не меньше $0.01."
+msgstr "The order total must be at least $0.01."
+
+#: shop/views.py:123
+#, python-format
+msgid "«%(name)s» в корзине."
+msgstr "“%(name)s” is in your cart."
+
+#: shop/views.py:125
+#, python-format
+msgid "«%(name)s» сейчас нет в наличии."
+msgstr "“%(name)s” is out of stock at the moment."
+
+#: shop/views.py:204
+#, python-format
+msgid "Спасибо за заказ %(number)s в церковной лавке."
+msgstr "Thank you for your order %(number)s from the church store."
+
+#: shop/views.py:208
+#, python-format
+msgid "Товары: $%(sum)s"
+msgstr "Items: $%(sum)s"
+
+#: shop/views.py:209
+#, python-format
+msgid "Доставка: $%(sum)s"
+msgstr "Delivery: $%(sum)s"
+
+#: shop/views.py:210
+#, python-format
+msgid "Итого: $%(sum)s"
+msgstr "Total: $%(sum)s"
+
+#: shop/views.py:217
+#, python-format
+msgid "Ваш заказ в церковной лавке — %(parish)s"
+msgstr "Your church store order — %(parish)s"
+
+#: shop/views.py:261
+msgid "Пожалуйста, укажите правильный e-mail."
+msgstr "Please enter a valid e-mail address."
+
+#: shop/views.py:278
+#, python-format
+msgid "Простите, «%(name)s» осталось только %(count)d шт. Пожалуйста, измените количество в корзине."
+msgstr "Sorry, only %(count)d of “%(name)s” left. Please change the quantity in your cart."
+
+#: templates/shop/cart.html
+msgid "Корзина"
+msgstr "Cart"
+
+#: templates/shop/cart.html
+msgid "Церковная лавка"
+msgstr "Church store"
+
+#: templates/shop/cart.html
+msgid "Товар"
+msgstr "Item"
+
+#: templates/shop/cart.html
+msgid "Цена"
+msgstr "Price"
+
+#: templates/shop/cart.html
+msgid "Количество"
+msgstr "Quantity"
+
+#: templates/shop/cart.html
+#, python-format
+msgid "Осталось только %(count)s шт."
+msgstr "Only %(count)s left."
+
+#: templates/shop/cart.html
+msgid "Обновить"
+msgstr "Update"
+
+#: templates/shop/cart.html
+msgid "Убрать"
+msgstr "Remove"
+
+#: templates/shop/cart.html
+msgid "Продолжить покупки"
+msgstr "Continue shopping"
+
+#: templates/shop/cart.html
+msgid "Итого:"
+msgstr "Total:"
+
+#: templates/shop/cart.html
+msgid "Оформить заказ"
+msgstr "Check out"
+
+#: templates/shop/cart.html
+msgid "Перейти в лавку"
+msgstr "Go to the store"
+
+#: templates/shop/checkout.html
+msgid "Оформление заказа"
+msgstr "Checkout"
+
+#: templates/shop/checkout.html
+msgid "Имя и фамилия"
+msgstr "Full name"
+
+#: templates/shop/checkout.html
+msgid "Сюда придёт подтверждение заказа."
+msgstr "Your order confirmation will be sent here."
+
+#: templates/shop/checkout.html
+msgid "Получение"
+msgstr "Receiving the order"
+
+#: templates/shop/checkout.html
+#, python-format
+msgid "Доставка (+$%(fee)s)"
+msgstr "Delivery (+$%(fee)s)"
+
+#: templates/shop/checkout.html
+msgid "Адрес доставки"
+msgstr "Delivery address"
+
+#: templates/shop/checkout.html
+msgid "Примечание к заказу"
+msgstr "Note for the order"
+
+#: templates/shop/checkout.html
+msgid "Например, когда вам удобно забрать заказ"
+msgstr "For example, when it suits you to collect the order"
+
+#: templates/shop/checkout.html
+msgid "Оплатить через Apple Pay"
+msgstr "Pay with Apple Pay"
+
+#: templates/shop/checkout.html
+msgid "Оплатить"
+msgstr "Pay"
+
+#: templates/shop/checkout.html
+msgid "Оплата онлайн пока не настроена. Заказ можно сделать в лавке при храме."
+msgstr "Online payment is not set up yet. You can order at the store in the church."
+
+#: templates/shop/checkout.html
+msgid "Ваш заказ"
+msgstr "Your order"
+
+#: templates/shop/checkout.html
+msgid "Товары"
+msgstr "Items"
+
+#: templates/shop/checkout.html
+msgid "Итого"
+msgstr "Total"
+
+#: templates/shop/checkout.html
+msgid "Изменить корзину"
+msgstr "Change the cart"
+
+#: templates/shop/checkout.html
+msgid "Не удалось загрузить форму оплаты. Попробуйте обновить страницу."
+msgstr "The payment form could not be loaded. Please try reloading the page."
+
+#: templates/shop/checkout.html
+msgid "Не удалось провести оплату. Попробуйте ещё раз."
+msgstr "The payment did not go through. Please try again."
+
+#: templates/shop/checkout.html
+msgid "Заказ в церковной лавке"
+msgstr "Church store order"
+
+#: templates/shop/index.html
+msgid "Церковная лавка прихода: иконы, книги, свечи и подарки. Заказ онлайн с получением в храме."
+msgstr "The parish church store: icons, books, candles and gifts. Order online and collect at the church."
+
+#: templates/shop/index.html
+msgid "Иконы, книги, свечи и подарки. Доход лавки идёт на нужды прихода."
+msgstr "Icons, books, candles and gifts. The store's income goes to the needs of the parish."
+
+#: templates/shop/index.html
+msgid "Лавка на сайте сейчас закрыта. Всё, что есть в продаже, можно купить в храме."
+msgstr "The online store is closed at the moment. Everything on sale can be bought at the church."
+
+#: templates/shop/index.html
+#, python-format
+msgid "Товаров: %(count)s"
+msgstr "Items: %(count)s"
+
+#: templates/shop/index.html
+#, python-format
+msgid "Корзина (%(count)s)"
+msgstr "Cart (%(count)s)"
+
+#: templates/shop/index.html
+msgid "Разделы лавки"
+msgstr "Store sections"
+
+#: templates/shop/index.html
+msgid "Все товары"
+msgstr "All items"
+
+#: templates/shop/index.html
+msgid "Нет в наличии"
+msgstr "Out of stock"
+
+#: templates/shop/index.html
+msgid "В этом разделе пока нет товаров."
+msgstr "There is nothing in this section yet."
+
+#: templates/shop/index.html
+msgid "Товары скоро появятся."
+msgstr "Items will appear soon."
+
+#: templates/shop/order_confirmation.html
+msgid "Спасибо за заказ"
+msgstr "Thank you for your order"
+
+#: templates/shop/order_confirmation.html
+#, python-format
+msgid "Заказ %(number)s оплачен. Подтверждение отправлено на %(email)s."
+msgstr "Order %(number)s is paid. A confirmation has been sent to %(email)s."
+
+#: templates/shop/order_confirmation.html
+msgid "Как получить заказ"
+msgstr "How to receive your order"
+
+#: templates/shop/order_confirmation.html
+msgid "Мы доставим заказ по указанному адресу:"
+msgstr "We will deliver your order to:"
+
+#: templates/shop/order_confirmation.html
+msgid "Заказ можно будет забрать в храме. Мы напишем, когда он будет готов."
+msgstr "You can collect your order at the church. We will write when it is ready."
+
+#: templates/shop/order_confirmation.html
+msgid "Если что-то не так, просто ответьте на письмо с подтверждением."
+msgstr "If anything is wrong, just reply to the confirmation e-mail."
+
+#: templates/shop/order_confirmation.html
+msgid "Вернуться в лавку"
+msgstr "Back to the store"
+
+#: templates/shop/order_confirmation.html
+#, python-format
+msgid "Заказ %(number)s"
+msgstr "Order %(number)s"
+
+#: templates/shop/product_detail.html
+#, python-format
+msgid "Фото %(number)s"
+msgstr "Photo %(number)s"
+
+#: templates/shop/product_detail.html
+#, python-format
+msgid "В наличии: %(count)s шт."
+msgstr "In stock: %(count)s"
+
+#: templates/shop/product_detail.html
+msgid "В корзину"
+msgstr "Add to cart"
+
+#: templates/shop/product_detail.html
+msgid "Спросите в лавке при храме — возможно, товар скоро появится."
+msgstr "Ask at the store in the church — it may be back soon."

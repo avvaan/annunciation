@@ -1,0 +1,54 @@
+{% extends "admin/change_form.html" %}
+
+{% comment %}
+  Товар в админке: галерея фото над формой (загрузить несколько, перетащить,
+  повернуть, удалить — static/shop/admin_product.js), живой подсчёт прибыли
+  под себестоимостью и кнопки «ИИ» у названия, адреса, описания и SEO.
+  Кнопки ничего не сохраняют: они заполняют поле, а сохраняет человек.
+{% endcomment %}
+
+{% block content %}
+<div id="shop-product-admin"
+     data-csrf="{{ csrf_token }}"
+     {% if original and original.pk %}
+     data-ai="{% if ai_enabled %}1{% endif %}"
+     data-ai-description-url="{% url 'admin:shop_product_ai_description' original.pk %}"
+     data-ai-seo-url="{% url 'admin:shop_product_ai_seo' original.pk %}"
+     data-ai-title-url="{% url 'admin:shop_product_ai_title' original.pk %}"
+     data-ai-slug-url="{% url 'admin:shop_product_ai_slug' original.pk %}"
+     {% endif %}></div>
+
+{% if original and original.pk %}
+<section id="shop-gallery"
+         data-upload-url="{% url 'admin:shop_product_gallery_upload' original.pk %}"
+         data-reorder-url="{% url 'admin:shop_product_gallery_reorder' original.pk %}"
+         data-delete-url-template="{% url 'admin:shop_product_gallery_delete_image' 0 %}"
+         data-rotate-url-template="{% url 'admin:shop_product_gallery_rotate_image' 0 %}">
+  <h2>Фото</h2>
+  <p class="shop-gallery-hint">
+    Можно загрузить сразу несколько. Перетащите, чтобы поменять порядок: первое фото —
+    главное, оно стоит в карточке товара везде на сайте. Большие фото уменьшаются при загрузке.
+  </p>
+  <div id="shop-gallery-grid" class="shop-gallery-grid">
+    {% for img in original.images.all %}
+    <div class="shop-gallery-card" data-image-id="{{ img.pk|stringformat:"d" }}">
+      {% if forloop.first %}<span class="shop-main-badge">Главное</span>{% endif %}
+      <button type="button" class="shop-delete-btn" data-image-id="{{ img.pk|stringformat:"d" }}" title="Удалить" aria-label="Удалить">&times;</button>
+      <img src="{{ img.thumb_url }}" alt="{{ img.alt_text|default:original.name }}">
+      <button type="button" class="shop-rotate-btn" data-image-id="{{ img.pk|stringformat:"d" }}" title="Повернуть" aria-label="Повернуть">&#8635;</button>
+    </div>
+    {% empty %}
+    <div class="shop-gallery-empty">Фото пока нет. Нажмите «Загрузить фото».</div>
+    {% endfor %}
+  </div>
+  <div class="shop-gallery-footer">
+    <button type="button" class="button shop-upload-btn" id="shop-upload-btn">Загрузить фото</button>
+    <span id="shop-upload-status" class="shop-upload-status" role="status"></span>
+    <input type="file" id="shop-upload-input" accept="image/*" multiple hidden>
+  </div>
+</section>
+{% else %}
+<p class="help shop-gallery-hint">Фото можно будет добавить после первого сохранения товара.</p>
+{% endif %}
+{{ block.super }}
+{% endblock %}
