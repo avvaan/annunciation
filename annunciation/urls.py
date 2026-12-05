@@ -1,13 +1,36 @@
 from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import include, path
+from django.http import HttpResponse
+from django.urls import include, path, re_path
 from django.conf.urls.i18n import i18n_patterns
+from django.views.static import serve
+
+
+def healthz(request):
+    """Health check of the web container (deploy/healthcheck.py).
+
+    Touches no database: a slow or restarting Postgres must not make Docker
+    restart the site or the autodeploy roll a good commit back.
+    """
+    return HttpResponse("ok", content_type="text/plain")
+
 
 urlpatterns = [
+    path("healthz/", healthz, name="healthz"),
     path("admin/", admin.site.urls),
     path("ckeditor5/", include("django_ckeditor_5.urls")),
     path("i18n/", include("django.conf.urls.i18n")),
+    # Uploaded public files (clergy photos, publication PDFs, gallery
+    # pictures). django.conf.urls.static.static() serves them only with
+    # DEBUG on, so with DJANGO_DEBUG=0 every one of them was a 404. The site
+    # is small and Cloudflare caches these, so Django serves them itself.
+    # Private files (PRIVATE_MEDIA_ROOT) are outside this folder and only go
+    # out through views that check access.
+    re_path(
+        r"^%s(?P<path>.*)$" % settings.MEDIA_URL.lstrip("/"),
+        serve,
+        {"document_root": settings.MEDIA_ROOT},
+    ),
 ]
 
 urlpatterns += i18n_patterns(
@@ -23,6 +46,3 @@ urlpatterns += i18n_patterns(
     path("council/", include("council.urls")),
     prefix_default_language=False,
 )
-
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

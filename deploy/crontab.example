@@ -1,0 +1,18 @@
+# Cron jobs for the home server (mimi). Install as the user `deploy`
+# (in the "docker" group): crontab -e → add these lines next to the other
+# sites' (ethnicfestivals, luckyladybloom, keleinik-web).
+# The checkout is /home/deploy/annunciation (DEPLOY.md → "mimi").
+
+PATH=/usr/local/bin:/usr/bin:/bin
+
+# Every 5 minutes, at :04, :09, :14…: a new commit on main goes live, as
+# Render's deploy on push did (DEPLOY.md → "Automatic updates"). The other
+# sites update every 3 minutes at :00/:01/:02 offsets; this one keeps clear
+# of them most of the time. Journal: ~/annunciation-deploy.log.
+# Pause: touch ~/annunciation-deploy.paused   Resume: rm ~/annunciation-deploy.paused
+4-59/5 * * * * bash /home/deploy/annunciation/deploy/autodeploy.sh >> "$HOME/annunciation-deploy.log" 2>&1
+
+# Every night at 04:30: the database and the uploaded files, newest 14 of each
+# kept in ~/backups/annunciation. For a copy outside the house set
+# RCLONE_REMOTE (an rclone remote), e.g. RCLONE_REMOTE=gdrive:annunciation-backups
+30 4 * * * cd /home/deploy/annunciation && RCLONE_REMOTE= bash deploy/backup.sh >> "$HOME/annunciation-backup.log" 2>&1

@@ -1,0 +1,22 @@
+# Kept out of the image: secrets, local state, build history.
+# Secrets — the env files are passed to containers at run time, never baked in.
+**/.env
+**/.env.*
+
+# Local development and generated files
+.git
+venv/
+.venv/
+**/__pycache__/
+**/*.pyc
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+media/
+private_media/
+backups/
+.DS_Store
+
+# Not needed to run the site
+.claude/
+design/

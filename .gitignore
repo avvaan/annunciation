@@ -13,3 +13,7 @@ package-lock.json
 
 # locale/*.mo is deliberately NOT ignored: it is committed so the English
 # site works on hosts whose build image has no gettext to compile it.
+
+# Home server (mimi): secrets and local overrides stay on the server
+deploy/.env.prod
+docker-compose.override.yml

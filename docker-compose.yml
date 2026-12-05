@@ -1,0 +1,74 @@
+# Home server (mimi): the site, its Postgres and a Cloudflare Tunnel.
+# Setup, the move from Render, updates, backups: DEPLOY.md → "mimi".
+#
+# Every setting and secret is in deploy/.env.prod (git-ignored; the list of
+# names is deploy/env.prod.example). Nothing is published on the host: the
+# tunnel reaches web:8000 inside this compose network.
+name: annunciation
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: deploy/.env.prod
+    environment:
+      MIGRATE_ON_START: "1"
+      # Uploaded files: /data/media (public) and /data/private_media
+      # (ministry documents, commemoration PDFs) — the data volume below.
+      DATA_DIR: /data
+    volumes:
+      - data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "deploy/healthcheck.py"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+    # To open the site from mimi itself, publish a port in
+    # docker-compose.override.yml (git-ignored), not here — see DEPLOY.md.
+    # Taken on mimi: 8020 ethnicfestivals, 8030 luckyladybloom,
+    # 8040 keleinik-web, 8787 the fleet console. This site: 8050.
+    logging: *logging
+
+  db:
+    # pg_dump can read an older server but not a newer one: 18 can take the
+    # dump of Render's database (16, 17 or 18). Since 18 the image keeps its
+    # data under /var/lib/postgresql/18/docker, so the volume is mounted one
+    # level up.
+    image: postgres:18
+    restart: unless-stopped
+    env_file: deploy/.env.prod
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    logging: *logging
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    # The tunnel's token comes from TUNNEL_TOKEN in deploy/.env.prod.
+    # --url is where a CLI-created tunnel sends visitors; a dashboard tunnel
+    # replaces it with its public hostnames, which point at the same place.
+    command: tunnel --no-autoupdate --url http://web:8000 run
+    env_file: deploy/.env.prod
+    depends_on:
+      web:
+        condition: service_healthy
+    logging: *logging
+
+volumes:
+  pgdata:
+  data:
