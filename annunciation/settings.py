@@ -61,6 +61,10 @@ INSTALLED_APPS = [
     "ministries",
     "council",
     "commemorations",
+    # ── content: news, events, photo gallery + videos ──
+    "news",
+    "events",
+    "gallery",
     "visits",  # ── admin ── the site's own visit counter (panel on the admin index)
 ]
 
@@ -218,6 +222,22 @@ OFFICE_EMAIL = os.environ.get("OFFICE_EMAIL", "")
 # The site's own address, for links in emails and absolute URLs.
 SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
 
+
+# ── content ──────────────────────────────────────────────────────────────────
+# News, events, the photo gallery and the videos section (apps news, events,
+# gallery). Both services are optional and switched on by their keys:
+# - ImageKit.io: gallery photos, album covers and video posters go to its CDN
+#   (gallery/storage.py). Blank → they are stored in MEDIA_ROOT as usual.
+# - Bunny Stream: a video *file* uploaded in the admin is sent there and
+#   transcoded (gallery/bunny_stream.py). Blank → the file is stored and served
+#   as-is; YouTube/Vimeo links work either way.
+IMAGEKIT_PRIVATE_KEY = os.environ.get("IMAGEKIT_PRIVATE_KEY", "")
+IMAGEKIT_PUBLIC_KEY = os.environ.get("IMAGEKIT_PUBLIC_KEY", "")
+IMAGEKIT_URL_ENDPOINT = os.environ.get("IMAGEKIT_URL_ENDPOINT", "")
+IMAGEKIT_UPLOAD_FOLDER = os.environ.get("IMAGEKIT_UPLOAD_FOLDER", "/annunciation")
+BUNNY_STREAM_LIBRARY_ID = os.environ.get("BUNNY_STREAM_LIBRARY_ID", "")
+BUNNY_STREAM_API_KEY = os.environ.get("BUNNY_STREAM_API_KEY", "")
+BUNNY_STREAM_CDN_HOSTNAME = os.environ.get("BUNNY_STREAM_CDN_HOSTNAME", "")
 
 # ── blog ──────────────────────────────────────────────────────────────────────
 # Blog publish API (POST /blog/api/publish/) and newsletter campaign API

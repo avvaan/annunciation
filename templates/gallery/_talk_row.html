@@ -1,0 +1,20 @@
+{% load i18n %}
+<li class="vid-talk">
+  <a class="vid-talk__thumb" href="{{ video.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+    {% if video.thumb_url %}
+      <img src="{{ video.thumb_url }}" alt="" loading="lazy" decoding="async" width="480" height="270">
+    {% endif %}
+  </a>
+  <div>
+    <p class="vid-talk__when">
+      {% if video.recorded_on %}<time datetime="{{ video.recorded_on|date:'Y-m-d' }}">{{ video.recorded_on|date:"j E Y" }}</time>{% endif %}
+      {% if video.spoken_language == "ru" %}<span>{% trans "по-русски" %}</span>
+      {% elif video.spoken_language == "en" %}<span>{% trans "по-английски" %}</span>{% endif %}
+    </p>
+    <h3><a href="{{ video.get_absolute_url }}">{{ video.title }}</a></h3>
+    {% if video.description %}<p class="vid-talk__desc">{{ video.description }}</p>{% endif %}
+    {% if video.youtube_id %}
+      <a class="link-more" href="{{ video.watch_url }}" target="_blank" rel="noopener">{% trans "Смотреть на YouTube" %}{% include "_icons.html" with icon="arrow" %}</a>
+    {% endif %}
+  </div>
+</li>

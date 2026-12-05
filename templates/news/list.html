@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Новости" %} — {{ block.super }}{% endblock %}
+{% block meta_description %}{% trans "Новости и объявления прихода" %} — {{ site_settings.parish_name }}{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/content.css">{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    <p class="eyebrow">{% trans "Жизнь прихода" %}</p>
+    <h1>{% trans "Новости" %}</h1>
+    <p>{% trans "Объявления и рассказы о том, чем живёт приход." %}</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell">
+    {% if posts %}
+      <ol class="news-list">
+        {% for post in posts %}
+          <li class="news-row{% if not post.image %} news-row--no-media{% endif %}">
+            <time class="news-row__date content-date" datetime="{{ post.published_at|date:'Y-m-d' }}">{{ post.published_at|date:"j E Y" }}</time>
+            <div class="news-row__body">
+              <h2 class="news-row__title"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
+              {% if post.excerpt %}<p class="news-row__excerpt">{{ post.excerpt }}</p>{% endif %}
+            </div>
+            {% if post.image %}
+              <a class="news-row__media" href="{{ post.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+                <img src="{{ post.image.url }}" alt="" loading="lazy" decoding="async">
+              </a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+      {% include "news/_pager.html" %}
+    {% else %}
+      <p class="empty">{% trans "Новостей пока нет." %}</p>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

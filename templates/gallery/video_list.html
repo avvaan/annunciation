@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Видео" %} — {{ block.super }}{% endblock %}
+{% block meta_description %}{% trans "Записи богослужений, проповеди, беседы и приходская жизнь." %}{% endblock %}
+{% block body_class %}has-page-head{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/css/content.css">
+<script src="/static/js/content.js" defer></script>{% endblock %}
+{% block content %}
+
+<section class="page-head">
+  <div class="shell">
+    <p class="eyebrow">{% trans "Жизнь прихода" %}</p>
+    <h1>{% trans "Видео" %}</h1>
+    <p>{% trans "Богослужения, проповеди, беседы, наш хор и приходская жизнь — смотрите здесь." %}</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="shell">
+
+    {% if categories %}
+      <nav aria-label="{% trans "Разделы видео" %}">
+        <ul class="pills">
+          <li><a href="{% url 'videos:list' %}"{% if not selected_category %} aria-current="page"{% endif %}>{% trans "Все видео" %}</a></li>
+          {% for cat in categories %}
+            <li><a href="{% url 'videos:list' %}?category={{ cat.slug }}"{% if selected_category.pk == cat.pk %} aria-current="page"{% endif %}>{{ cat.title }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+    {% endif %}
+
+    {% if lead_video %}
+      <div class="vid-lead">
+        {% include "gallery/_video_player.html" with video=lead_video %}
+        <div class="vid-lead__meta">
+          {% if lead_video.category %}<p class="eyebrow">{{ lead_video.category.title }}</p>{% endif %}
+          <h2><a href="{{ lead_video.get_absolute_url }}">{{ lead_video.title }}</a></h2>
+          {% if lead_video.recorded_on %}<p class="vid-date">{{ lead_video.recorded_on|date:"j E Y" }}</p>{% endif %}
+          {% if lead_video.description %}<p>{{ lead_video.description|truncatewords:40 }}</p>{% endif %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if videos %}
+      <div class="vid-grid">
+        {% for video in videos %}{% include "gallery/_video_card.html" %}{% endfor %}
+      </div>
+    {% elif not lead_video %}
+      <p class="empty">{% trans "Видео пока нет." %}</p>
+    {% endif %}
+
+  </div>
+</section>
+
+<section class="band band--cream">
+  <div class="shell share-band">
+    <div>
+      <h2>{% trans "Беседы и изучение Писания" %}</h2>
+      <p class="meta">{% trans "Все записи бесед на одной странице — по порядку, новые сверху." %}</p>
+    </div>
+    <div class="content-actions" style="margin-top:0">
+      <a href="{% url 'videos:talks' %}" class="link-more">{% trans "Страница бесед" %}{% include "_icons.html" with icon="arrow" %}</a>
+      {% if site_settings.youtube_url %}
+        <a href="{{ site_settings.youtube_url }}" class="link-more" target="_blank" rel="noopener">{% trans "Наш канал на YouTube" %}{% include "_icons.html" with icon="arrow" %}</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}
