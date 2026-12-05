@@ -26,6 +26,11 @@ urlpatterns = [
     path("newsletter/api/", include("newsletter.api_urls")),
     # Council machine endpoints (amanu ingest, documents API): no language prefix.
     path("council/", include("council.api_urls")),
+    # ── chat ── the chat widget's two endpoints: one URL for both languages
+    # (the widget sends the page language), so outside i18n_patterns.
+    path("chat/", include("chat.urls")),
+    # ── chat ── the phone app's JSON API, ?lang=ru|en instead of /en/.
+    path("api/v1/", include("api.urls")),
     # Uploaded public files (clergy photos, publication PDFs, gallery
     # pictures). django.conf.urls.static.static() serves them only with
     # DEBUG on, so with DJANGO_DEBUG=0 every one of them was a 404. The site
