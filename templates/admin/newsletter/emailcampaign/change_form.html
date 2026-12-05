@@ -1,0 +1,84 @@
+{% extends "admin/change_form.html" %}
+{% load i18n %}
+
+{% comment %}
+  The email body is edited as raw HTML in a monospace textarea (laid out one
+  block per line by newsletter.html_format). Below it, a live preview: the
+  textarea's HTML is POSTed to the admin's preview URL and rendered by the
+  same function that builds the e-mail, so what you see is what is sent.
+{% endcomment %}
+
+{% block field_sets %}
+  {{ block.super }}
+
+  <div class="module" id="nl-preview-module">
+    <h2>Как увидят письмо получатели</h2>
+    <div style="padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <button type="button" class="button" id="nl-preview-refresh">Обновить</button>
+      {% if original and original.pk %}
+        <a href="{% url 'admin:newsletter_emailcampaign_preview' original.pk %}" target="_blank" rel="noopener">Сохранённая версия в новой вкладке</a>
+      {% endif %}
+      <span class="help" style="margin:0;">Предпросмотр обновляется по мере набора. Ссылка «Отписаться» в предпросмотре никуда не ведёт.</span>
+    </div>
+    <iframe id="nl-preview" title="Предпросмотр письма" sandbox="allow-popups allow-popups-to-escape-sandbox"
+            data-url="{% url 'admin:newsletter_emailcampaign_live_preview' %}"
+            style="width:100%;height:640px;border:0;border-top:1px solid var(--hairline-color, #ddd);background:#eef4fa;"></iframe>
+  </div>
+
+  {# Preview script lives here (the admin base has no reliable extra_js block). #}
+  <script>
+  (function () {
+    var iframe = document.getElementById('nl-preview');
+    var module = document.getElementById('nl-preview-module');
+    var ta = document.getElementById('id_html_content');
+    var refreshBtn = document.getElementById('nl-preview-refresh');
+    if (!iframe || !ta) return;
+
+    // Move the preview directly beneath the editor.
+    var fs = ta.closest('fieldset');
+    if (fs && fs.parentNode) fs.parentNode.insertBefore(module, fs.nextSibling);
+
+    var tokenInput = document.querySelector('input[name=csrfmiddlewaretoken]');
+    var pending = null;
+
+    function render() {
+      var body = new FormData();
+      body.append('html', ta.value);
+      if (tokenInput) body.append('csrfmiddlewaretoken', tokenInput.value);
+      var request = fetch(iframe.dataset.url, {method: 'POST', body: body, credentials: 'same-origin'});
+      pending = request;
+      request.then(function (r) { return r.text(); }).then(function (html) {
+        if (pending === request) iframe.srcdoc = html;
+      }).catch(function () {});
+    }
+
+    var t;
+    ta.addEventListener('input', function () { clearTimeout(t); t = setTimeout(render, 500); });
+    if (refreshBtn) refreshBtn.addEventListener('click', render);
+    render();
+  })();
+  </script>
+{% endblock %}
+
+{% block object-tools-items %}
+  {% if original and original.pk %}
+    <li><a href="{% url 'admin:newsletter_emailcampaign_preview' original.pk %}" target="_blank" rel="noopener">Предпросмотр</a></li>
+    <li><a href="{% url 'admin:newsletter_emailcampaign_test' original.pk %}">Тестовое письмо</a></li>
+    {% if original.status == 'draft' %}
+      <li><a href="{% url 'admin:newsletter_emailcampaign_send' original.pk %}">Отправить подписчикам</a></li>
+    {% elif original.status == 'sending' %}
+      <li><a href="#" aria-disabled="true" onclick="return false;" style="opacity:.6;cursor:default;">Отправляется…</a></li>
+    {% else %}
+      <li><a href="#" aria-disabled="true" onclick="return false;" style="opacity:.6;cursor:default;">Отправлена</a></li>
+      {% if not original.blog_post %}
+        <li>
+          <form method="post" action="{% url 'admin:newsletter_emailcampaign_publish_blog' original.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="button" style="border-radius:15px;" onclick="return confirm('Опубликовать эту рассылку записью в блоге?');">Опубликовать в блоге</button>
+          </form>
+        </li>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

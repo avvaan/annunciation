@@ -16,7 +16,23 @@
     <div style="max-width:32rem">
       <form method="post">
         {% csrf_token %}
-        {{ form.as_p }}
+        {% comment %}
+        Ошибки ловушки и метки времени принадлежат скрытым полям, поэтому
+        выводятся здесь, над формой, — иначе их никто не увидит.
+        {% endcomment %}
+        {{ form.non_field_errors }}{{ form.ts.errors }}{{ form.website.errors }}
+        <input type="hidden" name="ts" value="{{ form.fresh_ts }}">
+        <p>
+          <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+          {{ form.email.errors }}
+          {{ form.email }}
+        </p>
+        <p>
+          <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+          {{ form.name.errors }}
+          {{ form.name }}
+        </p>
+        <div class="honeypot-wrap" aria-hidden="true">{{ form.website }}</div>
         <button type="submit">{% trans "Подписаться" %}</button>
       </form>
       <p class="meta" style="margin-top:var(--sp-3)">

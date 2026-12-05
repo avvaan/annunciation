@@ -1,0 +1,46 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Начало</a>
+  &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+  &rsaquo; <a href="{% url 'admin:newsletter_emailcampaign_changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+  &rsaquo; Черновик с помощью ИИ
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main" style="max-width:52rem;">
+
+  {% if not ai_enabled %}
+    <ul class="messagelist"><li class="warning">ИИ не подключён: задайте переменную окружения <code>ANTHROPIC_API_KEY</code> на сервере, чтобы готовить черновики с помощью Claude.</li></ul>
+  {% endif %}
+
+  <p>Опишите письмо так, как объяснили бы помощнику: что, когда, где, для кого. Claude напишет тему, анонс и текст письма. Ничего не отправляется само: черновик откроется для проверки, тестового письма и отправки.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <fieldset class="module aligned">
+      <div class="form-row">
+        <label for="prompt" class="required" style="display:block;width:auto;float:none;margin-bottom:6px;">О чём письмо?</label>
+        <textarea id="prompt" name="prompt" rows="9" required style="width:100%;box-sizing:border-box;"
+                  placeholder="Например: в субботу в 17:00 всенощное бдение, в воскресенье в 9:00 литургия и после неё трапеза. Напишите несколько слов о празднике.">{{ prompt }}</textarea>
+        <div class="help" style="margin-left:0;padding-left:0;">Укажите даты, время и ссылки — ИИ не придумывает того, чего нет в просьбе. По умолчанию письмо пишется по-русски; добавьте «и по-английски», если нужны оба языка.</div>
+      </div>
+    </fieldset>
+    <div class="submit-row">
+      <input type="submit" class="default" value="Подготовить черновик"{% if not ai_enabled %} disabled{% endif %}>
+      <a href="{% url 'admin:newsletter_emailcampaign_changelist' %}" class="closelink">Отмена</a>
+      <span id="ai-wait" class="help" style="display:none;">Claude пишет письмо — это может занять до минуты…</span>
+    </div>
+  </form>
+</div>
+
+<script>
+  (function () {
+    var form = document.querySelector('#content-main form');
+    var wait = document.getElementById('ai-wait');
+    if (form && wait) form.addEventListener('submit', function () { wait.style.display = 'inline'; });
+  })();
+</script>
+{% endblock %}
