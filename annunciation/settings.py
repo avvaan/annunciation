@@ -152,12 +152,15 @@ STORAGES = {
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
 
-# Render's own filesystem is wiped on every deploy/restart — uploaded media
-# (schedule/publication PDFs, ministry documents, photos) only survives
-# across deploys if this points at a mounted Render Disk. Set
-# RENDER_DISK_MOUNT_PATH to that mount path (e.g. "/var/data") once a Disk is
-# attached to the service; until then media uploads WILL be lost on redeploy.
-_media_root = Path(os.environ.get("RENDER_DISK_MOUNT_PATH", BASE_DIR))
+# Uploaded media (schedule/publication PDFs, ministry documents, photos) must
+# live on storage that outlives the container:
+# - on the home server mimi, DATA_DIR=/data is a Docker volume
+#   (docker-compose.yml);
+# - on Render, RENDER_DISK_MOUNT_PATH is the mount path of a Render Disk
+#   (e.g. "/var/data"); without one, uploads are lost on every redeploy.
+_media_root = Path(
+    os.environ.get("DATA_DIR") or os.environ.get("RENDER_DISK_MOUNT_PATH") or BASE_DIR
+)
 
 MEDIA_URL = "media/"
 MEDIA_ROOT = _media_root / "media"
